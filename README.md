@@ -123,3 +123,17 @@ $PY -m pilot.collect compare --arm batching_encouraged    # clause removed + par
 ```
 
 See `config/prompt_comparison.json`. Under the upstream sequential executor, these arms can change only how the model **batches** calls and how many model rounds it uses. They cannot produce overlapping tool execution.
+
+## Opportunity audit over public trajectories (coding, research)
+
+See `docs/opportunity_audit.md` (sources, licenses, selection, gaps) and `docs/rubric/audit_rubric_v0.1.md`.
+
+```bash
+$PY -m pilot.audit fetch       # selected records -> external/audit/ (gitignored; BrowseComp-Plus decrypted locally, never publish)
+$PY -m pilot.audit normalize
+$PY -m pilot.audit sheets      # annotations/audit/<workload>/rater_{A,B}.csv + suggestions_auto_NOT_HUMAN.csv
+$PY -m pilot.audit validate    # after raters fill their sheets
+$PY -m pilot.audit counts      # descriptive counts from consensus.csv only
+```
+
+Diagnostic repetitions must be predeclared in a committed plan (`config/diagnostic_plans/`); see `pilot/collect.py`.

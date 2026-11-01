@@ -4,6 +4,11 @@
   python -m pilot.collect calibration    # remaining calibration tasks, 1 attempt each
   python -m pilot.collect main           # the 17 main tasks (only after calibration is validated)
   python -m pilot.collect compare --arm batching_permitted   # later prompting comparison, all 20 tasks
+  python -m pilot.collect diagnostic --task 37 --arm batching_permitted   # one unplanned exploratory run
+  python -m pilot.collect diagnostic --plan config/diagnostic_plans/<name>.json
+      # predeclared repetitions: runs every remaining planned attempt, in plan order,
+      # regardless of outcomes. Unplanned repeats of a task/arm are refused.
+      # Every attempt gets a unique, append-only attempt_id (<phase>:<arm>:task<id>:aNNN).
 
   --profile openai (default): config/baseline.json, outputs under runs/
   --profile local: config/baseline_local.json (Ollama), outputs under runs/local/;
@@ -90,13 +95,44 @@ def local_preflight(cfg: dict) -> str | None:
     return None
 
 
+def attempt_number(phase: str, arm: str, task_id: str, attempts: Path) -> int:
+    """1 + all prior attempts (any status) for this phase/arm/task; numbers are never reused."""
+    return 1 + sum(1 for a in prior_attempts(phase, attempts) if a["arm"] == arm and a["task_id"] == task_id)
+
+
+def load_plan(path: str) -> dict:
+    """A predeclared repetition plan; its hash and git status are recorded with each attempt."""
+    import hashlib
+    plan_path = (PROJECT_ROOT / path).resolve() if not Path(path).is_absolute() else Path(path)
+    plan = json.loads(plan_path.read_text())
+    for k in ("name", "created", "rationale", "runs"):
+        if k not in plan:
+            raise SystemExit(f"plan {plan_path} lacks {k!r}")
+    if plan["name"].startswith("EXAMPLE"):
+        raise SystemExit("EXAMPLE plans are format references and cannot be run")
+    for r in plan["runs"]:
+        if r["arm"] not in ARMS or int(r["repetitions"]) < 1:
+            raise SystemExit(f"bad plan entry {r}")
+    rel = str(plan_path.relative_to(PROJECT_ROOT))
+    status = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=PROJECT_ROOT,
+                            capture_output=True, text=True).stdout.strip()
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=PROJECT_ROOT,
+                             capture_output=True).returncode == 0
+    plan["_meta"] = {"path": rel, "sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
+                     "committed_unchanged": tracked and not status}
+    return plan
+
+
 def run_one(phase: str, arm: str, task_id: str, cfg: dict, dry_run: bool,
-            profile: str = "openai") -> dict:
+            profile: str = "openai", plan: dict | None = None) -> dict:
     runs_root = PROFILES[profile][1]
     attempts = runs_root / "attempts.jsonl"
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    sub = phase if phase != "compare" else f"compare/{arm}"
-    save_to = (RUNS / "_scratch" if dry_run else runs_root) / sub / f"task{task_id}__{stamp}"
+    sub = f"{phase}/{arm}" if phase in ("compare", "diagnostic") else phase
+    n = attempt_number(phase, arm, task_id, attempts)
+    attempt_id = f"{phase}:{arm}:task{task_id}:a{n:03d}"
+    suffix = f"__a{n:03d}" if phase == "diagnostic" else ""
+    save_to = (RUNS / "_scratch" if dry_run else runs_root) / sub / f"task{task_id}{suffix}__{stamp}"
     cmd = [sys.executable, "-m", "pilot.run_tau2", *tau2_args(cfg, ARMS[arm], task_id, save_to)]
     if profile != "openai":
         cmd += ["--pilot-profile", profile]
@@ -110,7 +146,9 @@ def run_one(phase: str, arm: str, task_id: str, cfg: dict, dry_run: bool,
     print("+", " ".join(cmd), flush=True)
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=PROJECT_ROOT)
-    rec = {"profile": profile, "phase": phase, "arm": arm, "task_id": task_id, "run_dir": str(save_to),
+    rec = {"attempt_id": attempt_id, "attempt_no": n,
+           "plan": ({"name": plan["name"], **plan["_meta"]} if plan else None),
+           "profile": profile, "phase": phase, "arm": arm, "task_id": task_id, "run_dir": str(save_to),
            "exit_code": proc.returncode, "dry_run": dry_run, "wall_s": time.time() - t0,
            "started": stamp, "caffeinate": keep_awake and not dry_run}
     results = save_to / "results.json"
@@ -141,7 +179,9 @@ def run_one(phase: str, arm: str, task_id: str, cfg: dict, dry_run: bool,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("phase", choices=["smoke", "calibration", "main", "compare"])
+    ap.add_argument("phase", choices=["smoke", "calibration", "main", "compare", "diagnostic"])
+    ap.add_argument("--task", help="diagnostic phase only: the single task id")
+    ap.add_argument("--plan", help="diagnostic phase only: predeclared repetition plan (JSON)")
     ap.add_argument("--arm", choices=list(ARMS), default="original")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--profile", choices=list(PROFILES), default="openai")
@@ -161,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         if reason:
             print(f"Local profile not ready: {reason}. No traces were collected.", file=sys.stderr)
             return 2
-    if args.phase != "compare" and args.arm != "original":
+    if args.phase not in ("compare", "diagnostic") and args.arm != "original":
         raise SystemExit("baseline phases use the original prompt only")
 
     if args.phase in ("smoke", "calibration"):
@@ -176,6 +216,31 @@ def main(argv: list[str] | None = None) -> int:
         phase = "calibration"
     elif args.phase == "main":
         tasks, phase = sel["main"], "main"
+    elif args.phase == "diagnostic":
+        phase = "diagnostic"
+        prior = prior_attempts("diagnostic", attempts)
+        if args.plan:
+            plan = load_plan(args.plan)
+            if not plan["_meta"]["committed_unchanged"] and not args.dry_run:
+                raise SystemExit(f"plan {plan['_meta']['path']} must be committed unchanged before running "
+                                 "(evidence that it was predeclared)")
+            queue = []
+            for r in plan["runs"]:
+                done = sum(1 for a in prior if (a.get("plan") or {}).get("sha256") == plan["_meta"]["sha256"]
+                           and a["task_id"] == r["task"] and a["arm"] == r["arm"])
+                queue += [(r["task"], r["arm"])] * (int(r["repetitions"]) - done)
+            for t, arm in queue:
+                if t not in sel["calibration"] + sel["main"]:
+                    raise SystemExit(f"plan task {t} is not a selected task id")
+            recs = [run_one(phase, arm, t, cfg, args.dry_run, args.profile, plan) for t, arm in queue]
+            print(f"plan {plan['name']}: ran {len(recs)} remaining attempt(s)")
+            return 0 if all(r["status"] in ("ok", "dry_run") for r in recs) else 1
+        if args.task not in sel["calibration"] + sel["main"]:
+            raise SystemExit("diagnostic --task must be one of the selected task ids")
+        if any(a["task_id"] == args.task and a["arm"] == args.arm and not a.get("plan") for a in prior):
+            raise SystemExit(f"an unplanned diagnostic attempt for task {args.task} / arm {args.arm} exists; "
+                             "predeclare repetitions with --plan instead of re-running ad hoc")
+        tasks = [args.task]
     else:
         tasks, phase = sel["calibration"] + sel["main"], "compare"
 

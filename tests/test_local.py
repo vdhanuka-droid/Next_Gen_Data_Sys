@@ -142,3 +142,14 @@ def test_suspended_trace_is_latency_ineligible(scripted_run, tmp_path):
     assert t["latency_eligible"] is False and t["system_suspended_s"] >= 599
     (ok,) = normalize.normalize_run(scripted_run[0])
     assert json.loads(ok.read_text())["timing"]["latency_eligible"] is True
+
+
+def test_diagnostic_attempts_are_numbered_and_plans_validated(tmp_path):
+    att = tmp_path / "attempts.jsonl"
+    assert collect.attempt_number("diagnostic", "batching_permitted", "37", att) == 1
+    att.write_text("".join(json.dumps({"phase": "diagnostic", "arm": a, "task_id": "37", "status": s}) + "\n"
+                           for a, s in [("batching_permitted", "ok"), ("batching_permitted", "infrastructure_failure"),
+                                        ("batching_encouraged", "ok")]))
+    assert collect.attempt_number("diagnostic", "batching_permitted", "37", att) == 3  # failures count too
+    with pytest.raises(SystemExit, match="EXAMPLE"):
+        collect.load_plan("config/diagnostic_plans/EXAMPLE_not_scheduled.json")

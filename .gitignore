@@ -9,3 +9,4 @@ reports/
 .venv/
 .DS_Store
 *.gguf
+external/

@@ -1,0 +1,9 @@
+{
+  "name": "EXAMPLE_not_scheduled",
+  "created": "2026-11-02",
+  "rationale": "Format example only. NOT scheduled; do not run. A real plan fixes tasks, arms and repetition counts before any run, and is committed unchanged before execution.",
+  "runs": [
+    {"task": "37", "arm": "batching_permitted", "repetitions": 5},
+    {"task": "37", "arm": "batching_encouraged", "repetitions": 5}
+  ]
+}

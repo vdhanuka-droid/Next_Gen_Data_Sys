@@ -1,0 +1,28 @@
+{
+  "schema": "pilot.audit_selection_rules.v1",
+  "recorded": "2026-11-02",
+  "recorded_before_inspection": "Written after inspecting exactly one sample per source for suitability (coding: dataset row offset 0; research: first line of bm25/gpt5.jsonl) and before fetching or inspecting any selected trace.",
+  "seed": 20261102,
+  "n_per_workload": 10,
+  "keep_failures": "All selected traces are kept regardless of task outcome, exit status or length (including traces with fewer than two tool calls, which contribute zero pairs).",
+  "workloads": {
+    "coding": {
+      "source": "huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories",
+      "revision": "35455389ab51bf5e2306bfd436ef72d0f98bf882",
+      "license": "CC-BY-4.0",
+      "population": "all 67,074 rows of config 'default', split 'train', in dataset-server row order at the pinned revision",
+      "rule": "offsets = random.Random(seed).sample(range(67074), 10); fetch each row via datasets-server /rows?offset=<o>&length=1",
+      "note": "The sample row inspected for suitability (offset 0) is not excluded from the population and may be drawn."
+    },
+    "research": {
+      "source": "huggingface.co/datasets/Tevatron/browsecomp-plus-runs (file qwen3-embed-8b/o3.jsonl); questions and gold answers from huggingface.co/datasets/Tevatron/browsecomp-plus",
+      "revision_runs": "3c2b136c6382d2f7d43587bbc0a77f68b024c339",
+      "license": "MIT (github.com/texttron/BrowseComp-Plus; the runs dataset card carries no license tag)",
+      "file_choice_reason": "One run file fixed in advance: o3 + Qwen3-Embedding-8B, the highest-accuracy configuration among the released run files per Tevatron/BrowseComp-Plus-results agent_results.csv. Chosen on aggregate accuracy only, before inspecting any trajectory in that file.",
+      "population": "all lines of qwen3-embed-8b/o3.jsonl at the pinned revision, in file order, any status",
+      "rule": "line_indices = random.Random(seed + 1).sample(range(n_lines), 10)",
+      "decryption": "Outputs decrypted locally with the authors' published scheme (XOR with SHA-256 of the BrowseComp canary). Decrypted text is never committed or published (external/ is gitignored)."
+    }
+  },
+  "replacement_rule": "Replace a selected record only if (a) it cannot be retrieved, (b) it cannot be parsed, or (c) it lacks task context, tool arguments or tool results. Replacements are the next draws from the same seeded generator (continuing random.Random(seed or seed+1).sample over the same population with a larger k, taking the first unused indices in draw order). Every replacement and its reason is recorded in external/audit/<workload>/selection_log.json and in config/audit/selected.json."
+}

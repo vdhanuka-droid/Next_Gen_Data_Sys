@@ -113,3 +113,14 @@ Plumbing check against Ollama 0.1.38 + llama3 (not data):
 **Timing caveat:** the Mac idle-slept twice during the run, on battery: 562 s and 1,540 s, both inside agent model requests. The monotonic dialogue time (114 s) excludes the suspensions. The normalizer now detects them (`timing.system_suspended_s`, per-call `model_timing.system_suspended_s`) and warns, so those two agent-call durations should be excluded from latency analysis. `pilot.collect` now runs each task under `caffeinate -i`.
 
 **Indicative speed (awake time):** about 4–35 s per agent call with a ~4.4k-token prompt.
+
+## 9. Calibration runs, tasks 23 and 37 (project commit `0d53484`)
+
+- **Runs:** one attempt each under `caffeinate -i`, verified: a PreventUserIdleSystemSleep assertion was held on behalf of the `pilot.run_tau2` process. Both ran with the same model digest and settings as the smoke run.
+- **Calibration cap:** reached (3 of 3).
+- **Traces:**
+  - `runs/local/calibration/task23__20261101-121947/`: reward 0.0, `user_stop`, latency-eligible.
+  - `runs/local/calibration/task37__20261101-123013/`: reward 0.0, `user_stop`, latency-eligible.
+- **Raw responses:** no raw flags in either run.
+- **Task 37 batching:** the model put three write calls in one response twice, despite the original policy. Both batches executed sequentially.
+- **Review materials:** separate outcome dimensions are in `annotations/local/calibration/outcome_review.csv`. Proposals for raters (not human labels) are in `annotations/local/calibration/provisional_review_NOT_HUMAN.md`.
