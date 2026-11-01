@@ -1,0 +1,24 @@
+{
+  "description": "Fixed baseline for the pilot. Upstream defaults from tau2 v2.0.0 src/tau2/config.py, with task-level concurrency forced to 1 so timing is not contaminated by sibling simulations.",
+  "domain": "airline",
+  "agent": "llm_agent",
+  "agent_llm": "gpt-4.1-2025-04-14",
+  "agent_llm_args": {
+    "temperature": 0.0
+  },
+  "user": "user_simulator",
+  "user_llm": "gpt-4.1-2025-04-14",
+  "user_llm_args": {
+    "temperature": 0.0
+  },
+  "num_trials": 1,
+  "seed": 300,
+  "max_concurrency": 1,
+  "max_retries": 0,
+  "max_steps": 200,
+  "max_errors": 10,
+  "evaluator_llms_note": "Upstream evaluation defaults. Airline reward_basis is [DB, COMMUNICATE] for all 50 tasks, so the communicate check uses the semantic judge gpt-5.5 (reasoning_effort=low, config.py:53-54); NL assertions (gpt-5.4-mini) are not part of the airline reward. All are OpenAI models, so OPENAI_API_KEY is the only credential needed.",
+  "required_env": [
+    "OPENAI_API_KEY"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "description": "Local profile: same domain, tasks, agent/user implementations, seed, step/error limits and task concurrency as config/baseline.json (the OpenAI profile, kept unchanged), but agent, user simulator and communicate judge all use one local Ollama model. Not comparable to leaderboard gpt-4.1 results.",
+  "profile": "local",
+  "domain": "airline",
+  "agent": "llm_agent",
+  "agent_llm": "ollama_chat/qwen3:8b",
+  "agent_llm_args": {
+    "api_base": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "num_ctx": 24576,
+    "think": false,
+    "keep_alive": "30m",
+    "num_retries": 0
+  },
+  "user": "user_simulator",
+  "user_llm": "ollama_chat/qwen3:8b",
+  "user_llm_args": {
+    "api_base": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "num_ctx": 24576,
+    "think": false,
+    "keep_alive": "30m",
+    "num_retries": 0
+  },
+  "communicate_judge": {
+    "model": "ollama_chat/qwen3:8b",
+    "model_args": {
+      "api_base": "http://127.0.0.1:11434",
+      "temperature": 0.0,
+      "max_tokens": 2048,
+      "num_ctx": 24576,
+      "think": false,
+      "keep_alive": "30m",
+      "num_retries": 0
+    }
+  },
+  "num_trials": 1,
+  "seed": 300,
+  "max_concurrency": 1,
+  "max_retries": 0,
+  "max_steps": 200,
+  "max_errors": 10,
+  "local": {
+    "ollama_model": "qwen3:8b",
+    "expected_quantization": "Q4_K_M",
+    "fallback_model": "qwen3:4b (only if qwen3:8b cannot be loaded fully; record the change in docs/local_profile.md)",
+    "allowed_model_prefixes": ["ollama_chat/"],
+    "allowed_api_hosts": ["127.0.0.1", "localhost"],
+    "context_overflow_margin": 1.25,
+    "settings_rationale": "Identical model args for agent, user simulator and judge: Ollama reloads a model when num_ctx changes, and the experimental conditions must share model, quantization, context and thinking settings. num_ctx 24576: airline agent prompt is ~4.7k tokens (cl100k estimate: system prompt 1.7k + tool schemas 3.0k) and long tasks add search results of ~1.6k tokens each; KV cache for Qwen3-8B at 24576 tokens is ~3.4 GiB fp16 plus 5.2 GB weights, within the ~10.7 GB Metal working set of a 16 GB Mac. think=false: Qwen3 hybrid thinking disabled for every role and condition (latency on this hardware; recorded, never switched between arms). max_tokens 2048 maps to Ollama num_predict; a 'length' stop is flagged from the raw done_reason. num_retries 0: failed requests surface instead of being silently retried."
+  },
+  "evaluator_note": "Airline reward_basis is [DB, COMMUNICATE] for all 50 tasks. DB is a deterministic replay (no LLM). COMMUNICATE uses the semantic judge, here explicitly the local model via --communicate-judge; tasks with empty communicate_info make no judge call. NL assertions are not in the airline reward basis; the NL-assertion judge model is hard-coded upstream (gpt-5.4-mini) and is blocked by the local-only guard if it were ever reached. Auto-review is off by default and not enabled. Local judge verdicts are unvalidated against the upstream gpt-5.5 judge; see manual evaluation sheets.",
+  "required_env": []
+}

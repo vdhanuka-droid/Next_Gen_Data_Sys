@@ -1,0 +1,4 @@
+pair_id,source,suggested_classification,write_involved,intervening_user_msgs,evidence,caveat
+eea51a48-p00,heuristic_v1 (automated; NOT a human annotation),INFORMATION_DEPENDENCY,N,0,'EHGLP3': first appears in A's result [3],Never suggests CONDITIONAL or STATE_CONFLICT; string matching cannot see semantics.
+eea51a48-p01,heuristic_v1 (automated; NOT a human annotation),UNCERTAIN,N,0,'NOPE00': first appears at [6] (after launch),Never suggests CONDITIONAL or STATE_CONFLICT; string matching cannot see semantics.
+eea51a48-p02,heuristic_v1 (automated; NOT a human annotation),INDEPENDENT_REQUIRED,N,0,'66EEUA': visible at [3] before launch [4],Never suggests CONDITIONAL or STATE_CONFLICT; string matching cannot see semantics.

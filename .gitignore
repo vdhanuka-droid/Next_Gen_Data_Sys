@@ -1,0 +1,11 @@
+vendor/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+runs/_scratch/
+runs/
+reports/
+.venv/
+.DS_Store
+*.gguf

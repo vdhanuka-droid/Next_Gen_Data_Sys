@@ -1,0 +1,61 @@
+{
+  "description": "Later prompting comparison (NOT run yet). Three primary conditions that differ only in the agent's policy sentence and instruction; same task list, seed, model, quantization, context, output limit, thinking setting and temperature within a profile (openai: config/baseline.json; local: config/baseline_local.json). Each simulation builds a fresh environment from the task's initial state, so DB state does not leak between runs.",
+  "base_config": {
+    "openai": "config/baseline.json",
+    "local": "config/baseline_local.json"
+  },
+  "task_set": "config/task_selection.json: calibration + main (20 tasks)",
+  "arms": {
+    "original": {
+      "agent": "llm_agent",
+      "collect_arm": "original",
+      "what": "Upstream prompt. airline/policy.md:11 forbids more than one tool call at a time."
+    },
+    "batching_permitted": {
+      "agent": "llm_agent_relaxed_policy",
+      "collect_arm": "batching_permitted",
+      "what": "Upstream instruction; the policy's one-call clause is removed (keeps 'do not respond to the user while making a tool call'). Batching is allowed but not suggested.",
+      "policy_edit": {
+        "from": "You should only make one tool call at a time, and if you make a tool call, you should not respond to the user simultaneously.",
+        "to": "If you make a tool call, you should not respond to the user simultaneously."
+      }
+    },
+    "batching_encouraged": {
+      "agent": "llm_agent_parallel_hint_relaxed_policy",
+      "collect_arm": "batching_encouraged",
+      "what": "Same policy edit as batching_permitted, plus the parallel hint appended to the agent instruction.",
+      "policy_edit": {
+        "from": "You should only make one tool call at a time, and if you make a tool call, you should not respond to the user simultaneously.",
+        "to": "If you make a tool call, you should not respond to the user simultaneously."
+      },
+      "appended_instruction": "Before issuing tools, identify calls whose arguments and prerequisites are already available and whose execution does not depend on or conflict with another call. When those calls are required regardless of one another's results, issue them together. Preserve information dependencies, conditional checks, and state-changing operation order."
+    }
+  },
+  "preconditions": [
+    "Executor and annotation workflow validated on the 3 calibration traces.",
+    "Rubric frozen.",
+    "Upstream executor is sequential (docs/executor_inspection.md): arm B can only change how calls are BATCHED by the model and the number of model rounds; it cannot produce overlapping tool execution. Any live concurrency experiment needs a separate, opt-in executor restricted to validated-safe calls."
+  ],
+  "measure": [
+    "reward / task success",
+    "dialogue wall time (task_start->task_end)",
+    "agent model calls, tokens, cost",
+    "tool-call count",
+    "calls per batch",
+    "unnecessary calls (annotated)",
+    "full trajectories (prompting can change the action sequence)"
+  ],
+  "caveat": "20 tasks x 1 trial per arm is a pilot; it supports no tail-latency claims.",
+  "secondary_optional_arms": {
+    "hint_under_original_policy": {
+      "agent": "llm_agent_parallel_hint",
+      "collect_arm": "hint_under_original_policy",
+      "what": "Hint appended while the original policy still forbids batching: measures instruction-vs-policy conflict. Not part of the primary design."
+    }
+  },
+  "policy_edit_caveat": "batching_permitted and batching_encouraged alter benchmark inputs and are not leaderboard-comparable. The saved SimulationRun.policy field records the ORIGINAL policy; the edit is recorded in pilot_manifest.json under prompts.variants.<arm>.policy_edit.",
+  "evidence_rules": [
+    "One attempt per task per arm; no re-running until the model batches. A model that issues one valid call where two were possible is a behavioral observation, not a failure.",
+    "Integration failures (invalid tool schema, lost or misordered results, malformed structured output, context/output truncation) are logged separately in attempts.jsonl and pilot_raw_llm.jsonl flags and are not counted as behavior."
+  ]
+}

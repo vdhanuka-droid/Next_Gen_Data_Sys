@@ -1,0 +1,22 @@
+{
+  "phase": "calibration",
+  "rubric_version": "v0.1",
+  "rubric_status": "DRAFT",
+  "rubric_sha256": "0e0bf28a001c4643716528b3234a5d8ecaaa7255f5b10ce901f06e5b853fd65a",
+  "tasks_expected": [
+    "0"
+  ],
+  "tasks_missing": [],
+  "traces": [
+    {
+      "trace_id": "eea51a48-a4d6-4a3c-b610-4d49324ef695",
+      "task_id": "0",
+      "run_dir": "/Users/vaibhavdhanuka/parallel-tools-pilot/runs/_scratch/example"
+    }
+  ],
+  "n_pairs": 3,
+  "eligibility_counts": {
+    "eligible": 1,
+    "already_batched": 2
+  }
+}

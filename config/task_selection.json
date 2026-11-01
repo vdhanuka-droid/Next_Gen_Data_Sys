@@ -1,0 +1,32 @@
+{
+  "rule": "random.Random(20261031).sample(split_tasks.json['base'], 20); first 3 = calibration, rest = main. Task content not inspected.",
+  "domain": "airline",
+  "split": "base",
+  "split_size": 50,
+  "selection_seed": 20261031,
+  "smoke_test_task": "34",
+  "calibration": [
+    "34",
+    "23",
+    "37"
+  ],
+  "main": [
+    "41",
+    "5",
+    "8",
+    "3",
+    "20",
+    "45",
+    "2",
+    "21",
+    "14",
+    "9",
+    "19",
+    "31",
+    "28",
+    "25",
+    "7",
+    "13",
+    "33"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": {
+    "repo": "https://github.com/sierra-research/tau2-bench",
+    "tag": "v2.0.0",
+    "commit": "989d3285ae669e49503324bdb9981bf14fccedeb",
+    "note": "Release tag. origin/main at clone time (da0835f6, 2026-10-29) differs from v2.0.0 only in voice providers, judges, leaderboard tooling and metrics; orchestrator/, environment/, agent/llm_agent.py and utils/llm_utils.py are byte-identical (git diff v2.0.0 da0835f6 -- those paths is empty)."
+  },
+  "install": "cd vendor/tau2-bench && UV_FROZEN=1 uv sync --extra dev",
+  "python": ">=3.12,<3.14 (tested 3.12 via uv-managed venv vendor/tau2-bench/.venv)"
+}
