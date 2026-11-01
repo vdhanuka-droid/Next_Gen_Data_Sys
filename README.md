@@ -136,4 +136,6 @@ $PY -m pilot.audit validate    # after raters fill their sheets
 $PY -m pilot.audit counts      # descriptive counts from consensus.csv only
 ```
 
+Human annotation stage (sampled pairs, calibration then main, agreement before adjudication, weighted estimates): `docs/audit_annotation_stage.md` and `python -m pilot.audit_stage`.
+
 Diagnostic repetitions must be predeclared in a committed plan (`config/diagnostic_plans/`); see `pilot/collect.py`.

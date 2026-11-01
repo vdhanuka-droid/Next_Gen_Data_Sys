@@ -1,0 +1,22 @@
+{
+  "schema": "pilot.audit_annotation_sampling.v1",
+  "recorded": "2026-11-02",
+  "seed": 20261104,
+  "pairs_per_trace": 5,
+  "calibration_traces_per_workload": 2,
+  "eligible_pair_definition": "Every adjacent pair of work calls in a trace as produced by pilot.audit.pairs_for (think and finish excluded; same-response pairs included). Already-batched pairs would be eligible, but none exist in these 20 traces.",
+  "procedure": {
+    "calibration_traces": "per workload: random.Random(derive(seed, workload, 'calibration')).sample(trace_ids_in_selection_order, 2)",
+    "pairs": "per trace: random.Random(derive(seed, trace_id, 'pairs')).sample(range(n_eligible), min(5, n_eligible)); uniform without replacement; each trace sampled independently",
+    "derive": "int(sha256('|'.join([str(seed), *parts]).encode()).hexdigest()[:16], 16)",
+    "short_traces": "If n_eligible < 5, all pairs are included (inclusion probability 1) and this is recorded in the manifest."
+  },
+  "inclusion_probability": "Every trace is included with probability 1 (all 20 audit traces are used). Within trace t, each eligible pair has inclusion probability k_t / n_t.",
+  "estimands": {
+    "trace_weighted_rate": "mean over traces of the within-trace opportunity proportion p_t = (opportunity pairs in trace t) / n_t, estimated by the sampled proportion in t. Each trace counts equally.",
+    "pair_weighted_rate": "sum_t n_t * p_t / sum_t n_t (Horvitz-Thompson with weight n_t / k_t per sampled pair). Each eligible pair in the audited traces counts equally.",
+    "not_reported": "The unweighted proportion of all sampled pairs is NOT an estimate of the corpus pair rate (traces with fewer pairs are over-represented)."
+  },
+  "scope": "Headline estimates use the main-stage traces (8 per workload), labeled under the frozen rubric. Calibration pairs are labeled under the draft rubric for discussion and are excluded from estimates unless re-labeled independently under the frozen rubric.",
+  "population_caveat": "Estimates describe the eligible pairs of these audited traces, which are a 10-trace random sample per source; generalization to the full source datasets is limited."
+}

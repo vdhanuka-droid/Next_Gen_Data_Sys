@@ -1,0 +1,967 @@
+{
+  "schema": "pilot.audit_annotation_manifest.v1",
+  "sampling_config_sha256": "f670126da420357b80a9c9c752583d7a7f990b746098571c1df8cc2e9d2c135e",
+  "workloads": {
+    "coding": {
+      "calibration_traces": [
+        "coding-o49437",
+        "coding-o26601"
+      ],
+      "traces": [
+        {
+          "trace_id": "coding-o8695",
+          "stage": "main",
+          "n_eligible_pairs": 39,
+          "k_sampled": 5,
+          "inclusion_probability": 0.1282051282051282,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            30,
+            38,
+            9,
+            37,
+            10
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o8695-p009",
+              "pair_index": 9,
+              "call_a_id": "chatcmpl-tool-091af599cbf4424c884e75fbfedeb171",
+              "call_b_id": "chatcmpl-tool-ec7fc074214d4ccfa9b69ab36e21b39f"
+            },
+            {
+              "pair_id": "coding-o8695-p010",
+              "pair_index": 10,
+              "call_a_id": "chatcmpl-tool-ec7fc074214d4ccfa9b69ab36e21b39f",
+              "call_b_id": "chatcmpl-tool-9d4af31d837f48a1babd3ddd610e43d5"
+            },
+            {
+              "pair_id": "coding-o8695-p030",
+              "pair_index": 30,
+              "call_a_id": "chatcmpl-tool-3883b37120a74d268c0dafac09e8f1e4",
+              "call_b_id": "chatcmpl-tool-0748886736b94bfab1402f42cb291b8c"
+            },
+            {
+              "pair_id": "coding-o8695-p037",
+              "pair_index": 37,
+              "call_a_id": "chatcmpl-tool-e045654c7c714980ae92cf7f3c945de9",
+              "call_b_id": "chatcmpl-tool-8effc9b5233b4ffd974e252c3eccfa54"
+            },
+            {
+              "pair_id": "coding-o8695-p038",
+              "pair_index": 38,
+              "call_a_id": "chatcmpl-tool-8effc9b5233b4ffd974e252c3eccfa54",
+              "call_b_id": "chatcmpl-tool-e92f8559c46d4355a2edc930ce00ef4c"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o49437",
+          "stage": "calibration",
+          "n_eligible_pairs": 68,
+          "k_sampled": 5,
+          "inclusion_probability": 0.07352941176470588,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            23,
+            39,
+            53,
+            66,
+            28
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o49437-p023",
+              "pair_index": 23,
+              "call_a_id": "chatcmpl-tool-97f1a7f1222b4ab8b25d66a57253b48d",
+              "call_b_id": "chatcmpl-tool-8682d3c092304fd4ac8edddee316feb8"
+            },
+            {
+              "pair_id": "coding-o49437-p028",
+              "pair_index": 28,
+              "call_a_id": "chatcmpl-tool-43d7f9d9cc5a4a7e93b63029a1453e4a",
+              "call_b_id": "chatcmpl-tool-ace50d0145c74759892c8af6a700ad1b"
+            },
+            {
+              "pair_id": "coding-o49437-p039",
+              "pair_index": 39,
+              "call_a_id": "chatcmpl-tool-1a71568947004e75aaf48195a7f724a7",
+              "call_b_id": "chatcmpl-tool-d2f7daac3c5d48b394b7644efee0e0d2"
+            },
+            {
+              "pair_id": "coding-o49437-p053",
+              "pair_index": 53,
+              "call_a_id": "chatcmpl-tool-ea5db094d70243f5a3d69811c5490523",
+              "call_b_id": "chatcmpl-tool-ba6bca23118148c3b5470d0b0e448fb4"
+            },
+            {
+              "pair_id": "coding-o49437-p066",
+              "pair_index": 66,
+              "call_a_id": "chatcmpl-tool-833853a9ec7144b0b83dc299b5b0ef93",
+              "call_b_id": "chatcmpl-tool-e33323e211ec41ed9ea657e36daedaf8"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o20894",
+          "stage": "main",
+          "n_eligible_pairs": 39,
+          "k_sampled": 5,
+          "inclusion_probability": 0.1282051282051282,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            19,
+            4,
+            9,
+            34,
+            36
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o20894-p004",
+              "pair_index": 4,
+              "call_a_id": "chatcmpl-tool-dea7c1e189714e01836a74af328451fe",
+              "call_b_id": "chatcmpl-tool-51bdf20ccb4e4c05ab113eb3ecc70d82"
+            },
+            {
+              "pair_id": "coding-o20894-p009",
+              "pair_index": 9,
+              "call_a_id": "chatcmpl-tool-c681e394272d42609d84fbe9be1aa293",
+              "call_b_id": "chatcmpl-tool-4871feba23f14f1b9186de12c900e2b4"
+            },
+            {
+              "pair_id": "coding-o20894-p019",
+              "pair_index": 19,
+              "call_a_id": "chatcmpl-tool-364b81d10f3c439dbab18427daad2a9e",
+              "call_b_id": "chatcmpl-tool-2ec8a76935f94b0b9223debdd498c7a7"
+            },
+            {
+              "pair_id": "coding-o20894-p034",
+              "pair_index": 34,
+              "call_a_id": "chatcmpl-tool-bb1082aa9b04403eae30c8f6dceb0a7c",
+              "call_b_id": "chatcmpl-tool-21010da865c64d8d90baf78d614562ec"
+            },
+            {
+              "pair_id": "coding-o20894-p036",
+              "pair_index": 36,
+              "call_a_id": "chatcmpl-tool-a8b1a51c9e954379b4ec0bd7e339b075",
+              "call_b_id": "chatcmpl-tool-5c63d16b56104d2daf9ccda16b95e4d4"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o15941",
+          "stage": "main",
+          "n_eligible_pairs": 84,
+          "k_sampled": 5,
+          "inclusion_probability": 0.05952380952380952,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            42,
+            30,
+            37,
+            40,
+            62
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o15941-p030",
+              "pair_index": 30,
+              "call_a_id": "chatcmpl-tool-a786cb9bbe324455b0a13777cadeb87c",
+              "call_b_id": "chatcmpl-tool-f5a63244ac5d403d86eede74a14aec03"
+            },
+            {
+              "pair_id": "coding-o15941-p037",
+              "pair_index": 37,
+              "call_a_id": "chatcmpl-tool-09eeebb1bb9b4d2db0458783f479dbe1",
+              "call_b_id": "chatcmpl-tool-6d58f0d272714cb9a116960d813eeaee"
+            },
+            {
+              "pair_id": "coding-o15941-p040",
+              "pair_index": 40,
+              "call_a_id": "chatcmpl-tool-b47b808c40ba4ce98bdb840ddf79271d",
+              "call_b_id": "chatcmpl-tool-829e30ffd6dd4814a9fcfc3ea110a858"
+            },
+            {
+              "pair_id": "coding-o15941-p042",
+              "pair_index": 42,
+              "call_a_id": "chatcmpl-tool-42493a83e3c64948b9140dcaa3ac7fba",
+              "call_b_id": "chatcmpl-tool-721a0d69d1d94b6c8605db2026f3b84c"
+            },
+            {
+              "pair_id": "coding-o15941-p062",
+              "pair_index": 62,
+              "call_a_id": "chatcmpl-tool-f7260767496641a4a38fc751e5b8cf09",
+              "call_b_id": "chatcmpl-tool-f5a43f53e06947019e59554d595e8842"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o54347",
+          "stage": "main",
+          "n_eligible_pairs": 68,
+          "k_sampled": 5,
+          "inclusion_probability": 0.07352941176470588,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            57,
+            64,
+            10,
+            21,
+            54
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o54347-p010",
+              "pair_index": 10,
+              "call_a_id": "chatcmpl-tool-bbd46bba13bb403ead527abd0cba8994",
+              "call_b_id": "chatcmpl-tool-708e4e9091564a0792d55de5dc93e594"
+            },
+            {
+              "pair_id": "coding-o54347-p021",
+              "pair_index": 21,
+              "call_a_id": "chatcmpl-tool-411d466b9c8441d7a885b73398ab8b8f",
+              "call_b_id": "chatcmpl-tool-f398273c5f1946deb1a8d57a338d7c52"
+            },
+            {
+              "pair_id": "coding-o54347-p054",
+              "pair_index": 54,
+              "call_a_id": "chatcmpl-tool-723cdba65db345ff82d3f0fc145aee28",
+              "call_b_id": "chatcmpl-tool-7a0cf806674648eca5c0a83ae095daf7"
+            },
+            {
+              "pair_id": "coding-o54347-p057",
+              "pair_index": 57,
+              "call_a_id": "chatcmpl-tool-50d7d4b421ab43d3b3182f26d3794051",
+              "call_b_id": "chatcmpl-tool-547cb8f31c834e3787cf46f09c73f467"
+            },
+            {
+              "pair_id": "coding-o54347-p064",
+              "pair_index": 64,
+              "call_a_id": "chatcmpl-tool-07e49f0d593046769dd9ea0e86a4b5a5",
+              "call_b_id": "chatcmpl-tool-64e4f6f75b9c44208dd5a97069b3b0f4"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o5858",
+          "stage": "main",
+          "n_eligible_pairs": 52,
+          "k_sampled": 5,
+          "inclusion_probability": 0.09615384615384616,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            46,
+            44,
+            11,
+            20,
+            24
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o5858-p011",
+              "pair_index": 11,
+              "call_a_id": "chatcmpl-tool-2465c190d9944cacaa1d46a6450fc942",
+              "call_b_id": "chatcmpl-tool-46b30ab8e4954a90afbcb934f1c5ef6b"
+            },
+            {
+              "pair_id": "coding-o5858-p020",
+              "pair_index": 20,
+              "call_a_id": "chatcmpl-tool-c3d27e72b4a244ce8c3009b53b9810dc",
+              "call_b_id": "chatcmpl-tool-95a2d90d14554cddabae7b332e929d5f"
+            },
+            {
+              "pair_id": "coding-o5858-p024",
+              "pair_index": 24,
+              "call_a_id": "chatcmpl-tool-72b6130eb5ab4f4d95889c6927c8ec79",
+              "call_b_id": "chatcmpl-tool-cc4b47e10c694e739d415cb7cf26fedd"
+            },
+            {
+              "pair_id": "coding-o5858-p044",
+              "pair_index": 44,
+              "call_a_id": "chatcmpl-tool-d8aeb4ebbeb04814b87467c9ab5d2a11",
+              "call_b_id": "chatcmpl-tool-9e0b8a9ab70946a991135244852b4217"
+            },
+            {
+              "pair_id": "coding-o5858-p046",
+              "pair_index": 46,
+              "call_a_id": "chatcmpl-tool-c40ca983c7844ef099e5acaade617533",
+              "call_b_id": "chatcmpl-tool-1900259dc26c4196846de0c442d50b74"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o26601",
+          "stage": "calibration",
+          "n_eligible_pairs": 51,
+          "k_sampled": 5,
+          "inclusion_probability": 0.09803921568627451,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            41,
+            49,
+            38,
+            29,
+            28
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o26601-p028",
+              "pair_index": 28,
+              "call_a_id": "chatcmpl-tool-ea6b1252e2ab4d28a6285385e904929e",
+              "call_b_id": "chatcmpl-tool-dde38c6fd81e47629135b6d2936bce54"
+            },
+            {
+              "pair_id": "coding-o26601-p029",
+              "pair_index": 29,
+              "call_a_id": "chatcmpl-tool-dde38c6fd81e47629135b6d2936bce54",
+              "call_b_id": "chatcmpl-tool-8183efc944bd4605a34aaffe4d68692b"
+            },
+            {
+              "pair_id": "coding-o26601-p038",
+              "pair_index": 38,
+              "call_a_id": "chatcmpl-tool-0a2a1dbbfea847c286c962668dd98c1b",
+              "call_b_id": "chatcmpl-tool-222b6bceaac94c59b6a8354ed605381b"
+            },
+            {
+              "pair_id": "coding-o26601-p041",
+              "pair_index": 41,
+              "call_a_id": "chatcmpl-tool-e34984d0948041afb7c473839f0d6067",
+              "call_b_id": "chatcmpl-tool-b9babcf1b7d646b5a7ecda4b9a3904ba"
+            },
+            {
+              "pair_id": "coding-o26601-p049",
+              "pair_index": 49,
+              "call_a_id": "chatcmpl-tool-e823e6b103ba47db92d38f5007e34f8e",
+              "call_b_id": "chatcmpl-tool-29e94454ef704262aff6a10d2c2a163d"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o53118",
+          "stage": "main",
+          "n_eligible_pairs": 83,
+          "k_sampled": 5,
+          "inclusion_probability": 0.060240963855421686,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            43,
+            23,
+            15,
+            70,
+            51
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o53118-p015",
+              "pair_index": 15,
+              "call_a_id": "chatcmpl-tool-4763003d36be4a5aa785b0eba81090ca",
+              "call_b_id": "chatcmpl-tool-976bae39c8de4a15b57d834c3e634b51"
+            },
+            {
+              "pair_id": "coding-o53118-p023",
+              "pair_index": 23,
+              "call_a_id": "chatcmpl-tool-e8a7b13cb79f4e059e59cfae11a5b381",
+              "call_b_id": "chatcmpl-tool-b095bd1a64b44193ae4074cbb2f4b7b3"
+            },
+            {
+              "pair_id": "coding-o53118-p043",
+              "pair_index": 43,
+              "call_a_id": "chatcmpl-tool-907b3b0ff14e4919946e3edab0ec2913",
+              "call_b_id": "chatcmpl-tool-7f73bcc25022469d8cd56386c3de0849"
+            },
+            {
+              "pair_id": "coding-o53118-p051",
+              "pair_index": 51,
+              "call_a_id": "chatcmpl-tool-7cc03c97b09c4ec9b06c0d037c2e2fe9",
+              "call_b_id": "chatcmpl-tool-4c8e3ee52b1145d88981746fc92ee44f"
+            },
+            {
+              "pair_id": "coding-o53118-p070",
+              "pair_index": 70,
+              "call_a_id": "chatcmpl-tool-f9f6e396ab3f4d05a0e709e704dc4ab9",
+              "call_b_id": "chatcmpl-tool-38a30efe03ac4f069463cd482671ed80"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o61194",
+          "stage": "main",
+          "n_eligible_pairs": 48,
+          "k_sampled": 5,
+          "inclusion_probability": 0.10416666666666667,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            45,
+            7,
+            2,
+            10,
+            42
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o61194-p002",
+              "pair_index": 2,
+              "call_a_id": "chatcmpl-tool-4f7e88319bb443df8163d1eb73fb657c",
+              "call_b_id": "chatcmpl-tool-18897c60c30e480e9fd449868d1fade7"
+            },
+            {
+              "pair_id": "coding-o61194-p007",
+              "pair_index": 7,
+              "call_a_id": "chatcmpl-tool-91918eff919144e2944d6921326e9452",
+              "call_b_id": "chatcmpl-tool-dbfafec685f3459bb75ecdd2791d60a9"
+            },
+            {
+              "pair_id": "coding-o61194-p010",
+              "pair_index": 10,
+              "call_a_id": "chatcmpl-tool-f01f8e30eefe4527af0b3df63e649611",
+              "call_b_id": "chatcmpl-tool-15c27c25c999492484d9709baadf7a11"
+            },
+            {
+              "pair_id": "coding-o61194-p042",
+              "pair_index": 42,
+              "call_a_id": "chatcmpl-tool-abb0cbd9f6664600b39bee0976577933",
+              "call_b_id": "chatcmpl-tool-081ce0dc5c984432bcd337eda35de560"
+            },
+            {
+              "pair_id": "coding-o61194-p045",
+              "pair_index": 45,
+              "call_a_id": "chatcmpl-tool-5cf79674a1cd465e8137876c39979927",
+              "call_b_id": "chatcmpl-tool-702b9964ab4b49dfb0e290b337436aff"
+            }
+          ]
+        },
+        {
+          "trace_id": "coding-o25267",
+          "stage": "main",
+          "n_eligible_pairs": 88,
+          "k_sampled": 5,
+          "inclusion_probability": 0.056818181818181816,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            2,
+            33,
+            40,
+            41,
+            54
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "coding-o25267-p002",
+              "pair_index": 2,
+              "call_a_id": "chatcmpl-tool-08b78066d900428aa038a8d34bd6f8f7",
+              "call_b_id": "chatcmpl-tool-3f41847267544489a142f680784bcb80"
+            },
+            {
+              "pair_id": "coding-o25267-p033",
+              "pair_index": 33,
+              "call_a_id": "chatcmpl-tool-a84ce8e421174ea7b8b8c36f2e3d9181",
+              "call_b_id": "chatcmpl-tool-8aade5c5dd9b4542a8ae9c9c42169a5b"
+            },
+            {
+              "pair_id": "coding-o25267-p040",
+              "pair_index": 40,
+              "call_a_id": "chatcmpl-tool-3393cf1be8a04ca3b9c6698c90916e69",
+              "call_b_id": "chatcmpl-tool-e11eec42cf4344979d7968d0b6ae9993"
+            },
+            {
+              "pair_id": "coding-o25267-p041",
+              "pair_index": 41,
+              "call_a_id": "chatcmpl-tool-e11eec42cf4344979d7968d0b6ae9993",
+              "call_b_id": "chatcmpl-tool-1896ec2574f64495b768f33907b5f69c"
+            },
+            {
+              "pair_id": "coding-o25267-p054",
+              "pair_index": 54,
+              "call_a_id": "chatcmpl-tool-c4ccb0059c8f476dbaee08607a69b064",
+              "call_b_id": "chatcmpl-tool-ece885d1bd184b3d9eda0671c03bd840"
+            }
+          ]
+        }
+      ],
+      "n_pairs_calibration": 10,
+      "n_pairs_main": 40
+    },
+    "research": {
+      "calibration_traces": [
+        "research-l541-q923",
+        "research-l198-q471"
+      ],
+      "traces": [
+        {
+          "trace_id": "research-l91-q254",
+          "stage": "main",
+          "n_eligible_pairs": 13,
+          "k_sampled": 5,
+          "inclusion_probability": 0.38461538461538464,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            11,
+            1,
+            8,
+            3,
+            5
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l91-q254-p001",
+              "pair_index": 1,
+              "call_a_id": "r91c1",
+              "call_b_id": "r91c2"
+            },
+            {
+              "pair_id": "research-l91-q254-p003",
+              "pair_index": 3,
+              "call_a_id": "r91c3",
+              "call_b_id": "r91c4"
+            },
+            {
+              "pair_id": "research-l91-q254-p005",
+              "pair_index": 5,
+              "call_a_id": "r91c5",
+              "call_b_id": "r91c6"
+            },
+            {
+              "pair_id": "research-l91-q254-p008",
+              "pair_index": 8,
+              "call_a_id": "r91c8",
+              "call_b_id": "r91c9"
+            },
+            {
+              "pair_id": "research-l91-q254-p011",
+              "pair_index": 11,
+              "call_a_id": "r91c11",
+              "call_b_id": "r91c12"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l147-q1046",
+          "stage": "main",
+          "n_eligible_pairs": 16,
+          "k_sampled": 5,
+          "inclusion_probability": 0.3125,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            1,
+            10,
+            7,
+            5,
+            12
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l147-q1046-p001",
+              "pair_index": 1,
+              "call_a_id": "r147c1",
+              "call_b_id": "r147c2"
+            },
+            {
+              "pair_id": "research-l147-q1046-p005",
+              "pair_index": 5,
+              "call_a_id": "r147c5",
+              "call_b_id": "r147c6"
+            },
+            {
+              "pair_id": "research-l147-q1046-p007",
+              "pair_index": 7,
+              "call_a_id": "r147c7",
+              "call_b_id": "r147c8"
+            },
+            {
+              "pair_id": "research-l147-q1046-p010",
+              "pair_index": 10,
+              "call_a_id": "r147c10",
+              "call_b_id": "r147c11"
+            },
+            {
+              "pair_id": "research-l147-q1046-p012",
+              "pair_index": 12,
+              "call_a_id": "r147c12",
+              "call_b_id": "r147c13"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l166-q1063",
+          "stage": "main",
+          "n_eligible_pairs": 32,
+          "k_sampled": 5,
+          "inclusion_probability": 0.15625,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            6,
+            14,
+            25,
+            24,
+            0
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l166-q1063-p000",
+              "pair_index": 0,
+              "call_a_id": "r166c0",
+              "call_b_id": "r166c1"
+            },
+            {
+              "pair_id": "research-l166-q1063-p006",
+              "pair_index": 6,
+              "call_a_id": "r166c6",
+              "call_b_id": "r166c7"
+            },
+            {
+              "pair_id": "research-l166-q1063-p014",
+              "pair_index": 14,
+              "call_a_id": "r166c14",
+              "call_b_id": "r166c15"
+            },
+            {
+              "pair_id": "research-l166-q1063-p024",
+              "pair_index": 24,
+              "call_a_id": "r166c24",
+              "call_b_id": "r166c25"
+            },
+            {
+              "pair_id": "research-l166-q1063-p025",
+              "pair_index": 25,
+              "call_a_id": "r166c25",
+              "call_b_id": "r166c26"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l198-q471",
+          "stage": "calibration",
+          "n_eligible_pairs": 32,
+          "k_sampled": 5,
+          "inclusion_probability": 0.15625,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            21,
+            22,
+            10,
+            30,
+            14
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l198-q471-p010",
+              "pair_index": 10,
+              "call_a_id": "r198c10",
+              "call_b_id": "r198c11"
+            },
+            {
+              "pair_id": "research-l198-q471-p014",
+              "pair_index": 14,
+              "call_a_id": "r198c14",
+              "call_b_id": "r198c15"
+            },
+            {
+              "pair_id": "research-l198-q471-p021",
+              "pair_index": 21,
+              "call_a_id": "r198c21",
+              "call_b_id": "r198c22"
+            },
+            {
+              "pair_id": "research-l198-q471-p022",
+              "pair_index": 22,
+              "call_a_id": "r198c22",
+              "call_b_id": "r198c23"
+            },
+            {
+              "pair_id": "research-l198-q471-p030",
+              "pair_index": 30,
+              "call_a_id": "r198c30",
+              "call_b_id": "r198c31"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l634-q180",
+          "stage": "main",
+          "n_eligible_pairs": 13,
+          "k_sampled": 5,
+          "inclusion_probability": 0.38461538461538464,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            6,
+            3,
+            10,
+            9,
+            1
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l634-q180-p001",
+              "pair_index": 1,
+              "call_a_id": "r634c1",
+              "call_b_id": "r634c2"
+            },
+            {
+              "pair_id": "research-l634-q180-p003",
+              "pair_index": 3,
+              "call_a_id": "r634c3",
+              "call_b_id": "r634c4"
+            },
+            {
+              "pair_id": "research-l634-q180-p006",
+              "pair_index": 6,
+              "call_a_id": "r634c6",
+              "call_b_id": "r634c7"
+            },
+            {
+              "pair_id": "research-l634-q180-p009",
+              "pair_index": 9,
+              "call_a_id": "r634c9",
+              "call_b_id": "r634c10"
+            },
+            {
+              "pair_id": "research-l634-q180-p010",
+              "pair_index": 10,
+              "call_a_id": "r634c10",
+              "call_b_id": "r634c11"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l630-q190",
+          "stage": "main",
+          "n_eligible_pairs": 20,
+          "k_sampled": 5,
+          "inclusion_probability": 0.25,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            9,
+            14,
+            6,
+            11,
+            17
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l630-q190-p006",
+              "pair_index": 6,
+              "call_a_id": "r630c6",
+              "call_b_id": "r630c7"
+            },
+            {
+              "pair_id": "research-l630-q190-p009",
+              "pair_index": 9,
+              "call_a_id": "r630c9",
+              "call_b_id": "r630c10"
+            },
+            {
+              "pair_id": "research-l630-q190-p011",
+              "pair_index": 11,
+              "call_a_id": "r630c11",
+              "call_b_id": "r630c12"
+            },
+            {
+              "pair_id": "research-l630-q190-p014",
+              "pair_index": 14,
+              "call_a_id": "r630c14",
+              "call_b_id": "r630c15"
+            },
+            {
+              "pair_id": "research-l630-q190-p017",
+              "pair_index": 17,
+              "call_a_id": "r630c17",
+              "call_b_id": "r630c18"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l136-q981",
+          "stage": "main",
+          "n_eligible_pairs": 38,
+          "k_sampled": 5,
+          "inclusion_probability": 0.13157894736842105,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            32,
+            16,
+            27,
+            3,
+            30
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l136-q981-p003",
+              "pair_index": 3,
+              "call_a_id": "r136c3",
+              "call_b_id": "r136c4"
+            },
+            {
+              "pair_id": "research-l136-q981-p016",
+              "pair_index": 16,
+              "call_a_id": "r136c16",
+              "call_b_id": "r136c17"
+            },
+            {
+              "pair_id": "research-l136-q981-p027",
+              "pair_index": 27,
+              "call_a_id": "r136c27",
+              "call_b_id": "r136c28"
+            },
+            {
+              "pair_id": "research-l136-q981-p030",
+              "pair_index": 30,
+              "call_a_id": "r136c30",
+              "call_b_id": "r136c31"
+            },
+            {
+              "pair_id": "research-l136-q981-p032",
+              "pair_index": 32,
+              "call_a_id": "r136c32",
+              "call_b_id": "r136c33"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l55-q844",
+          "stage": "main",
+          "n_eligible_pairs": 30,
+          "k_sampled": 5,
+          "inclusion_probability": 0.16666666666666666,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            8,
+            2,
+            20,
+            29,
+            22
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l55-q844-p002",
+              "pair_index": 2,
+              "call_a_id": "r55c2",
+              "call_b_id": "r55c3"
+            },
+            {
+              "pair_id": "research-l55-q844-p008",
+              "pair_index": 8,
+              "call_a_id": "r55c8",
+              "call_b_id": "r55c9"
+            },
+            {
+              "pair_id": "research-l55-q844-p020",
+              "pair_index": 20,
+              "call_a_id": "r55c20",
+              "call_b_id": "r55c21"
+            },
+            {
+              "pair_id": "research-l55-q844-p022",
+              "pair_index": 22,
+              "call_a_id": "r55c22",
+              "call_b_id": "r55c23"
+            },
+            {
+              "pair_id": "research-l55-q844-p029",
+              "pair_index": 29,
+              "call_a_id": "r55c29",
+              "call_b_id": "r55c30"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l541-q923",
+          "stage": "calibration",
+          "n_eligible_pairs": 47,
+          "k_sampled": 5,
+          "inclusion_probability": 0.10638297872340426,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            12,
+            17,
+            27,
+            19,
+            35
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l541-q923-p012",
+              "pair_index": 12,
+              "call_a_id": "r541c12",
+              "call_b_id": "r541c13"
+            },
+            {
+              "pair_id": "research-l541-q923-p017",
+              "pair_index": 17,
+              "call_a_id": "r541c17",
+              "call_b_id": "r541c18"
+            },
+            {
+              "pair_id": "research-l541-q923-p019",
+              "pair_index": 19,
+              "call_a_id": "r541c19",
+              "call_b_id": "r541c20"
+            },
+            {
+              "pair_id": "research-l541-q923-p027",
+              "pair_index": 27,
+              "call_a_id": "r541c27",
+              "call_b_id": "r541c28"
+            },
+            {
+              "pair_id": "research-l541-q923-p035",
+              "pair_index": 35,
+              "call_a_id": "r541c35",
+              "call_b_id": "r541c36"
+            }
+          ]
+        },
+        {
+          "trace_id": "research-l260-q544",
+          "stage": "main",
+          "n_eligible_pairs": 41,
+          "k_sampled": 5,
+          "inclusion_probability": 0.12195121951219512,
+          "short_trace_all_pairs_included": false,
+          "sampled_pair_indices_draw_order": [
+            9,
+            33,
+            22,
+            15,
+            8
+          ],
+          "sampled_pairs": [
+            {
+              "pair_id": "research-l260-q544-p008",
+              "pair_index": 8,
+              "call_a_id": "r260c8",
+              "call_b_id": "r260c9"
+            },
+            {
+              "pair_id": "research-l260-q544-p009",
+              "pair_index": 9,
+              "call_a_id": "r260c9",
+              "call_b_id": "r260c10"
+            },
+            {
+              "pair_id": "research-l260-q544-p015",
+              "pair_index": 15,
+              "call_a_id": "r260c15",
+              "call_b_id": "r260c16"
+            },
+            {
+              "pair_id": "research-l260-q544-p022",
+              "pair_index": 22,
+              "call_a_id": "r260c22",
+              "call_b_id": "r260c23"
+            },
+            {
+              "pair_id": "research-l260-q544-p033",
+              "pair_index": 33,
+              "call_a_id": "r260c33",
+              "call_b_id": "r260c34"
+            }
+          ]
+        }
+      ],
+      "n_pairs_calibration": 10,
+      "n_pairs_main": 40
+    }
+  },
+  "selection_rules_sha256": "676e7bde0decb13c3265fd80d94140afb32f2dc133e5647522ef7e2a037f0dd0"
+}

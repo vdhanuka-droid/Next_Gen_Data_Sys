@@ -1,6 +1,6 @@
 # Opportunity audit over public agent trajectories (coding, research)
 
-Status 2026-11-02:
+Status 2026-11-02: annotation stage prepared (sampled pairs, two raters); see `docs/audit_annotation_stage.md`. The full-pair sheets described in section 3 were replaced by sampled-pair sheets before any labeling.
 - 10 + 10 traces selected by the fixed rule, retrieved, normalized and turned into independent rater sheets.
 - **No human annotations yet.** All counts below are structural facts or *provisional* heuristic candidates.
 - **No timing exists in either source**, so no latency or saving is reported.
