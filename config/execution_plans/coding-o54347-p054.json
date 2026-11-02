@@ -1,0 +1,42 @@
+{
+  "name": "coding-o54347-p054_forced_both_microbenchmark",
+  "created": "2026-11-02",
+  "experiment_dir": "coding-o54347-p054",
+  "kind": "ADAPTED microbenchmark (not an exact replay): forced execution of both commands; tests tool-execution overlap only, not agent end-to-end speed, avoided model rounds, or audit rates",
+  "opportunity_A_status": "STOP_UNCERTAIN from fresh isolated judge (available=Y, justified=Y, independent=Y with loose-conditionality caveat, overlap_safe=UNCERTAIN); see external/audit/execution_experiment/coding-o54347-p054/judge_package/verdict.json",
+  "source": {"trace": "coding-o54347", "dataset_row": 54347, "instance_id": "bridgecrewio__checkov-211", "A_event": 118, "B_event": 120},
+  "repository": {
+    "repo": "https://github.com/bridgecrewio/checkov.git", "base_commit": "53d4eebf3493703c42035e9efea89fdf8050fb43",
+    "pre_call_edits": "5 files created by the agent before A, applied verbatim from the trace: events 70, 90, 92, 98, 112 (test_reproduction.py, checkov/cloudformation/checks/resource/aws/IAMPolicyAttachedToGroupOrRoles.py, test_cloudformation_check.py, test_integration.py, test_edge_cases.py). No other file edits precede A.",
+    "workspace": "external/audit/execution_experiment/coding-o54347-p054/workspace/repo"
+  },
+  "adaptations": [
+    "Original: x86_64 Linux container (swerebench/sweb.eval.x86_64.bridgecrewio_1776_checkov-211), Python 3.7.16, pytest 7.1.2. Here: macOS arm64 (Apple M5, 10 cores), Python 3.8.20 via uv (no container runtime installed; uv has no 3.7 for macOS arm64), pytest 7.1.2 and the instance's pinned pure-Python packages (env_freeze.txt); checkov installed editable without deps.",
+    "Working directory is the reconstructed repo instead of /workspace/bridgecrewio__checkov__1.0."
+  ],
+  "commands": {
+    "A": ["python", "-m", "pytest", "tests/cloudformation/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+    "B": ["python", "-m", "pytest", "tests/terraform/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+    "python": "workspace/venv/bin/python",
+    "differences_from_trace": "Added identically to both commands in both conditions: '-p no:cacheprovider' (removes the only shared mutable pytest file, .pytest_cache; it does not change which tests run) and '--junitxml=<per-run file>' (separate output file per process, used to verify equivalent test work)."
+  },
+  "shared_resource_check": "Test sources under tests/cloudformation/checks/resource/aws and tests/terraform/checks/resource/aws and the checkov package contain no file writes, temp files, chdir, sockets, network calls or databases (grep; only false positives on the word 'environment'). Fixture directories are disjoint. Remaining shared state: __pycache__ bytecode, pre-populated by the setup check and warm-ups (CPython writes .pyc atomically).",
+  "isolation_applied_equally": ["-p no:cacheprovider", "per-process --junitxml path", "same venv, cwd, environment variables", "bytecode cache pre-warmed before measurement", "whole run under caffeinate -i"],
+  "conditions": {
+    "sequential": "start A; wait for exit; start B; wait for exit",
+    "concurrent": "start A and B as two separate processes at the same time (concurrency limit 2); wait for both"
+  },
+  "schedule": [
+    ["warmup", "sequential"], ["warmup", "concurrent"],
+    ["m1", "sequential"], ["m1", "concurrent"],
+    ["m2", "concurrent"], ["m2", "sequential"],
+    ["m3", "sequential"], ["m3", "concurrent"],
+    ["m4", "concurrent"], ["m4", "sequential"],
+    ["m5", "sequential"], ["m5", "concurrent"]
+  ],
+  "timeouts_s": {"per_command": 300, "per_condition": 600},
+  "retries": "none; every attempt and failure is kept; no outcome-based reruns",
+  "metrics": ["total wall-clock to complete both commands (perf_counter)", "per-command wall duration, exit status, user/sys CPU (wait4 rusage)", "tests collected/passed/failed/skipped/errors from junit xml and per-test outcome set", "stdout/stderr logs", "git status before/after", "harness overhead = total - sum(durations) (sequential) or total - max(durations) (concurrent)", "load average, CPU count, platform"],
+  "analysis": "median of the 5 measured totals per condition; speedup = median_sequential / median_concurrent; individual timings reported; no tail claims",
+  "pre_plan_setup_check": "Each command was run once (sequentially, excluded from analysis) to validate the environment: cloudformation 14 passed (0.61 s), terraform 113 passed (0.37 s) under /usr/bin/time; logs in workspace/setup_check/."
+}
