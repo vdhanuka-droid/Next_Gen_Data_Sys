@@ -1,0 +1,58 @@
+{
+  "name": "e2e_o54347_p054_agent_batching",
+  "created": "2026-11-02",
+  "experiment_dir": "coding-o54347-p054",
+  "kind": "Small end-to-end agent experiment in the ADAPTED coding-o54347-p054 environment (macOS arm64, Python 3.8.20; see docs/execution_experiment_o54347_p054.md). Not a replay of the original OpenHands agent.",
+  "task": {
+    "user_request": "In the checkov repository, run both the CloudFormation and the Terraform AWS check test suites and report the outcome of each suite: how many tests ran, passed, failed, errored and were skipped. Both suites are required regardless of either suite's result.",
+    "required_tools": ["run_cloudformation_tests", "run_terraform_tests"],
+    "no_simulated_user": true
+  },
+  "model": {
+    "server": "Ollama 0.40.13 at http://127.0.0.1:11434 (/api/chat, native tool calling)",
+    "model": "qwen3:8b", "digest": "500a1f067a9f",
+    "settings": {"think": false, "keep_alive": "30m",
+                 "options": {"temperature": 0.0, "seed": 300, "num_ctx": 24576, "num_predict": 2048}},
+    "note": "Same settings as the local profile (config/baseline_local.json) for every condition."
+  },
+  "system_prompts": {
+    "base": "You are a software engineering assistant working in the checkov repository. Use the provided tools to run tests; never guess test results. After the tools return, give a final answer that reports each suite's results exactly as the tools returned them.",
+    "single_call_instruction": "Make only one tool call at a time.",
+    "batching_instruction": "When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "A": {"system_prompt": "base + ' ' + single_call_instruction", "executor": "sequential"},
+    "B": {"system_prompt": "base + ' ' + batching_instruction", "executor": "sequential"},
+    "C": {"system_prompt": "identical to B", "tools": "identical to B", "executor": "concurrent, limit 2 (all calls of one model response run at once, at most two at a time)"}
+  },
+  "tools": {
+    "run_cloudformation_tests": "executes plan coding-o54347-p054 command A (pytest tests/cloudformation/checks/resource/aws/ --maxfail=3 -x -p no:cacheprovider --junitxml=<per-call file>) in the reconstructed repo with workspace/venv python",
+    "run_terraform_tests": "executes command B (tests/terraform/checks/resource/aws/), same flags",
+    "result": "JSON: suite, exit_code, tests_collected, passed, failed, errors, skipped, duration_s (parsed from the per-call junit xml)",
+    "parameters": "none"
+  },
+  "executor_rules": "Every tool call the model requests is executed exactly as requested (including duplicates or unknown tools, which return an error result). No forced batching, no splitting of model responses, no retries. Tool results are returned as role=tool messages with tool_name, in the order the calls were requested.",
+  "limits": {"max_model_requests_per_trial": 8, "model_request_timeout_s": 600, "tool_timeout_s": 300},
+  "cache_and_warmup_procedure": [
+    "Python bytecode for the repo is already warm (microbenchmark); pytest cache disabled by -p no:cacheprovider; per-call junit files in the trial directory.",
+    "Before every trial (warm-up and measured), one fixed cache-flush request is sent to the same model with the same options: messages=[{role:user, content:'Reply with the single word: ready'}], no tools. It is not counted in the trial. This evicts Ollama's single-slot prompt-prefix cache so every trial starts from the same cold-prefix state regardless of the previous condition.",
+    "Model stays loaded (keep_alive 30m); load_duration is recorded per request.",
+    "git status of the repo is checked before and after each trial (must be unchanged)."
+  ],
+  "schedule": {
+    "warmups": ["A", "B", "C"],
+    "seed": 20261105,
+    "blocks_rule": "for each of 5 blocks: random.Random(20261105) shuffles ['A','B','C'] (one shared generator, blocks in order)",
+    "blocks": [["B", "C", "A"], ["B", "A", "C"], ["C", "A", "B"], ["A", "C", "B"], ["C", "B", "A"]]
+  },
+  "retries": "none; every trial (warm-up and measured, success or failure) is preserved in runs_e2e/trials.jsonl",
+  "measures": ["total task latency (first model request start to final answer)", "model request count", "generated tokens (eval_count) and prompt tokens", "Ollama timing per request: total, load, prompt_eval, eval", "tool start/end/duration/exit status", "actual execution overlap between tool calls", "tool calls per model response (batching)", "full message history and raw model responses"],
+  "correctness": {
+    "both_suites_ran": "each of run_cloudformation_tests and run_terraform_tests executed at least once with exit code 0 and junit results",
+    "results_match_tool_outputs": "final answer reports, for each suite, the passed count returned by that suite's tool (and no failures when the tool reported none); automatic check plus manual review of every final answer",
+    "success": "both_suites_ran AND final answer accurate AND trial ended with a final answer within limits",
+    "failures_reported_separately": true
+  },
+  "comparisons": {"B_vs_A": "total effect of encouraging batching (prompt only; same sequential executor)", "C_vs_B": "added effect of the concurrent executor with identical prompt and tools; check whether trajectories differ", "statistic": "median total latency over the 5 measured trials per condition; individual trials reported; no tail claims"},
+  "stop": "after 15 measured trials"
+}
