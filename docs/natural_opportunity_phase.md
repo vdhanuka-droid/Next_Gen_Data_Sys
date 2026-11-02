@@ -290,3 +290,12 @@ Evidence from `external/natural/runs/natural_aws-cli-7413/smoke/`:
 - **Screen:** one N attempt; one E attempt only if N is resolved by the official tests. Otherwise stop, with every attempt preserved.
 - **Disabled:** the measure phase for both plans (the harness refuses it unless `measure_enabled` is true).
 - **Scope:** development screening; no success-rate estimate and no latency comparison.
+
+### Screening attempt 0: harness abort (preserved)
+
+The first screen run (`40086bf`) aborted before any task request: it got as far as the uncounted cache-flush request, never sent the task message, and made no tool calls.
+- **Cause:** the integrity check read the task message in text mode. That converted its 18 `\r` characters to `\n`, so the hash no longer matched. The committed file's byte hash does match the plan.
+- **Preserved:** the attempt is kept under `external/natural/runs/natural_URLExtract-134/aborted/screen_attempt0_harness_abort/`, with `ABORTED.json`.
+- **Fix:** the message is now read byte-exact, and the check runs before any trial.
+- **aws-cli smoke unaffected:** that message has no `\r`, so its hash and the text sent were unaffected.
+- **Not an outcome-based retry:** no model output existed. The screen then ran from the start under the fixed harness.

@@ -175,3 +175,12 @@ def _no_apply(real):
             return subprocess.CompletedProcess(argv, 0, "", "")
         return real(argv, *a, **k)
     return run
+
+
+def test_task_message_is_read_byte_exact(tmp_path, ws):
+    import hashlib
+    f = tmp_path / "m.md"
+    f.write_bytes(b"line one\r\nat /orig/repo\r\n")
+    plan = {"task": {"user_message_file": str(f), "user_message_sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+                     "original_repo_path": "/orig/repo"}}
+    assert nt.user_request(plan, ws) == f"line one\r\nat {ws.repo}\r\n"

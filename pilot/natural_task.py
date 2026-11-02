@@ -416,7 +416,8 @@ def unnecessary_work(recs: list[dict]) -> dict:
 
 def user_request(plan: dict, ws: Workspace) -> str:
     t = plan["task"]
-    text = (PROJECT_ROOT / t["user_message_file"]).read_text()
+    with open(PROJECT_ROOT / t["user_message_file"], newline="") as f:  # byte-exact: keep original \r
+        text = f.read()
     if hashlib.sha256(text.encode()).hexdigest() != t["user_message_sha256"]:
         raise SystemExit("task message changed since the plan was committed")
     return text.replace(t["original_repo_path"], str(ws.repo))
@@ -519,6 +520,7 @@ def cmd_run(args) -> int:
     (out_dir / "environment.json").write_text(json.dumps({"plan": meta, "pid": os.getpid(), "phase": args.phase,
                                                           "validation": str(val[-1]),
                                                           "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, indent=2))
+    user_request(plan, ws)  # integrity check before any trial or model request
     client = Ollama(plan)
     sched = plan["schedule"][args.phase]
     order = [(f"{args.phase}_{blk}_{c}", c, args.phase == "measure" and blk != "warmup")
