@@ -9,15 +9,15 @@ from pilot import natural_task as nt
 
 @pytest.fixture
 def ws(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
+    repo = tmp_path / "ws" / "repo"
+    repo.mkdir(parents=True)
     (repo / "a.py").write_text("x = 1\n")
     (repo / ".gitignore").write_text("*.egg-info\n")
     for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base"]):
         subprocess.run(["git", *c], cwd=repo, check=True)
     base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
-    (tmp_path / "venv" / "bin").mkdir(parents=True)
-    plan = {"workspace": {"repo": str(repo), "venv": str(tmp_path / "venv")}, "instance": {"base_commit": base}}
+    (tmp_path / "ws" / "venv" / "bin").mkdir(parents=True)
+    plan = {"workspace": {"repo": str(repo), "venv": str(tmp_path / "ws" / "venv")}, "instance": {"base_commit": base}}
     return nt.Workspace(plan)
 
 
@@ -111,3 +111,43 @@ def test_run_trial_end_to_end_with_fake_model(ws, tmp_path, monkeypatch):
     assert rec["repo_reset_clean"] and (ws.repo / "a.py").read_text() == "x = 1\n"
     msgs = json.loads((tmp_path / "out" / "t1" / "messages.json").read_text())
     assert msgs[1]["content"] == f"Fix {ws.repo} please"
+
+
+def test_conflicting_calls_keep_issue_order(ws):
+    calls = [_call("str_replace_editor", command="create", path="c.py", file_text="v = 1\n"),
+             _call("execute_bash", command="cat c.py"),
+             _call("str_replace_editor", command="str_replace", path="c.py", old_str="1", new_str="2"),
+             _call("str_replace_editor", command="view", path="c.py"),
+             _call("execute_bash", command="sleep 0.2; echo free")]
+    assert nt.ordering_deps(ws, calls) == [[], [0], [0, 1], [0, 2], [0, 2]]
+    recs = nt.execute_response(ws, calls, 0.0, 4)
+    assert "v = 1" in recs[1]["content"] and "v = 2" in recs[3]["content"]
+    for j, r in enumerate(recs):
+        assert all(recs[i]["end_s"] <= r["start_s"] for i in r["waited_for"])
+
+
+def test_independent_reads_are_not_ordered(ws):
+    calls = [_call("execute_bash", command="sleep 0.3"), _call("str_replace_editor", command="view", path="a.py"),
+             _call("execute_bash", command="sleep 0.3")]
+    assert nt.ordering_deps(ws, calls) == [[], [], []]
+
+
+def test_agent_cannot_reach_hidden_material(ws, monkeypatch, tmp_path):
+    root = tmp_path.resolve()
+    (root / "hidden").mkdir()
+    secret = root / "hidden" / "secret.txt"
+    secret.write_text("gold")
+    ws.hidden.append(root)  # root contains the workspace too: workspace stays allowed, the rest is hidden
+    ws.sandbox = ws.sandbox.replace('(allow file-read*', f'(deny file-read* file-write* (subpath "{root}"))\n(allow file-read*', 1)
+    r = nt.execute_response(ws, [_call("execute_bash", command=f"cat {secret}"),
+                                 _call("str_replace_editor", command="view", path=str(secret)),
+                                 _call("execute_bash", command="cat a.py")], 0.0, 4)
+    assert "gold" not in r[0]["content"] and r[0]["error"]
+    assert r[1].get("denied") and "gold" not in r[1]["content"]
+    assert "x = 1" in r[2]["content"]
+
+
+def test_venv_is_read_only_for_editor(ws):
+    ws.hidden.append(ws.workspace)
+    assert ws.allowed(ws.repo / "a.py", True) and not ws.allowed(ws.venv_bin / "python", True)
+    assert ws.allowed(ws.venv_bin / "python", False)

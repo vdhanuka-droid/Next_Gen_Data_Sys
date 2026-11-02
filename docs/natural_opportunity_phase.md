@@ -200,3 +200,15 @@ Selection rules:
 ```
 cd ~/parallel-tools-pilot && caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_aws-cli-7413.json --phase smoke
 ```
+
+### Pre-smoke harness fixes (commit after `5a36e39`, before any natural-task run)
+
+Checking the committed harness against the smoke requirements found three defects. They were fixed before the smoke run:
+1. **Conflicting calls were not guaranteed to keep issue order.** Same-path editor writes only shared a lock. Now:
+   - same-path editor calls (when either writes) wait for the earlier one;
+   - an editor write and any bash call in the same response run in issue order;
+   - each record lists the calls it `waited_for`.
+2. **The correctness check was not protected.** The agent's tools could read `external/natural/` (test_patch and gold patch) and the traces, write into the shared venv, and reach the network. Bash now runs under `sandbox-exec`, the editor enforces the same rule, and the venv is read-only for the agent.
+3. **New files were missing from the recorded patch.** `git diff <base>` ignored untracked files, so a patch made only of new files was recorded, and scored, as empty. The patch is now recorded with `git add -A`.
+
+`tests/test_natural_task.py` covers ordering, hidden-material denial and the read-only venv.

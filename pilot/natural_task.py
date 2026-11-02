@@ -128,6 +128,24 @@ class Workspace:
         self.venv_bin = (PROJECT_ROOT / w["venv"] / "bin").resolve()
         self.base = plan["instance"]["base_commit"]
         self.env = {**os.environ, "PATH": f"{self.venv_bin}:{os.environ['PATH']}"}
+        self.workspace = self.repo.parent
+        home = Path.home()
+        # evaluation material (test_patch, gold patch, traces, transcripts, caches) the agent must not see
+        self.hidden = [PROJECT_ROOT.resolve(), home / ".cache" / "huggingface", home / ".claude",
+                       Path("/private/tmp/claude-501")]
+        self.sandbox = "\n".join(
+            ["(version 1)", "(allow default)"]
+            + [f'(deny file-read* file-write* (subpath "{h}"))' for h in self.hidden]
+            + [f'(allow file-read* (subpath "{self.workspace}"))', f'(allow file-write* (subpath "{self.repo}"))',
+               '(deny network-outbound (remote ip "*:*"))'])
+
+    def allowed(self, p: Path, write: bool) -> bool:
+        """Editor-tool counterpart of the bash sandbox: no access to hidden roots outside the workspace,
+        writes only inside the repository when under a hidden root (the venv stays read-only)."""
+        inside = lambda root: p == root or root in p.parents  # noqa: E731
+        if any(inside(h) for h in self.hidden):
+            return inside(self.repo) if write else inside(self.workspace)
+        return True
 
     def git(self, *a: str, check: bool = True) -> str:
         return subprocess.run(["git", *a], cwd=self.repo, capture_output=True, text=True, check=check).stdout
@@ -240,7 +258,8 @@ def _truncate(s: str) -> str:
 def run_bash(ws: Workspace, args: dict) -> tuple[str, dict]:
     timeout = max(1, min(int(args.get("timeout") or 120), 600))
     try:
-        p = subprocess.run(["bash", "-c", str(args["command"])], cwd=ws.repo, env=ws.env, capture_output=True,
+        p = subprocess.run(["sandbox-exec", "-p", ws.sandbox, "bash", "-c", str(args["command"])], cwd=ws.repo,
+                           env=ws.env, capture_output=True,
                            text=True, timeout=timeout, stdin=subprocess.DEVNULL)
         out, code = (p.stdout + p.stderr), p.returncode
     except subprocess.TimeoutExpired as e:
@@ -250,6 +269,8 @@ def run_bash(ws: Workspace, args: dict) -> tuple[str, dict]:
 
 def run_editor(ws: Workspace, args: dict, locks: dict) -> tuple[str, dict]:
     cmd, p = args.get("command"), ws.resolve(str(args.get("path", "")))
+    if not ws.allowed(p, cmd in EDITOR_WRITES):
+        return f"Error: permission denied: {p}", {"error": True, "denied": True}
     try:
         if cmd == "view":
             if p.is_dir():
@@ -287,29 +308,66 @@ def run_editor(ws: Workspace, args: dict, locks: dict) -> tuple[str, dict]:
         return f"Error: {e}", {"error": True}
 
 
+def _parse(c: dict) -> tuple[str, dict]:
+    name, args = c["function"]["name"], c["function"].get("arguments") or {}
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except Exception:
+            args = {"_unparsed": args}
+    return name, args
+
+
+def ordering_deps(ws: Workspace, calls: list[dict]) -> list[list[int]]:
+    """For each call, the earlier calls of the same response it must wait for (issue order is kept):
+    editor calls on the same path when either writes, and an editor write vs any bash call (bash effects
+    are unknown). Everything else starts together."""
+    info = []
+    for c in calls:
+        name, args = _parse(c)
+        ed = name == "str_replace_editor"
+        info.append((name, ws.resolve(str(args.get("path", ""))) if ed else None,
+                     ed and args.get("command") in EDITOR_WRITES))
+    deps = []
+    for j, (nj, pj, wj) in enumerate(info):
+        d = []
+        for i, (ni, pi, wi) in enumerate(info[:j]):
+            same_path = pi is not None and pi == pj and (wi or wj)
+            write_vs_bash = (wi and nj == "execute_bash") or (wj and ni == "execute_bash")
+            if same_path or write_vs_bash:
+                d.append(i)
+        deps.append(d)
+    return deps
+
+
 def execute_response(ws: Workspace, calls: list[dict], t_origin: float, limit: int) -> list[dict]:
-    """Run one model response's calls concurrently (at most `limit` at once); results keep request order."""
+    """Run one model response's calls concurrently (at most `limit` at once), except that conflicting calls
+    (ordering_deps) run in issue order; results keep request order."""
     locks: dict = {}
+    deps = ordering_deps(ws, calls)
+    done = [threading.Event() for _ in calls]
 
     def one(i_call):
         i, c = i_call
-        name, args = c["function"]["name"], c["function"].get("arguments") or {}
-        if isinstance(args, str):
-            try:
-                args = json.loads(args)
-            except Exception:
-                args = {"_unparsed": args}
+        name, args = _parse(c)
+        for k in deps[i]:  # earlier calls are submitted first, so they hold workers before this one waits
+            done[k].wait()
         start = time.perf_counter()
-        if name == "execute_bash" and "command" in args:
-            content, info = run_bash(ws, args)
-        elif name == "str_replace_editor":
-            content, info = run_editor(ws, args, locks)
-        elif name == "finish":
-            content, info = "ok", {"error": False}
-        else:
-            content, info = f"Error: unknown tool or missing arguments: {name}", {"error": True}
+        try:
+            if name == "execute_bash" and "command" in args:
+                content, info = run_bash(ws, args)
+            elif name == "str_replace_editor":
+                content, info = run_editor(ws, args, locks)
+            elif name == "finish":
+                content, info = "ok", {"error": False}
+            else:
+                content, info = f"Error: unknown tool or missing arguments: {name}", {"error": True}
+        except Exception as e:  # reported to the model as a tool error, never retried
+            content, info = f"Error: {e!r}", {"error": True}
+        finally:
+            done[i].set()
         end = time.perf_counter()
-        return {"index": i, "tool": name, "args": args, "content": content, **info,
+        return {"index": i, "tool": name, "args": args, "content": content, **info, "waited_for": deps[i],
                 "start_s": start - t_origin, "end_s": end - t_origin, "duration_s": end - start,
                 "kind": ("write" if name == "str_replace_editor" and args.get("command") in EDITOR_WRITES
                          else "read" if name == "str_replace_editor" else name)}
@@ -396,7 +454,10 @@ def run_trial(plan: dict, ws: Workspace, inst: dict, client: Ollama, out_dir: Pa
             final = next(r["args"].get("message", "") for r in recs if r["tool"] == "finish")
             break
     total = time.perf_counter() - t0
-    diff = ws.git("diff", ws.base)
+    ws.git("add", "-A")  # include new files in the recorded patch; the index is reset afterwards
+    diff = ws.git("diff", "--cached", ws.base)
+    ws.git("reset", "-q")
+    touched = [ln[len("+++ b/"):] for ln in diff.splitlines() if ln.startswith("+++ b/")]
     (tdir / "model_patch.diff").write_text(diff)
     (tdir / "messages.json").write_text(json.dumps(messages, indent=1, default=str))
     (tdir / "requests.json").write_text(json.dumps(requests, indent=1))
@@ -418,7 +479,10 @@ def run_trial(plan: dict, ws: Workspace, inst: dict, client: Ollama, out_dir: Pa
         "tool_overlap_s": sum(r["duration_s"] for r in work) - union_s(work),
         "unnecessary_work": unnecessary_work(work),
         "correctness": tests, "resolved": bool(tests.get("resolved")),
-        "patch_lines": len(diff.splitlines()), "final_message": final[:4000],
+        "patch_lines": len(diff.splitlines()), "patch_files": touched,
+        "patch_touches_tests": [f for f in touched if f.startswith("tests/") or f.endswith("conftest.py")],
+        "ordered_calls": sum(bool(r["waited_for"]) for r in work), "denied_calls": sum(bool(r.get("denied")) for r in work),
+        "final_message": final[:4000],
         "repo_reset_clean": not reset_diff, "reset_diff": reset_diff,
     }
 

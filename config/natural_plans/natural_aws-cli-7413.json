@@ -54,7 +54,7 @@
   },
   "executor": {
     "concurrency_limit": 4,
-    "rule": "identical in both conditions: all tool calls of one model response start together (at most 4 at once); editor writes to the same path are serialized in issue order; results are returned as role=tool messages in request order. Every requested call is executed as requested; nothing is forced, split, merged or retried. finish ends the trial after the other calls of its response complete."
+    "rule": "identical in both conditions: all tool calls of one model response start together (at most 4 at once), except conflicting calls, which run in issue order: (a) str_replace_editor calls on the same path when either one writes, and (b) an editor write versus any execute_bash call (bash effects are unknown). Bash-vs-bash and read-only editor calls are not ordered; the system prompt tells the model not to put a call in the same response as a call whose result it needs. Results are returned as role=tool messages in request order; each tool record lists the earlier calls it waited for (waited_for). Every requested call is executed as requested; nothing is forced, split, merged or retried. finish ends the trial after the other calls of its response complete."
   },
   "limits": {
     "max_model_requests": 50,
@@ -147,5 +147,13 @@
     "smoke": "caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_aws-cli-7413.json --phase smoke",
     "measure": "caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_aws-cli-7413.json --phase measure"
   },
-  "stop": "after the smoke phase (2 trials); after review, the measure phase (2 warm-ups + 10 measured trials)"
+  "stop": "after the smoke phase (2 trials); after review, the measure phase (2 warm-ups + 10 measured trials)",
+  "protection": {
+    "why": "the correctness check (test_patch, FAIL_TO_PASS/PASS_TO_PASS) and the gold patch must be unreachable by the agent in both conditions",
+    "bash": "every execute_bash call runs under macOS sandbox-exec: no read or write anywhere under the project directory except the workspace (repo read/write, venv read-only); no access to ~/.cache/huggingface, ~/.claude or the session scratch directory; no outbound network (the upstream fix is public)",
+    "editor": "the same rule enforced in the editor tool (permission denied outside it; venv not writable)",
+    "repository": "the workspace clone contains only the base commit (no later history, branches or tags)",
+    "evaluation": "after the agent finishes, outside the sandbox: the trial's patch is recorded with git add -A (new files included); test_patch is applied to the agent's final tree and FAIL_TO_PASS + PASS_TO_PASS run with the read-only venv; files the patch touches under tests/ or conftest.py are flagged (patch_touches_tests). Identical procedure in both conditions.",
+    "added": "2026-11-02, before the smoke run (pre-smoke harness fix, reported)"
+  }
 }
