@@ -1,0 +1,292 @@
+{
+  "workload": "coding",
+  "rubric_version": "audit-v0.1",
+  "n_traces": 10,
+  "n_pairs": 620,
+  "traces": [
+    {
+      "trace_id": "coding-o8695",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": null,
+        "pred_passes_gen_tests": null
+      },
+      "n_tool_calls": 43,
+      "n_work_calls": 40,
+      "tool_counts": {
+        "str_replace_editor": 17,
+        "execute_bash": 23,
+        "think": 2,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 39,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 2,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 6,
+        "NOT_OPPORTUNITY": 8,
+        "UNCERTAIN": 25
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o49437",
+      "outcome": {
+        "resolved": 1,
+        "exit_status": "submit",
+        "gen_tests_correct": 0.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 72,
+      "n_work_calls": 69,
+      "tool_counts": {
+        "think": 2,
+        "str_replace_editor": 30,
+        "execute_bash": 38,
+        "task_tracker": 1,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 68,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 3,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 4,
+        "UNCERTAIN": 45,
+        "NOT_OPPORTUNITY": 19
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o20894",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": 1.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 45,
+      "n_work_calls": 40,
+      "tool_counts": {
+        "think": 4,
+        "str_replace_editor": 15,
+        "execute_bash": 25,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 39,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 3,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 3,
+        "UNCERTAIN": 27,
+        "NOT_OPPORTUNITY": 9
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o15941",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": 1.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 89,
+      "n_work_calls": 85,
+      "tool_counts": {
+        "think": 3,
+        "str_replace_editor": 36,
+        "execute_bash": 49,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 84,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 11,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 5,
+        "UNCERTAIN": 58,
+        "NOT_OPPORTUNITY": 21
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o54347",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": null,
+        "pred_passes_gen_tests": null
+      },
+      "n_tool_calls": 75,
+      "n_work_calls": 69,
+      "tool_counts": {
+        "think": 5,
+        "str_replace_editor": 23,
+        "execute_bash": 46,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 68,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 4,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 14,
+        "OPPORTUNITY_A?": 5,
+        "UNCERTAIN": 49
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o5858",
+      "outcome": {
+        "resolved": 1,
+        "exit_status": "submit",
+        "gen_tests_correct": 0.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 56,
+      "n_work_calls": 53,
+      "tool_counts": {
+        "think": 2,
+        "str_replace_editor": 28,
+        "execute_bash": 25,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 52,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 6,
+      "provisional_suggestions_NOT_HUMAN": {
+        "UNCERTAIN": 31,
+        "OPPORTUNITY_A?": 4,
+        "NOT_OPPORTUNITY": 17
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o26601",
+      "outcome": {
+        "resolved": 1,
+        "exit_status": "submit",
+        "gen_tests_correct": null,
+        "pred_passes_gen_tests": null
+      },
+      "n_tool_calls": 56,
+      "n_work_calls": 52,
+      "tool_counts": {
+        "think": 3,
+        "str_replace_editor": 18,
+        "execute_bash": 34,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 51,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 3,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 4,
+        "UNCERTAIN": 36,
+        "NOT_OPPORTUNITY": 11
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o53118",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": 0.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 89,
+      "n_work_calls": 84,
+      "tool_counts": {
+        "think": 4,
+        "str_replace_editor": 36,
+        "execute_bash": 48,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 83,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 10,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 15,
+        "UNCERTAIN": 50,
+        "NOT_OPPORTUNITY": 18
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o61194",
+      "outcome": {
+        "resolved": 1,
+        "exit_status": "submit",
+        "gen_tests_correct": null,
+        "pred_passes_gen_tests": null
+      },
+      "n_tool_calls": 52,
+      "n_work_calls": 49,
+      "tool_counts": {
+        "think": 2,
+        "str_replace_editor": 21,
+        "execute_bash": 28,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 48,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 5,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 4,
+        "UNCERTAIN": 30,
+        "NOT_OPPORTUNITY": 14
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "coding-o25267",
+      "outcome": {
+        "resolved": 0,
+        "exit_status": "submit",
+        "gen_tests_correct": 0.0,
+        "pred_passes_gen_tests": 1.0
+      },
+      "n_tool_calls": 93,
+      "n_work_calls": 89,
+      "tool_counts": {
+        "think": 3,
+        "str_replace_editor": 34,
+        "execute_bash": 54,
+        "task_tracker": 1,
+        "finish": 1
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 88,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 4,
+      "provisional_suggestions_NOT_HUMAN": {
+        "UNCERTAIN": 67,
+        "NOT_OPPORTUNITY": 18,
+        "OPPORTUNITY_A?": 3
+      },
+      "warnings": []
+    }
+  ],
+  "timing": "unavailable in source: no latency or savings reported",
+  "provisional_note": "suggestion counts are heuristic and PROVISIONAL; descriptive counts come only from consensus.csv"
+}

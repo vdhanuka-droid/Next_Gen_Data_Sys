@@ -1,0 +1,249 @@
+{
+  "workload": "research",
+  "rubric_version": "audit-v0.1",
+  "n_traces": 10,
+  "n_pairs": 282,
+  "traces": [
+    {
+      "trace_id": "research-l91-q254",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 14,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 14,
+      "n_work_calls": 14,
+      "tool_counts": {
+        "search": 14
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 13,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 3,
+        "OPPORTUNITY_A?": 10
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l147-q1046",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 17,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 17,
+      "n_work_calls": 17,
+      "tool_counts": {
+        "search": 17
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 16,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 2,
+        "OPPORTUNITY_A?": 14
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l166-q1063",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 33,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 33,
+      "n_work_calls": 33,
+      "tool_counts": {
+        "search": 33
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 32,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 31,
+        "NOT_OPPORTUNITY": 1
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l198-q471",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 33,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 33,
+      "n_work_calls": 33,
+      "tool_counts": {
+        "search": 33
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 32,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 1,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 4,
+        "OPPORTUNITY_A?": 28
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l634-q180",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 14,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 14,
+      "n_work_calls": 14,
+      "tool_counts": {
+        "search": 14
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 13,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 2,
+        "OPPORTUNITY_A?": 11
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l630-q190",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 21,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 21,
+      "n_work_calls": 21,
+      "tool_counts": {
+        "search": 21
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 20,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 18,
+        "NOT_OPPORTUNITY": 2
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l136-q981",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 39,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 39,
+      "n_work_calls": 39,
+      "tool_counts": {
+        "search": 39
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 38,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "NOT_OPPORTUNITY": 3,
+        "OPPORTUNITY_A?": 35
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l55-q844",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 31,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 31,
+      "n_work_calls": 31,
+      "tool_counts": {
+        "search": 31
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 30,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 30
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l541-q923",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 48,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 48,
+      "n_work_calls": 48,
+      "tool_counts": {
+        "search": 48
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 47,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 46,
+        "NOT_OPPORTUNITY": 1
+      },
+      "warnings": []
+    },
+    {
+      "trace_id": "research-l260-q544",
+      "outcome": {
+        "status": "completed",
+        "search_counts": 42,
+        "correct": null,
+        "correct_note": "no per-query judgement is published; compare final answer with gold answer manually"
+      },
+      "n_tool_calls": 42,
+      "n_work_calls": 42,
+      "tool_counts": {
+        "search": 42
+      },
+      "n_multi_call_responses": 0,
+      "max_calls_per_response": 1,
+      "n_pairs": 41,
+      "n_pairs_same_response": 0,
+      "n_exact_repeat_calls": 0,
+      "provisional_suggestions_NOT_HUMAN": {
+        "OPPORTUNITY_A?": 36,
+        "NOT_OPPORTUNITY": 5
+      },
+      "warnings": []
+    }
+  ],
+  "timing": "unavailable in source: no latency or savings reported",
+  "provisional_note": "suggestion counts are heuristic and PROVISIONAL; descriptive counts come only from consensus.csv"
+}
