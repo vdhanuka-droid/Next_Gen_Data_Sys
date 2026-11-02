@@ -299,3 +299,25 @@ The first screen run (`40086bf`) aborted before any task request: it got as far 
 - **Fix:** the message is now read byte-exact, and the check runs before any trial.
 - **aws-cli smoke unaffected:** that message has no `\r`, so its hash and the text sent were unaffected.
 - **Not an outcome-based retry:** no model output existed. The screen then ran from the start under the fixed harness.
+
+### Capability screen result (harness `5729e1d`): N failed; screening stopped
+
+Data: `external/natural/runs/natural_URLExtract-134/screen/` (trials.jsonl; per-trial messages, raw model responses, tool records). This is development screening only, not a success-rate estimate.
+
+| | screen_s1_N (ordinary instructions) |
+|---|---|
+| Resolved | **no**: empty patch (no file changed), so the official tests were not run and the attempt is unresolved by rule |
+| Termination | `context_limit` at request 30 (prompt + generated = 32,725 of 32,768 tokens); every `done_reason` was `stop`; `finish` was never called |
+| Total elapsed | 1,248.8 s (the last request alone took 348.7 s at ~31K prompt tokens) |
+| Model requests / tool calls | 30 / 29, all `execute_bash` (`cd <repo> && ls -R` once, then greps) |
+| Repeated calls | 23 duplicates; `grep -r "find_urls" tests/unit` was issued 18 times. Each returned the same ~1.7K-token, untruncated listing, which filled the context |
+| Batching | none (1 call in every response) |
+| Actual overlap | 0 s |
+| Ordered / denied calls | 0 / 0 |
+| Non-zero exits | 4 (`grep` with no match) |
+| Assistant text | none in 30 responses |
+| Repository after reset | clean |
+
+**E was not run** (rule `continue_only_if_resolved`).
+
+**Same failure pattern as the aws-cli smoke.** A short exploration, then a repetition loop of read-only greps, with no file view, edit or text. Here the repeated output exhausted the context window before the request cap. Observations were delivered intact: no truncation, every call paired with its result.
