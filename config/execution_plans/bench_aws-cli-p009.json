@@ -1,0 +1,43 @@
+{
+  "repository": {
+    "repo": "https://github.com/aws/aws-cli.git",
+    "base_commit": "277e232130cac7167d8c411cf3a8bedbf5ff0713",
+    "pre_call_edits": "none (no file edits before the pair in coding-o20894)",
+    "workspace": "external/audit/execution_experiment/aws-cli-7413/workspace/repo"
+  },
+  "adaptations": [
+    "Original: x86_64 Linux container swerebench/sweb.eval.x86_64.aws_1776_aws-cli-7413, Python 3.9.21, pytest 8.3.4 + 9 plugins (incl. pytest-randomly). Here: macOS arm64, uv CPython 3.9.21, pytest 8.3.4 without plugins (deterministic test order), the instance's pinned runtime packages (workspace/env_freeze.txt); PyYAML 5.4.1 built with Cython<3.",
+    "venv/bin is prepended to PATH for every tool run: tests/unit/customizations/emr/test_emr_utils.py expects a `python` executable on PATH, as the original conda env provided (without it 1 unit test fails)."
+  ],
+  "path_prepend": "workspace/venv/bin",
+  "timeouts_s": {
+    "per_command": 300
+  },
+  "name": "bench_aws-cli-p009",
+  "experiment_dir": "aws-cli-7413",
+  "commands": {
+    "A": [
+      "python",
+      "-m",
+      "pytest",
+      "tests/unit/test_help.py",
+      "-v",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml={junit}"
+    ],
+    "B": [
+      "python",
+      "-m",
+      "pytest",
+      "tests/functional/docs/test_help_output.py",
+      "-v",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml={junit}"
+    ],
+    "python": "workspace/venv/bin/python",
+    "isolation": "-p no:cacheprovider and per-call --junitxml in every condition; no pytest-randomly installed (fixed order)"
+  },
+  "setup_check": "tests/unit/test_help.py 21 passed (0.72 s); tests/functional/docs/test_help_output.py 48 passed (1.97 s), matching the trace's 21 and 48"
+}

@@ -38,6 +38,17 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {}, "required": []}}},
 ]
 SUITE = {"run_cloudformation_tests": ("cloudformation", "A"), "run_terraform_tests": ("terraform", "B")}
+DEFAULT_BENCH = "config/execution_plans/coding-o54347-p054.json"
+
+
+def configure(plan: dict) -> None:
+    """Per-protocol tools; protocols without a `tools` section keep the checkov defaults above."""
+    global TOOLS, SUITE
+    if "tools_spec" in plan:
+        TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                   "parameters": {"type": "object", "properties": {}, "required": []}}}
+                 for t in plan["tools_spec"]]
+        SUITE = {t["name"]: (t["suite"], t["command_key"]) for t in plan["tools_spec"]}
 FLUSH = [{"role": "user", "content": "Reply with the single word: ready"}]
 
 
@@ -62,6 +73,9 @@ class Ollama:
 def make_tool_runner(plan_bench: dict, exp: Path, trial_dir: Path, t_origin: float) -> Callable[[str, str], dict]:
     repo = PROJECT_ROOT / plan_bench["repository"]["workspace"]
     py = str(exp / plan_bench["commands"]["python"])
+    env = dict(os.environ)
+    if plan_bench.get("path_prepend"):  # e.g. venv/bin first, as `python` was on PATH in the original container
+        env["PATH"] = str(exp / plan_bench["path_prepend"]) + os.pathsep + env["PATH"]
 
     def run(name: str, call_tag: str) -> dict:
         rec: dict = {"tool": name, "call_tag": call_tag}
@@ -75,7 +89,8 @@ def make_tool_runner(plan_bench: dict, exp: Path, trial_dir: Path, t_origin: flo
         start = time.perf_counter()
         with open(trial_dir / f"{call_tag}_{suite}.log", "wb") as log:
             try:
-                rc = subprocess.run(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT, timeout=300).returncode
+                rc = subprocess.run(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT, timeout=300,
+                                    env=env).returncode
             except subprocess.TimeoutExpired:
                 rc = "timeout"
         end = time.perf_counter()
@@ -98,11 +113,13 @@ def overlap_s(tools: list[dict]) -> float:
     return total
 
 
-def check_answer(final: str, tool_recs: list[dict]) -> dict:
-    """Automatic accuracy check (manual review of every final answer is also required)."""
+def check_answer(final: str, tool_recs: list[dict], suites: Optional[dict] = None) -> dict:
+    """Automatic accuracy check (manual review of every final answer is also required).
+    `suites` maps suite label -> keyword that must appear in the answer."""
+    suites = suites or {"cloudformation": "cloudformation", "terraform": "terraform"}
     text = (final or "").lower()
-    out = {"mentions_cloudformation": "cloudformation" in text, "mentions_terraform": "terraform" in text}
-    for suite in ("cloudformation", "terraform"):
+    out = {f"mentions_{s}": kw in text for s, kw in suites.items()}
+    for suite in suites:
         rs = [t["result"] for t in tool_recs if t["result"].get("suite") == suite]
         if not rs:
             out[f"{suite}_passed_reported"] = False
@@ -112,14 +129,13 @@ def check_answer(final: str, tool_recs: list[dict]) -> dict:
         out[f"{suite}_tool_failed"] = r["failed"]
     no_fail = all(t["result"].get("failed") == 0 and t["result"].get("errors") == 0 for t in tool_recs if "suite" in t["result"])
     out["claims_failures_falsely"] = bool(no_fail and re.search(r"\b[1-9]\d*\s+(tests?\s+)?(failed|failures|errors?)\b", text))
-    out["accurate_auto"] = (out["mentions_cloudformation"] and out["mentions_terraform"]
-                            and out.get("cloudformation_passed_reported", False)
-                            and out.get("terraform_passed_reported", False) and not out["claims_failures_falsely"])
+    out["accurate_auto"] = (all(out[f"mentions_{s}"] and out.get(f"{s}_passed_reported", False) for s in suites)
+                            and not out["claims_failures_falsely"])
     return out
 
 
 def run_trial(plan: dict, bench: dict, exp: Path, trial_id: str, cond: str, measured: bool, client: Ollama) -> dict:
-    trial_dir = exp / "runs_e2e" / trial_id
+    trial_dir = exp / "runs_e2e" / plan.get("runs_subdir", "") / trial_id
     trial_dir.mkdir(parents=True, exist_ok=False)
     sp = plan["system_prompts"]
     system = sp["base"] + " " + (sp["single_call_instruction"] if cond == "A" else sp["batching_instruction"])
@@ -162,8 +178,8 @@ def run_trial(plan: dict, bench: dict, exp: Path, trial_id: str, cond: str, meas
         status = "max_model_requests_reached"
     total = time.perf_counter() - t0
     executed = {t["tool"] for t in tool_recs if t["result"].get("exit_code") == 0 and t["result"].get("tests_collected")}
-    acc = check_answer(final, tool_recs)
-    both = {"run_cloudformation_tests", "run_terraform_tests"} <= executed
+    acc = check_answer(final, tool_recs, plan.get("answer_keywords"))
+    both = set(SUITE) <= executed
     rec = {
         "trial_id": trial_id, "condition": cond, "executor": executor, "measured": measured, "status": status,
         "total_latency_s": total, "cache_flush": {"wall_s": f1 - f0, "content": flush.get("message", {}).get("content")},
@@ -198,9 +214,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         raise SystemExit("protocol must be committed unchanged before measurement")
     if f"(pid {os.getpid()})" not in subprocess.run(["pmset", "-g", "assertions"], capture_output=True, text=True).stdout:
         raise SystemExit("run under `caffeinate -i`")
-    bench = json.loads((PROJECT_ROOT / "config/execution_plans/coding-o54347-p054.json").read_text())
+    configure(plan)
+    bench = json.loads((PROJECT_ROOT / plan.get("bench_plan", DEFAULT_BENCH)).read_text())
     exp = PROJECT_ROOT / "external/audit/execution_experiment" / plan["experiment_dir"]
-    out = exp / "runs_e2e" / "trials.jsonl"
+    out = exp / "runs_e2e" / plan.get("runs_subdir", "") / "trials.jsonl"
     if out.exists():
         raise SystemExit(f"{out} exists; the protocol runs once (no reruns)")
     out.parent.mkdir(parents=True, exist_ok=True)

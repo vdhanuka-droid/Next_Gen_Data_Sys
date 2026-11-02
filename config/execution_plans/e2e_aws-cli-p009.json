@@ -1,0 +1,146 @@
+{
+  "name": "e2e_aws-cli-p009_agent_batching",
+  "created": "2026-11-02",
+  "experiment_dir": "aws-cli-7413",
+  "kind": "ADAPTED environment; OBSERVED trace pair coding-o20894-p009 (forced-both; opportunity A STOP_UNCERTAIN)",
+  "task": {
+    "user_request": "In the aws-cli repository, run both the unit help tests (tests/unit/test_help.py) and the functional help-output docs tests (tests/functional/docs/test_help_output.py) and report the outcome of each: how many tests ran, passed, failed, errored and were skipped. Both are required regardless of either result.",
+    "required_tools": [
+      "run_unit_help_tests",
+      "run_functional_help_output_tests"
+    ],
+    "no_simulated_user": true
+  },
+  "model": {
+    "server": "Ollama 0.40.13 at http://127.0.0.1:11434 (/api/chat, native tool calling)",
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 24576,
+        "num_predict": 2048
+      }
+    },
+    "note": "Same settings as the local profile (config/baseline_local.json) for every condition."
+  },
+  "system_prompts": {
+    "base": "You are a software engineering assistant working in the aws-cli repository. Use the provided tools to run tests; never guess test results. After the tools return, give a final answer that reports each suite's results exactly as the tools returned them.",
+    "single_call_instruction": "Make only one tool call at a time.",
+    "batching_instruction": "When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "A": {
+      "system_prompt": "base + ' ' + single_call_instruction",
+      "executor": "sequential"
+    },
+    "B": {
+      "system_prompt": "base + ' ' + batching_instruction",
+      "executor": "sequential"
+    },
+    "C": {
+      "system_prompt": "identical to B",
+      "tools": "identical to B",
+      "executor": "concurrent, limit 2 (all calls of one model response run at once, at most two at a time)"
+    }
+  },
+  "tools": {
+    "spec": "see tools_spec; commands in bench_plan; result JSON as in e2e_o54347_p054",
+    "parameters": "none"
+  },
+  "executor_rules": "Every tool call the model requests is executed exactly as requested (including duplicates or unknown tools, which return an error result). No forced batching, no splitting of model responses, no retries. Tool results are returned as role=tool messages with tool_name, in the order the calls were requested.",
+  "limits": {
+    "max_model_requests_per_trial": 8,
+    "model_request_timeout_s": 600,
+    "tool_timeout_s": 300
+  },
+  "cache_and_warmup_procedure": [
+    "Python bytecode for the repo is warm from the setup checks; pytest cache disabled by -p no:cacheprovider; per-call junit files in the trial directory.",
+    "Before every trial (warm-up and measured), one fixed cache-flush request is sent to the same model with the same options: messages=[{role:user, content:'Reply with the single word: ready'}], no tools. It is not counted in the trial. This evicts Ollama's single-slot prompt-prefix cache so every trial starts from the same cold-prefix state regardless of the previous condition.",
+    "Model stays loaded (keep_alive 30m); load_duration is recorded per request.",
+    "git status of the repo is checked before and after each trial (must be unchanged)."
+  ],
+  "schedule": {
+    "warmups": [
+      "A",
+      "B",
+      "C"
+    ],
+    "seed": 20261106,
+    "blocks_rule": "random.Random(20261106) shuffles ['A','B','C'] for each of 5 blocks",
+    "blocks": [
+      [
+        "B",
+        "A",
+        "C"
+      ],
+      [
+        "B",
+        "C",
+        "A"
+      ],
+      [
+        "B",
+        "C",
+        "A"
+      ],
+      [
+        "A",
+        "B",
+        "C"
+      ],
+      [
+        "A",
+        "C",
+        "B"
+      ]
+    ]
+  },
+  "retries": "none; every trial (warm-up and measured, success or failure) is preserved in runs_e2e/trials.jsonl",
+  "measures": [
+    "total task latency (first model request start to final answer)",
+    "model request count",
+    "generated tokens (eval_count) and prompt tokens",
+    "Ollama timing per request: total, load, prompt_eval, eval",
+    "tool start/end/duration/exit status",
+    "actual execution overlap between tool calls",
+    "tool calls per model response (batching)",
+    "full message history and raw model responses"
+  ],
+  "correctness": {
+    "both_suites_ran": "each required tool executed at least once with exit code 0 and junit results",
+    "results_match_tool_outputs": "final answer reports, for each suite, the passed count returned by that suite's tool (and no failures when the tool reported none); automatic check plus manual review of every final answer",
+    "success": "both_suites_ran AND final answer accurate AND trial ended with a final answer within limits",
+    "failures_reported_separately": true
+  },
+  "comparisons": {
+    "B_vs_A": "total effect of encouraging batching (prompt only; same sequential executor)",
+    "C_vs_B": "added effect of the concurrent executor with identical prompt and tools; check whether trajectories differ",
+    "statistic": "median total latency over the 5 measured trials per condition; individual trials reported; no tail claims"
+  },
+  "stop": "after 15 measured trials",
+  "bench_plan": "config/execution_plans/bench_aws-cli-p009.json",
+  "selection_record": "config/execution_plans/extension_pair_selection.json (commit 4bf8f5b)",
+  "tools_spec": [
+    {
+      "name": "run_unit_help_tests",
+      "description": "Run the aws-cli unit help tests (tests/unit/test_help.py) with pytest and return the structured result.",
+      "suite": "unit_help",
+      "command_key": "A"
+    },
+    {
+      "name": "run_functional_help_output_tests",
+      "description": "Run the aws-cli functional docs help-output tests (tests/functional/docs/test_help_output.py) with pytest and return the structured result.",
+      "suite": "functional_help_output",
+      "command_key": "B"
+    }
+  ],
+  "answer_keywords": {
+    "unit_help": "unit",
+    "functional_help_output": "functional"
+  },
+  "runs_subdir": "pair2_p009"
+}
