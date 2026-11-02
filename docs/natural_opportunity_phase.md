@@ -212,3 +212,31 @@ Checking the committed harness against the smoke requirements found three defect
 3. **New files were missing from the recorded patch.** `git diff <base>` ignored untracked files, so a patch made only of new files was recorded, and scored, as empty. The patch is now recorded with `git add -A`.
 
 `tests/test_natural_task.py` covers ordering, hidden-material denial and the read-only venv.
+
+## 6. Smoke run (2026-11-02, harness `fa36831`): both trials failed; no batching occurred
+
+Data: `external/natural/runs/natural_aws-cli-7413/smoke/` (`trials.jsonl` and per-trial messages, requests and tool records). Exactly one attempt per condition; nothing was retried. Warm-ups and measurement were not started.
+
+| | N (ordinary) | E (batching encouraged) |
+|---|---|---|
+| Issue resolved | no | no |
+| Evaluator | not run on a diff: **empty patch** (no files changed); unresolved by rule | same |
+| Termination | `max_model_requests` (50/50); never called `finish` | same |
+| Total elapsed | 640.4 s | 747.2 s |
+| Model requests / tool calls | 50 / 50, all `execute_bash` (grep, one `ls -R`) | 50 / 50, all `execute_bash` (grep, one `ls -R`) |
+| Calls requested together | none (every response had exactly 1 call) | none |
+| Calls actually overlapping | 0 s | 0 s |
+| Ordered (conflict) calls / denied calls | 0 / 0 | 0 / 0 |
+| Duplicates | 39 (two greps alternated for 41 calls) | 32 (cycled the same `mandoc` grep over 7 bcdoc paths) |
+| Non-zero exits | 1 (`grep` with no match) | 40 (mostly `grep` no-match, exit 1; not real errors) |
+| Assistant text | none in 50 responses | none in 50 responses |
+| Prompt tokens, first → last request | 1,668 → 18,903 | 1,693 → 23,484 |
+
+**Failure mode, the same in both conditions.** `qwen3:8b` (thinking off, temperature 0) explored for about 5–10 calls, then fell into a repetition loop. It never viewed a file with the editor, never edited, and never wrote text. The first 5 calls were identical across conditions, so they diverged only afterwards.
+
+**What this shows and does not show:**
+- **Not tested:** no batch was ever requested, so the smoke run does not test ordering or overlap in practice; unit tests cover those.
+- **No speed comparison:** the 107 s difference comes from two different failed loops, not from batching.
+- **Correctness check:** the protected evaluator and the reset both worked (clean tree after each trial; no denied calls).
+
+**Not changed:** the plan's conditions and model were left as they are. Running the measure phase as planned would most likely produce 10 more looping failures.
