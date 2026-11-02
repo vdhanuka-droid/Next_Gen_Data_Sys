@@ -1,0 +1,151 @@
+{
+  "name": "natural_aws-cli-7413",
+  "created": "2026-11-02",
+  "status": "PLAN, committed before any smoke or measured run. Not launched.",
+  "question": "With the same concurrent-capable executor, model, tools, task state and correctness evaluation, does adding batching encouragement to ordinary agent instructions change how often the agent discovers and batches independent calls, complete-task correctness, latency, model requests, actual overlap and unnecessary work, on an ordinary task whose request does not name the calls to batch?",
+  "instance": {
+    "instance_id": "aws__aws-cli-7413",
+    "base_commit": "277e232130cac7167d8c411cf3a8bedbf5ff0713",
+    "metadata": "external/natural/instances/aws__aws-cli-7413.json (nebius/SWE-rebench, split test; fetch log with sha256 in external/natural/instances/fetch_log.jsonl)",
+    "fail_to_pass": 2,
+    "pass_to_pass": 20
+  },
+  "selection": {
+    "shortlist": "docs/natural_opportunity_phase.md (task T1)",
+    "trace_origin": "coding-o20894 (SWE-rebench-openhands-trajectories row 20894); pair p009 revised machine label OPPORTUNITY_A, uncertainty MEDIUM, task_creates_opportunity=Y (machine-generated, unvalidated)",
+    "why": "clearest revised A candidate whose user task itself creates the opportunity; environment already reconstructed; official tests available as a correctness check. Selected on evidence quality, reproducibility and correctness checks, not on expected speedup (the observed pair's tools take ~2 s)."
+  },
+  "workspace": {
+    "repo": "external/audit/execution_experiment/aws-cli-7413/workspace/repo",
+    "venv": "external/audit/execution_experiment/aws-cli-7413/workspace/venv",
+    "kind": "ADAPTED: macOS arm64, Python 3.9.21 via uv (original x86_64 Linux container, Python 3.9). venv/bin is prepended to PATH for every tool call and for evaluation.",
+    "reset": "after every trial: git reset --hard <base>; git clean -fd; delete ignored files not present at baseline (interpreter/test caches excepted). The trial aborts if the tree is not at the clean baseline before it starts."
+  },
+  "task": {
+    "user_message_file": "config/natural_plans/tasks/aws__aws-cli-7413.user.md",
+    "user_message_sha256": "c769455cd8be82f1af300d05ce4545b791adcf004cecbbeec7e2c75953fc4e56",
+    "original_repo_path": "/workspace/aws__aws-cli__1.27",
+    "note": "The original first user message of the audited trace, verbatim (issue text + OpenHands phase instructions); only the repository path is substituted with the local path. It asks the agent to resolve the issue and never names the calls to batch. No simulated user."
+  },
+  "model": {
+    "server": "Ollama 0.40.13 at http://127.0.0.1:11434 (/api/chat, native tool calling)",
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 32768,
+        "num_predict": 2048
+      }
+    },
+    "note": "Local-profile settings except num_ctx 32768 (24576 cannot hold a multi-step SWE trajectory with this task message). Same settings in both conditions."
+  },
+  "tools": "pilot/natural_task.py TOOLS: execute_bash (fresh process per call, repo root, timeout default 120 s, max 600 s), str_replace_editor (view/create/str_replace/insert), finish. Identical in both conditions. Tool output truncated to 8000 characters (head+tail).",
+  "system_prompts": {
+    "N": "You are a software engineering agent working in a local Python repository. Use the tools to inspect, run and edit code; never guess the result of a command. Each execute_bash call runs in a new bash process in the repository root. You may request several tool calls in one response: all calls in one response are executed concurrently and their results are returned together, so do not put a call in the same response as a call whose result it needs. When the task is complete, call finish.",
+    "E": "You are a software engineering agent working in a local Python repository. Use the tools to inspect, run and edit code; never guess the result of a command. Each execute_bash call runs in a new bash process in the repository root. You may request several tool calls in one response: all calls in one response are executed concurrently and their results are returned together, so do not put a call in the same response as a call whose result it needs. When the task is complete, call finish. When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "N": "ordinary agent instructions; concurrency permitted and truthfully described",
+    "E": "N + one batching-encouragement sentence (same wording as the earlier batching condition)"
+  },
+  "executor": {
+    "concurrency_limit": 4,
+    "rule": "identical in both conditions: all tool calls of one model response start together (at most 4 at once); editor writes to the same path are serialized in issue order; results are returned as role=tool messages in request order. Every requested call is executed as requested; nothing is forced, split, merged or retried. finish ends the trial after the other calls of its response complete."
+  },
+  "limits": {
+    "max_model_requests": 50,
+    "context": "a trial stops with status context_limit when prompt+generated tokens reach num_ctx-64",
+    "model_request_timeout_s": 600,
+    "official_tests_timeout_s": 1800
+  },
+  "cache_and_warmup": [
+    "Before every trial: one fixed, uncounted cache-flush request (as in the earlier experiments) so each trial starts from the same cold prompt-prefix cache.",
+    "Model stays loaded (keep_alive 30m). Run under caffeinate -i (checked).",
+    "Warm-ups: one per condition at the start of the measure phase, excluded from all statistics."
+  ],
+  "schedule": {
+    "smoke": [
+      [
+        "s1",
+        [
+          "N",
+          "E"
+        ]
+      ]
+    ],
+    "measure": [
+      [
+        "warmup",
+        [
+          "N",
+          "E"
+        ]
+      ],
+      [
+        "b1",
+        [
+          "N",
+          "E"
+        ]
+      ],
+      [
+        "b2",
+        [
+          "E",
+          "N"
+        ]
+      ],
+      [
+        "b3",
+        [
+          "N",
+          "E"
+        ]
+      ],
+      [
+        "b4",
+        [
+          "N",
+          "E"
+        ]
+      ],
+      [
+        "b5",
+        [
+          "N",
+          "E"
+        ]
+      ]
+    ],
+    "seed": 20261110,
+    "blocks_rule": "random.Random(20261110) shuffles ['N','E'] for each of 5 blocks"
+  },
+  "smoke_gate": "The smoke phase (one N and one E trial, not part of the measurement) checks the harness end to end. The measure phase is launched only after the smoke results are reviewed and reported. Smoke outcomes never change the conditions, prompts, tools or analysis below; a harness bug found in smoke is fixed in a new commit and reported, and the measure phase then uses the fixed, committed harness.",
+  "measures": {
+    "complete_task_correctness": "official SWE-rebench tests: apply test_patch to the agent's final tree; run FAIL_TO_PASS + PASS_TO_PASS (2 + 20 node ids); resolved = all pass. Empty patch = unresolved. The test_patch is never shown to the agent.",
+    "latency": "total task latency, first model request start to final response (finish or text); model time; tool wall time (union of intervals)",
+    "tool_calls": "count by tool and kind; calls per response; responses with >1 call",
+    "model_requests": "count; generated and prompt tokens; Ollama timings per request",
+    "actual_overlap": "sum of tool durations minus the union of tool intervals (seconds of tool time hidden by concurrency); per-response batch sizes",
+    "unnecessary_work": "(1) duplicate calls: identical tool+arguments repeated with no editor write in between, and their tool seconds; (2) failed calls (non-zero exit or editor error); (3) total tool seconds; (4) manual review of every call in a multi-call response: was its result used later in the trajectory or the final patch (used / unused / unclear), recorded in a review sheet before the condition comparison is written",
+    "discovery": "for each multi-call response: are the batched calls independent (no call uses another's result) and would they also appear, issued sequentially, in the other condition's trajectory? manual review, recorded per response"
+  },
+  "analysis": {
+    "primary": "per condition: resolved count (out of 5 measured), median total latency, model requests, tool calls, multi-call responses, overlap seconds, unnecessary-work measures",
+    "paired": "within-block paired differences E-N in seconds and paired % reductions, reported separately from differences between condition medians",
+    "correctness_first": "latency is compared only alongside correctness; failed or unresolved trials are reported, never dropped; no latency claim is made from fast incorrect trials",
+    "determinism": "temperature 0 and a fixed seed: repeats within a condition mostly measure timing noise, and trajectories may be identical across blocks; this is reported, not hidden",
+    "no_claims": "no generalization beyond this task, model, machine and adapted environment; no inference from untimed source traces"
+  },
+  "retries": "none; every trial (smoke, warm-up, measured; success or failure) is preserved in external/natural/runs/natural_aws-cli-7413/<phase>/trials.jsonl with per-trial messages, requests, tool records, model patch and official-test output",
+  "commands": {
+    "validate": "vendor/tau2-bench/.venv/bin/python -m pilot.natural_task validate-instance --plan config/natural_plans/natural_aws-cli-7413.json",
+    "smoke": "caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_aws-cli-7413.json --phase smoke",
+    "measure": "caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_aws-cli-7413.json --phase measure"
+  },
+  "stop": "after the smoke phase (2 trials); after review, the measure phase (2 warm-ups + 10 measured trials)"
+}

@@ -1,0 +1,113 @@
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from pilot import natural_task as nt
+
+
+@pytest.fixture
+def ws(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.py").write_text("x = 1\n")
+    (repo / ".gitignore").write_text("*.egg-info\n")
+    for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base"]):
+        subprocess.run(["git", *c], cwd=repo, check=True)
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
+    (tmp_path / "venv" / "bin").mkdir(parents=True)
+    plan = {"workspace": {"repo": str(repo), "venv": str(tmp_path / "venv")}, "instance": {"base_commit": base}}
+    return nt.Workspace(plan)
+
+
+def _call(name, **args):
+    return {"function": {"name": name, "arguments": args}}
+
+
+def test_calls_in_one_response_run_concurrently_and_keep_order(ws):
+    recs = nt.execute_response(ws, [_call("execute_bash", command="sleep 0.5; echo one"),
+                                    _call("execute_bash", command="sleep 0.5; echo two")], 0.0, 4)
+    assert [r["content"].split("\n")[1] for r in recs] == ["one", "two"]
+    assert nt.union_s(recs) < 0.9 and sum(r["duration_s"] for r in recs) > 0.9
+
+
+def test_concurrency_limit_one_is_sequential(ws):
+    recs = nt.execute_response(ws, [_call("execute_bash", command="sleep 0.3")] * 2, 0.0, 1)
+    assert nt.union_s(recs) >= 0.55
+
+
+def test_editor_and_bash_tools(ws):
+    r = nt.execute_response(ws, [_call("str_replace_editor", command="create", path="b.py", file_text="y = 2\n")], 0.0, 4)
+    assert not r[0]["error"] and r[0]["kind"] == "write"
+    r = nt.execute_response(ws, [_call("str_replace_editor", command="str_replace", path="b.py", old_str="2", new_str="3"),
+                                 _call("execute_bash", command="false")], 0.0, 4)
+    assert not r[0]["error"] and r[1]["error"] and r[1]["exit_code"] == 1
+    v = nt.execute_response(ws, [_call("str_replace_editor", command="view", path="b.py", view_range=[1, 1])], 0.0, 4)
+    assert "y = 3" in v[0]["content"]
+    bad = nt.execute_response(ws, [_call("str_replace_editor", command="str_replace", path="b.py", old_str="zz", new_str="")], 0.0, 4)
+    assert bad[0]["error"]
+
+
+def test_reset_restores_baseline(ws):
+    baseline = ws.state()
+    (ws.repo / "a.py").write_text("x = 2\n")
+    (ws.repo / "new.py").write_text("")
+    (ws.repo / "pkg.egg-info").mkdir()
+    (ws.repo / "pkg.egg-info" / "PKG").write_text("")
+    assert ws.reset(baseline) == []
+    assert (ws.repo / "a.py").read_text() == "x = 1\n" and not (ws.repo / "new.py").exists()
+
+
+def test_unnecessary_work_counts_repeats_without_intervening_write():
+    mk = lambda t, a, k="read": {"tool": t, "args": a, "kind": k, "duration_s": 1.0, "error": False}  # noqa: E731
+    recs = [mk("execute_bash", {"command": "ls"}, "execute_bash"), mk("execute_bash", {"command": "ls"}, "execute_bash"),
+            mk("str_replace_editor", {"command": "create"}, "write"), mk("execute_bash", {"command": "ls"}, "execute_bash")]
+    u = nt.unnecessary_work(recs)
+    assert u["duplicate_calls"] == 1 and u["tool_s_total"] == 4.0
+
+
+def test_junit_outcomes_maps_to_node_ids(tmp_path):
+    p = tmp_path / "j.xml"
+    p.write_text('<testsuites><testsuite><testcase classname="tests.unit.test_help.TestHelpPager" name="test_both"/>'
+                 '<testcase classname="tests.unit.test_help.TestHelpPager" name="test_x"><failure/></testcase>'
+                 '</testsuite></testsuites>')
+    o = nt.junit_outcomes(p)
+    assert o["tests/unit/test_help.py::TestHelpPager::test_both"] == "passed"
+    assert o["tests/unit/test_help.py::TestHelpPager::test_x"] == "failure"
+
+
+class FakeClient:
+    def __init__(self, script):
+        self.script = list(script)
+
+    def chat(self, messages, tools=None):
+        if tools is None:
+            return {"total_duration": 0}, 0.0, 0.0
+        msg = self.script.pop(0)
+        return {"message": msg, "eval_count": 5, "prompt_eval_count": 50}, 0.0, 0.01
+
+
+def test_run_trial_end_to_end_with_fake_model(ws, tmp_path, monkeypatch):
+    task = tmp_path / "task.md"
+    task.write_text("Fix /orig/repo please")
+    import hashlib
+    plan = {"task": {"user_message_file": str(task), "user_message_sha256": hashlib.sha256(task.read_bytes()).hexdigest(),
+                     "original_repo_path": "/orig/repo"},
+            "system_prompts": {"N": "sys"}, "limits": {"max_model_requests": 5}, "executor": {"concurrency_limit": 4},
+            "model": {"settings": {"options": {"num_ctx": 32768}}}}
+    monkeypatch.setattr(nt, "PROJECT_ROOT", Path("/"))
+    monkeypatch.setattr(nt, "run_official_tests", lambda ws, inst, d, tag: {"resolved": True})
+    client = FakeClient([
+        {"content": "", "tool_calls": [_call("execute_bash", command="sleep 0.3"), _call("execute_bash", command="sleep 0.3")]},
+        {"content": "", "tool_calls": [_call("str_replace_editor", command="str_replace", path="a.py", old_str="1", new_str="2")]},
+        {"content": "", "tool_calls": [_call("finish", message="done")]},
+    ])
+    baseline = ws.state()
+    rec = nt.run_trial(plan, ws, {}, client, tmp_path / "out", "t1", "N", True, baseline)
+    assert rec["status"] == "finish" and rec["resolved"] and rec["n_model_requests"] == 3
+    assert rec["tool_calls_per_response"] == [2, 1, 1] and rec["n_multi_call_responses"] == 1
+    assert rec["tool_overlap_s"] > 0.2 and rec["n_tool_calls"] == 3
+    assert rec["repo_reset_clean"] and (ws.repo / "a.py").read_text() == "x = 1\n"
+    msgs = json.loads((tmp_path / "out" / "t1" / "messages.json").read_text())
+    assert msgs[1]["content"] == f"Fix {ws.repo} please"

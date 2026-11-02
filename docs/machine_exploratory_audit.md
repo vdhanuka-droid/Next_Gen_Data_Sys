@@ -2,6 +2,8 @@
 
 > **STATUS (2026-11-02): the headline machine-assigned rates below are UNRELIABLE.** They rest on missing-context assumptions (empty o3 reasoning summaries treated as independence; B's own message excluded for coding) and on cross-pair exposure within traces. Do not use them as opportunity estimates. The audit and labels are kept unchanged for the record.
 
+> **Superseded for candidate selection (2026-11-02)** by the revised exploratory audit of the same sample (`docs/natural_opportunity_phase.md`). The revision also found that the original judge packages showed B's result on the pair card and carried the trace outcome and, for research, the gold answer in the context header. This report and its labels are kept unchanged.
+
 > **EXPLORATORY: machine labels only, unvalidated.** No human reference labels exist. Neither source has timing, so nothing here is a latency or savings claim.
 
 ## Configuration (recorded)
