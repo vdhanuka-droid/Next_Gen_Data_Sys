@@ -1,6 +1,6 @@
 # End-to-end agent experiment: batching and concurrency on the checkov two-suite task
 
-Status 2026-11-02: completed. 3 warm-ups and 15 measured trials, all preserved. The forced-both microbenchmark (`docs/execution_experiment_o54347_p054.md`) and its limitations are unchanged.
+Status 2026-11-02: completed. 3 warm-ups (excluded from statistics) and 15 measured trials, all preserved. Paired vs median-based summaries for all three pairs: `docs/e2e_extension_results.md`. The forced-both microbenchmark (`docs/execution_experiment_o54347_p054.md`) and its limitations are unchanged.
 
 **Protocol:** `config/execution_plans/e2e_o54347_p054.json`, committed in `9bbea1b` before measurement. Harness: `pilot/e2e_agent.py`. Data: `external/audit/execution_experiment/coding-o54347-p054/runs_e2e/` (`trials.jsonl`, plus one directory per trial with the full messages, raw model responses, tool logs and junit XML).
 
@@ -63,7 +63,7 @@ A's tool span includes the model request between the two tool calls.
 
 ### B vs A: total effect of encouraging batching
 
-**+0.16 s median (B slightly slower, ≈ +1 %)**, despite one fewer model request. Batching removed a round but not the work done in it:
+**+0.17 s (B slightly slower, ≈ +1 %)** as both the paired median (0/5 blocks favor B) and the difference of condition medians, despite one fewer model request. Batching removed a round but not the work done in it:
 - the batched first response generates 36 tokens (≈ 3.2 s), about the same as A's two 18-token responses (≈ 1.5 s each);
 - prompt processing per request is small (≈ 0.1–0.3 s) because the long prefix is cached within a trial;
 - per-request overhead on this local server is negligible.
@@ -72,11 +72,11 @@ The final-answer generation (137 tokens, ≈ 12.2 s, ≈ 72 % of every trial) is
 
 ### C vs B: added executor effect
 
-**−0.30 s median (C faster, ≈ −1.8 %)**, with identical trajectories. That matches the tool-span reduction (0.90 → 0.57 s) and the measured overlap (≈ 0.39 s), consistent with the microbenchmark's ≈ 0.27 s saving. The model's work is unchanged.
+**C faster, with identical trajectories:** paired median −0.26 s (paired median reduction 1.5 %; 5/5 blocks); difference of condition medians −0.31 s (1.8 %). That matches the tool-span reduction (0.90 → 0.57 s) and the measured overlap (≈ 0.39 s), consistent with the microbenchmark's ≈ 0.27 s saving. The model's work is unchanged.
 
 ### C vs A
 
-**−0.14 s median (≈ −0.8 %).**
+Paired median −0.09 s (0.5 %; 3/5 blocks); difference of condition medians −0.14 s (0.8 %). Not distinguishable from zero.
 
 **Ranges overlap:** A 16.75–17.11, B 17.05–17.42, C 16.59–17.21. With 5 trials per condition these are small, consistent differences; no tail-latency claims are made.
 
