@@ -1,0 +1,22 @@
+{
+  "schema": "pilot.machine_audit_freeze.v1",
+  "frozen": "2026-11-02T01:12:06-0600",
+  "purpose": "Machine-only exploratory audit of the 80 main pairs. Human annotation/validation deferred. Labels are provisional machine labels.",
+  "judge": {
+    "model": "Claude Opus 5.5 (claude-opus-5-5), invoked as fresh Claude Code general-purpose subagents with model setting 'opus'; one subagent per trace (5 pairs), isolated package",
+    "generation_settings": "temperature, seed, max tokens: not exposed by Claude Code subagents (unavailable); one attempt per pair; no retries; no repair"
+  },
+  "rubric": {
+    "file": "docs/rubric/audit_rubric_v0.3_machine.md",
+    "version": "audit-v0.3-machine",
+    "sha256": "934fed1307e4502c7b23d308b3faeca6dd8c6958de8f10f20e62283864c0efb6"
+  },
+  "prompt": {
+    "file": "config/audit/llm_judge_prompt_v0.2_machine.md",
+    "sha256": "1d0cfaddeccae6da6ea06d0b33686d9859c28e48dcf18b103059dcee15f50aca"
+  },
+  "sample_manifest_sha256": "ce14e3a45b7a38c8c15b75a6a6e6192b178a1007812e9c55efd144ed982bf0de",
+  "judge_code_sha256": "729c30cc6b909a350a09180be31dd2e0bccc2261fd0f1c2f2f05d8ec19b59a2e",
+  "development_data": "20 calibration pairs (judge runs in external/audit/annotation_packages/ADJUDICATION_ONLY/llm_judge/calibration/)",
+  "excluded_from_judge": "automated heuristic suggestions, prior judge labels, human sheets, provisional reviews"
+}

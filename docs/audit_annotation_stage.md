@@ -92,3 +92,60 @@ The unweighted proportion of sampled pairs is **not** reported as a corpus pair 
 6. Run `estimate --stage main`.
 
 **Optional:** fill `human_task_success` in `external/audit/research/outcome_review.csv` by comparing each final answer with the gold answer, since per-query correctness is not published.
+
+## Local LLM judge (provisional machine labels)
+
+Code: `pilot/llm_judge.py`. Prompt: `config/audit/llm_judge_prompt_v0.1.md` (versioned; its sha256 is recorded per run).
+
+**Model and settings:** `qwen3:8b` via local Ollama (digest recorded), thinking on, temperature 0, seed 300, num_ctx 24576, num_predict 8192.
+
+**Input per pair:** the rubric, the preceding trace context (task head plus the most recent part when too long; truncation recorded), and the pair card. Output is constrained by a JSON schema and must cite event numbers. Invalid outputs are recorded, never repaired or retried.
+
+**Where outputs go:** `external/audit/annotation_packages/ADJUDICATION_ONLY/llm_judge/<stage>/<run_id>/`:
+- `run_config.json`;
+- `raw_responses.jsonl` (including the model's thinking);
+- `labels_NOT_HUMAN.csv`.
+
+Raters must not open this directory before their own labels are final. `label_source` is `llm:qwen3:8b`. These labels never enter rater sheets, agreement statistics or `pilot.audit_stage estimate`.
+
+**Procedure:**
+1. Run the judge on the 20 calibration pairs (`run --stage calibration`). Raters do not see the output.
+2. Raters label the same 20 pairs independently, then discuss and adjudicate them into `annotations/audit/stage/calibration/consensus.csv`. That file is the reference set.
+3. `$PY -m pilot.llm_judge evaluate --stage calibration --run <run_dir>` reports:
+   - A precision (how many predicted A are real) and A recall (how many real A are missed), with the pair IDs;
+   - the same for B;
+   - abstention (UNCERTAIN plus invalid outputs);
+   - how well conditional necessity is separated from information dependency;
+   - per-field agreement.
+
+   Inspect the mistakes, especially false A, and revise the prompt as a new version. Calibration is a **development set**: metrics on it are not a reliability estimate.
+4. Freeze the prompt. Validate it on fresh human-labeled pairs that were not used for prompt development; the 80 main pairs can serve, since they are labeled independently and adjudicated anyway.
+5. Only if validation is adequate, run the judge on the remaining unsampled pairs (802). Then:
+   - human-audit a random sample of its labels;
+   - review every claimed opportunity A and B.
+
+Until then, describe all judge output as provisional machine labels.
+
+**Caveats:**
+- 20 calibration pairs can expose problems but cannot establish reliability.
+- Labeling all pairs by machine removes within-trace sampling uncertainty, not systematic labeling error.
+- The airline-agent results say nothing directly about Qwen's ability as a judge; this test measures that.
+
+**Mechanics check:** the first run was a one-pair check (`…/calibration/20261102-001025_MECHANICS_CHECK_schema_v0`). It exposed a schema gap: the launch event could be blank. The schema now requires an integer (-1 = NONE). That run's label is invalid and is not used.
+
+### Judge runs on the calibration pairs (2026-11-02)
+
+| Run (`ADJUDICATION_ONLY/llm_judge/calibration/…`) | Judge | Status |
+|---|---|---|
+| `20261102-001025_MECHANICS_CHECK_schema_v0` | qwen3:8b | One-pair mechanics check; found the blank-launch-event schema gap. Not used. |
+| `20261102-001600_qwen_INVALID_context_leak_stopped_at_9` | qwen3:8b | **Invalid:** context leak (below); stopped at 9 of 20. Not used. |
+| `20261102-005915_claude-opus-5-5_INVALID_context_leak` | Claude Opus 5.5 subagents | **Invalid:** context leak. One judge also substituted another pair's context file. Not used. |
+| `20261102-010157_claude-opus-5-5` | Claude Opus 5.5 (fresh Claude Code subagents, model setting `opus`, one per trace, isolated packages) | **Current:** 20/20 valid outputs, no parse errors. Judges reported no protocol deviations, apart from paging through long files. Labels hidden from raters. |
+
+**Context-leak bug, now fixed.** Context files gave no `### [n]` heading to agent turns that had a tool call but no text. The excerpt function cut at call B's heading and fell back to the **whole trace** when that heading was missing. That affected every research pair, coding pairs whose B turn had no text, and Qwen's truncated prompts, which kept the end of the trace. The fix:
+- every event now gets a heading;
+- the excerpt refuses to run if B's heading is missing or any event ≥ B is present;
+- all 20 calibration excerpts were verified to run exactly from [0] to [B−1];
+- context files were regenerated. Rater context files now have a heading for every event; cards and sheets are unchanged.
+
+**Point for the calibration discussion:** one Opus judge set `launch_event_assessed = NONE` whenever B depends on information first seen in A's result, even when B's literal argument text appeared earlier. The rubric should state whether that is intended.

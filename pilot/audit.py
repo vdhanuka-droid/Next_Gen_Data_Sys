@@ -457,6 +457,17 @@ def pairs_for(n: dict) -> list[dict]:
     return rows
 
 
+def regenerate_contexts() -> list[Path]:
+    """Rewrite every context file from the normalized traces (no sheets touched)."""
+    out = []
+    for w in ("coding", "research"):
+        for n in load_norm(w):
+            p = PROJECT_ROOT / f"external/audit/{w}/context/{n['trace_id']}.md"
+            write_context(n, p)
+            out.append(p)
+    return out
+
+
 def write_context(n: dict, path: Path) -> None:
     L = [f"# {n['trace_id']}", "",
          f"- source: {json.dumps(n['source'])}", f"- agent: {json.dumps(n['agent'])}",
@@ -470,8 +481,8 @@ def write_context(n: dict, path: Path) -> None:
         if r == "system":
             L.append(f"### [{e['idx']}] system\n\n{_clip(e['text'], 1500)}\n")
         elif e.get("call_ids"):
-            if e.get("text"):
-                L.append(f"### [{e['idx']}] {r}{tag}\n\n{_clip(e['text'], 3000)}\n")
+            # Every event gets its own heading (also when the turn has no text): excerpts cut on it.
+            L.append(f"### [{e['idx']}] {r}{tag}\n\n{_clip(e['text'], 3000) if e.get('text') else '(no text)'}\n")
             for cid in e["call_ids"]:
                 c = calls[cid]
                 L.append(f"**call {cid}** `{c['tool_name']}` (kind {c['tool_kind']}, batch {c['batch_size']}, "
