@@ -363,9 +363,163 @@ def cmd_ingest_agent(args) -> int:
     return 0
 
 
+# --- Revised exploratory machine audit (audit-v0.4-machine-revised): one isolated context per pair ---
+
+REVISED_PROMPT = PROJECT_ROOT / "config" / "audit" / "llm_judge_prompt_v0.3_machine_revised.md"
+REVISED_RUBRIC = PROJECT_ROOT / "docs" / "rubric" / "audit_rubric_v0.4_machine_revised.md"
+REVISED_FREEZE = PROJECT_ROOT / "config" / "audit" / "machine_audit_revised_freeze.json"
+REVISED_ENUMS = {"structural_independence": {"INDEPENDENT", "DEPENDENT", "UNCERTAIN"},
+                 "task_creates_opportunity": {"Y", "N", "UNCERTAIN"}}
+REVISED_EVIDENCE = ["availability_evidence", "information_dependency_evidence", "conditional_necessity_evidence",
+                    "state_interactions", "justification_evidence", "executor_evidence", "task_naturalness_evidence"]
+REVISED_FIELDS = LABEL_FIELDS + sorted(REVISED_ENUMS) + REVISED_EVIDENCE + ["missing_context"]
+# header lines of the context files that describe the trace's outcome, never shown to a judge
+_HIDDEN_HEADER = ("- outcome:", "- gold answer")
+
+
+def context_through_b(context_md: str, b_event: int, b_call_id: str) -> str:
+    """Trace history [0]..B's own event (B's message and call), without B's result, later events,
+    the trace outcome or a gold answer."""
+    m = re.search(rf"^### \[{b_event}\] ", context_md, flags=re.M)
+    if m is None:
+        raise ValueError(f"no heading for call B's event [{b_event}]")
+    nxt = re.search(r"^### \[(\d+)\]", context_md[m.end():], flags=re.M)
+    text = context_md[: m.end() + nxt.start()] if nxt else context_md
+    head, sep, events = text.partition("\n### [0]")
+    head = "\n".join(x for x in head.splitlines() if not x.startswith(_HIDDEN_HEADER))
+    text = head + sep + events
+    later = [int(x) for x in re.findall(r"^### \[(\d+)\]", text, flags=re.M) if int(x) > b_event]
+    b_block = text[text.rfind(f"### [{b_event}] "):]
+    if later or f"tool result for {b_call_id}" in text or b_call_id not in b_block:
+        raise ValueError(f"history for B [{b_event}] fails isolation checks (later={later[:3]})")
+    if any(x.startswith(_HIDDEN_HEADER) for x in head.splitlines()):
+        raise ValueError("history still contains the trace outcome or gold answer")
+    return text
+
+
+def revised_card(card_md: str) -> str:
+    """The pair card without B's result (it is the card's last section)."""
+    marker = "Result (shown for completeness"
+    if card_md.count(marker) != 1:
+        raise ValueError("card does not have exactly one B-result section")
+    return card_md[: card_md.index(marker)].rstrip() + "\n\n(B's result is withheld: judge at B's issuance.)\n"
+
+
+def _cited(text: str) -> list[int]:
+    return [int(x) for x in re.findall(r"\[(\d+)\]", text or "")]
+
+
+def check_revised_output(lab: dict, row: dict) -> list[str]:
+    """check_output plus M2/M3 and the R3-R9 evidence and consistency rules."""
+    errs = check_output(lab, row)
+    c, b_ev, a_ev = lab.get("classification"), int(row["call_b_event"]), int(row["call_a_event"])
+    for k, allowed in REVISED_ENUMS.items():
+        if lab.get(k) not in allowed:
+            errs.append(f"{k}={lab.get(k)!r} invalid")
+    if c == "OPPORTUNITY_B" and lab.get("calls_justified") != "Y":
+        errs.append("OPPORTUNITY_B requires calls_justified=Y (M2)")
+    for k in REVISED_EVIDENCE:
+        if not _cited(lab.get(k, "")):
+            errs.append(f"{k} must cite events (R3)")
+    if not str(lab.get("missing_context", "")).strip():
+        errs.append("missing_context empty")
+    cited = set(lab.get("cited_events") or []) | {n for k in REVISED_EVIDENCE + ["rationale"] for n in _cited(lab.get(k, ""))}
+    if [n for n in cited if not isinstance(n, int) or n > b_ev]:
+        errs.append(f"cites events after B's issuance [{b_ev}]")
+    if lab.get("args_prereqs_available_at_launch") == "Y" and not [n for n in _cited(lab.get("availability_evidence", "")) if n <= a_ev]:
+        errs.append("available=Y needs availability evidence at or before A's issue (R4)")
+    av, inf, st = (lab.get(k) for k in ("args_prereqs_available_at_launch", "information_dependency", "state_dependency"))
+    want = ("INDEPENDENT" if (av, inf, st) == ("Y", "N", "N")
+            else "DEPENDENT" if "N" == av or "Y" in (inf, st) else "UNCERTAIN")
+    if lab.get("structural_independence") != want:
+        errs.append(f"structural_independence must be {want} given availability/dependency fields (R9)")
+    if inf == "Y" and lab.get("launch_event_assessed") not in (-1, "NONE"):
+        errs.append("information_dependency=Y requires launch_event_assessed=-1 (M3)")
+    return errs
+
+
+def cmd_package_revised(args) -> int:
+    """One isolated directory per pair: INSTRUCTIONS.md, rubric.md, card.md, history_through_B.md."""
+    rows = read_csv(STAGE_DIR / args.stage / "rater_A.csv")  # structural columns only
+    root = AGENT_PKG / f"{args.stage}_revised"
+    if root.exists() and any(root.glob("*/label.json")):
+        raise SystemExit(f"{root} already has judge outputs; refusing to overwrite")
+    root.mkdir(parents=True, exist_ok=True)
+    template = REVISED_PROMPT.read_text()
+    for r in rows:
+        d = root / r["pair_id"]
+        d.mkdir(exist_ok=True)
+        ctx_md = (PROJECT_ROOT / f"external/audit/{r['workload']}/context/{r['trace_id']}.md").read_text()
+        (d / "rubric.md").write_text(REVISED_RUBRIC.read_text())
+        (d / "card.md").write_text(revised_card((PROJECT_ROOT / r["card_file"]).read_text()))
+        (d / "history_through_B.md").write_text(context_through_b(ctx_md, int(r["call_b_event"]), r["call_b_id"]))
+        (d / "INSTRUCTIONS.md").write_text(f"""{template}
+=== YOUR TASK ===
+Pair `{r['pair_id']}` ({r['workload']}): call A `{r['call_a_id']}` at event [{r['call_a_event']}],
+call B `{r['call_b_id']}` at event [{r['call_b_event']}].
+
+Read, in this directory only: `rubric.md`, `card.md`, and `history_through_B.md` (read ALL of it, in
+chunks if it is long; it ends with B's own event, i.e. B's message and call, and B's result is
+withheld). Use nothing else: do not open any other file or directory, run no commands, do not search
+the web. There are no other pairs or labels for you to consult.
+
+Write `label.json` in this directory: exactly one JSON object as specified above, with
+pair_id = "{r['pair_id']}". No other text in the file.
+""")
+    print(len(rows), root)
+    return 0
+
+
+def cmd_ingest_revised(args) -> int:
+    """Validate per-pair outputs (no repair) into external/audit/machine_labels/<stage>_revised/<run>/."""
+    rows = {r["pair_id"]: r for r in read_csv(STAGE_DIR / args.stage / "rater_A.csv")}
+    root = AGENT_PKG / f"{args.stage}_revised"
+    run_id = time.strftime("%Y%m%d-%H%M%S") + f"_{args.label}"
+    out = MACHINE_LABELS / f"{args.stage}_revised" / run_id
+    out.mkdir(parents=True, exist_ok=True)
+    labels, parse_errors, raw = [], {}, {}
+    for pid, row in rows.items():
+        f = root / pid / "label.json"
+        lab: dict = {}
+        if f.exists():
+            raw[pid] = f.read_text()
+            try:
+                lab = json.loads(raw[pid])
+            except Exception as e:
+                parse_errors[pid] = repr(e)
+        errs = [] if lab else ["no parseable output for this pair"]
+        if lab and lab.get("pair_id") != pid:
+            errs.append(f"pair_id mismatch {lab.get('pair_id')!r}")
+        if lab:
+            errs += check_revised_output(lab, row)
+            v = lab.get("launch_event_assessed")
+            lab["launch_event_assessed"] = "NONE" if v == -1 else str(v)
+        labels.append({"pair_id": pid, "workload": row["workload"], "trace_id": row["trace_id"],
+                       "label_source": f"llm:{args.label}", "output_status": "valid" if not errs else "invalid",
+                       "errors": "; ".join(errs), **{k: lab.get(k, "") for k in REVISED_FIELDS},
+                       "rationale": lab.get("rationale", ""), "cited_events": json.dumps(lab.get("cited_events", []))})
+    write_csv(out / "labels_NOT_HUMAN.csv", labels,
+              ["pair_id", "workload", "trace_id", "label_source", "output_status", "errors", *REVISED_FIELDS,
+               "rationale", "cited_events"])
+    (out / "raw_outputs.json").write_text(json.dumps(raw, indent=1))
+    (out / "run_config.json").write_text(json.dumps({
+        "variant": "revised", "prompt_file": str(REVISED_PROMPT.relative_to(PROJECT_ROOT)),
+        "rubric_file": str(REVISED_RUBRIC.relative_to(PROJECT_ROOT)), "prompt_sha256": _sha(REVISED_PROMPT),
+        "rubric_sha256": _sha(REVISED_RUBRIC), "freeze": json.loads(REVISED_FREEZE.read_text()),
+        "run_id": run_id, "stage": args.stage, "judge": args.label, "package": str(root),
+        "how": "fresh Claude Code general-purpose subagents (model=opus), ONE PER PAIR, isolated package",
+        "generation_settings": "not controllable through Claude Code subagents; one attempt per pair, no retries",
+        "parse_errors": parse_errors,
+        "status": "REVISED EXPLORATORY machine labels on the same sample; machine-generated, unvalidated; not human labels"},
+        indent=2))
+    print(json.dumps(dict(Counter(f"{x['workload']}:{x['output_status']}:{x['classification'] or '-'}" for x in labels)), indent=2))
+    print(out)
+    return 0
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["run", "evaluate", "package-agent", "ingest-agent"])
+    ap.add_argument("cmd", choices=["run", "evaluate", "package-agent", "ingest-agent", "package-revised", "ingest-revised"])
     ap.add_argument("--label", default="claude-opus-5-5")
     ap.add_argument("--variant", choices=["dev", "machine"], default="dev")
     ap.add_argument("--stage", choices=["calibration", "main"], required=True)
@@ -373,7 +527,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--run")
     args = ap.parse_args(argv)
     return {"run": cmd_run, "evaluate": cmd_evaluate, "package-agent": cmd_package_agent,
-            "ingest-agent": cmd_ingest_agent}[args.cmd](args)
+            "ingest-agent": cmd_ingest_agent,
+            "package-revised": cmd_package_revised, "ingest-revised": cmd_ingest_revised}[args.cmd](args)
 
 
 if __name__ == "__main__":

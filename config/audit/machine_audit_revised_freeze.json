@@ -1,0 +1,35 @@
+{
+  "schema": "pilot.machine_audit_revised_freeze.v1",
+  "frozen": "2026-11-02T13:56:15-0600",
+  "purpose": "REVISED exploratory machine audit of the SAME 80 main pairs (not independent validation). Machine-generated, unvalidated labels. Original v0.3-machine labels/reports (run 20261102-011515_claude-opus-5-5) preserved unchanged.",
+  "corrections_vs_original": [
+    "one isolated judge context per pair (original: one per trace, 5 pairs, cross-pair exposure)",
+    "history includes B's own event (coding: B's accompanying message; original excluded it)",
+    "pair card no longer shows B's result (original cards included it)",
+    "trace outcome and research gold answer removed from the history header (original contexts included them)",
+    "event-based evidence required per field (R3-R8); missing reasoning is not independence evidence (R5); B's later explanation cannot establish earlier knowledge (R6)",
+    "structural_independence recorded separately from executor support (R9); task_creates_opportunity added (R10)"
+  ],
+  "judge": {
+    "model": "Claude Opus 5.5 (claude-opus-5-5) via fresh Claude Code general-purpose subagents, model setting 'opus'; one subagent per pair",
+    "generation_settings": "temperature/seed/max tokens not exposed (unavailable); one attempt per pair; no retries; no repair"
+  },
+  "rubric": {
+    "file": "docs/rubric/audit_rubric_v0.4_machine_revised.md",
+    "version": "audit-v0.4-machine-revised",
+    "sha256": "b9674fe494daace51f9be7074e32d5fc495e0373b930a1db7158026c011215ae"
+  },
+  "prompt": {
+    "file": "config/audit/llm_judge_prompt_v0.3_machine_revised.md",
+    "sha256": "bb1c03ea421405d9f362b8b7b43178e03a740129acec3390545dcb9906cde23b"
+  },
+  "judge_code_sha256": "e147830761a832d6a2b71ee2a37fe26a290a37fd7ecae4552e401926d5b44dcf",
+  "sample_manifest_sha256": "ce14e3a45b7a38c8c15b75a6a6e6192b178a1007812e9c55efd144ed982bf0de",
+  "package": {
+    "dir": "external/audit/llm_judge_agent_package/main_revised",
+    "n_pairs": 80,
+    "content_sha256": "b5ad2cb98ae702cc491d12b6374d6263cf8bbfedb2227a36ffe1984c99f4c91e"
+  },
+  "excluded_from_judge": "B's result, events after B's issuance, trace outcome, gold answer, other pairs, all earlier labels (human sheets are empty; machine labels v0.3), heuristic suggestions, execution-experiment results",
+  "subagent_brief": "Read external/audit/llm_judge_agent_package/main_revised/<pair_id>/INSTRUCTIONS.md and follow it exactly; use only files in that directory; write label.json there; reply only 'done <pair_id>'."
+}
