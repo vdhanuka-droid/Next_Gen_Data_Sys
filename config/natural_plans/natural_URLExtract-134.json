@@ -1,0 +1,125 @@
+{
+  "name": "natural_URLExtract-134",
+  "created": "2026-11-02",
+  "status": "CAPABILITY-SCREEN PROTOCOL, committed before any screening attempt. Development screening, not a representative success-rate estimate.",
+  "question": "Development capability screen: can the unchanged agent configuration (qwen3:8b, thinking off, the same N/E prompts, tools and concurrent executor) complete an easier ordinary coding task end to end, so that a later natural-opportunity comparison is informative? Records correctness, termination, repeated calls, batching and actual overlap.",
+  "instance": {
+    "instance_id": "lipoja__URLExtract-134",
+    "base_commit": "6bc2f30fb09ec8eac1fb9c2f1b1435174d827f99",
+    "metadata": "external/natural/instances/lipoja__URLExtract-134.json (nebius/SWE-rebench, split test; sha256 in fetch_log.jsonl)",
+    "fail_to_pass": 1,
+    "pass_to_pass": 20
+  },
+  "selection": {
+    "record": "docs/natural_opportunity_phase.md section 7",
+    "trace_origin": "coding-o5858 (SWE-rebench-openhands-trajectories row 5858); the original agent resolved it (resolved=1); revised machine audit: pair p046 OPPORTUNITY_A (MEDIUM) with task_creates_opportunity=N",
+    "criteria": "task complexity and environment availability only, not observed or expected speedup: gold patch +3/-0 lines in one source file; the issue gives its own reproduction; pure-Python package; Python 3.9 environment buildable on macOS arm64 from pinned pure-Python requirements; executable official tests (FAIL_TO_PASS 1 + PASS_TO_PASS 20).",
+    "alternatives": "checkov-211 (environment already built, gold +2/-1, but needs check-semantics knowledge and the original agent failed it); friendlypins-63 (Python 3.6); Pillow-6973 (compiled); conan/praw/dask (larger patches or heavy environments); aws-cli-7413 smoke failed (both trials looped)."
+  },
+  "workspace": {
+    "repo": "external/natural/workspaces/URLExtract-134/repo",
+    "venv": "external/natural/workspaces/URLExtract-134/venv",
+    "kind": "ADAPTED: macOS arm64, Python 3.9.21 via uv; pinned requirements from SWE-rebench (editable install of the repo, excluding the git line), env_freeze.txt next to the venv; original x86_64 Linux conda environment",
+    "clone": "git fetch --depth 1 of the base commit only (no later history, branches or tags)",
+    "reset": "after every trial: git reset --hard <base>; git clean -fd; delete ignored files not present at baseline (interpreter/test caches excepted). The trial aborts if the tree is not at the clean baseline before it starts."
+  },
+  "task": {
+    "user_message_file": "config/natural_plans/tasks/lipoja__URLExtract-134.user.md",
+    "user_message_sha256": "8b3e6ffebf345d068002abb618e9517eedf0efa7cd253c104de7920c99d7d3fd",
+    "original_repo_path": "/workspace/lipoja__URLExtract__1.6",
+    "note": "The original first user message of trace coding-o5858, verbatim (issue text + OpenHands phase instructions); only the repository path is substituted. It never names calls to batch. No simulated user."
+  },
+  "model": {
+    "server": "Ollama 0.40.13 at http://127.0.0.1:11434 (/api/chat, native tool calling)",
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 32768,
+        "num_predict": 2048
+      }
+    },
+    "note": "Local-profile settings except num_ctx 32768 (24576 cannot hold a multi-step SWE trajectory with this task message). Same settings in both conditions."
+  },
+  "tools": "pilot/natural_task.py TOOLS: execute_bash (fresh process per call, repo root, timeout default 120 s, max 600 s), str_replace_editor (view/create/str_replace/insert), finish. Identical in both conditions. Tool output truncated to 8000 characters (head+tail).",
+  "system_prompts": {
+    "N": "You are a software engineering agent working in a local Python repository. Use the tools to inspect, run and edit code; never guess the result of a command. Each execute_bash call runs in a new bash process in the repository root. You may request several tool calls in one response: all calls in one response are executed concurrently and their results are returned together, so do not put a call in the same response as a call whose result it needs. When the task is complete, call finish.",
+    "E": "You are a software engineering agent working in a local Python repository. Use the tools to inspect, run and edit code; never guess the result of a command. Each execute_bash call runs in a new bash process in the repository root. You may request several tool calls in one response: all calls in one response are executed concurrently and their results are returned together, so do not put a call in the same response as a call whose result it needs. When the task is complete, call finish. When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "N": "ordinary agent instructions; concurrency permitted and truthfully described",
+    "E": "N + one batching-encouragement sentence (same wording as the earlier batching condition)"
+  },
+  "executor": {
+    "concurrency_limit": 4,
+    "rule": "identical in both conditions: all tool calls of one model response start together (at most 4 at once), except conflicting calls, which run in issue order: (a) str_replace_editor calls on the same path when either one writes, and (b) an editor write versus any execute_bash call (bash effects are unknown). Bash-vs-bash and read-only editor calls are not ordered; the system prompt tells the model not to put a call in the same response as a call whose result it needs. Results are returned as role=tool messages in request order; each tool record lists the earlier calls it waited for (waited_for). Every requested call is executed as requested; nothing is forced, split, merged or retried. finish ends the trial after the other calls of its response complete."
+  },
+  "limits": {
+    "max_model_requests": 50,
+    "context": "a trial stops with status context_limit when prompt+generated tokens reach num_ctx-64",
+    "model_request_timeout_s": 600,
+    "official_tests_timeout_s": 1800
+  },
+  "cache_and_warmup": [
+    "Before every trial: one fixed, uncounted cache-flush request (as in the earlier experiments) so each trial starts from the same cold prompt-prefix cache.",
+    "Model stays loaded (keep_alive 30m). Run under caffeinate -i (checked).",
+    "Warm-ups: one per condition at the start of the measure phase, excluded from all statistics."
+  ],
+  "schedule": {
+    "screen": [
+      [
+        "s1",
+        [
+          "N"
+        ]
+      ],
+      [
+        "s2",
+        [
+          "E"
+        ]
+      ]
+    ]
+  },
+  "analysis": {
+    "report": "per attempt: correctness (official tests), termination, repeated calls, batching (calls per response), actual overlap; development screening only: no success-rate estimate and no latency comparison"
+  },
+  "retries": "none; every trial (smoke, warm-up, measured; success or failure) is preserved in external/natural/runs/natural_aws-cli-7413/<phase>/trials.jsonl with per-trial messages, requests, tool records, model patch and official-test output",
+  "commands": {
+    "validate": "vendor/tau2-bench/.venv/bin/python -m pilot.natural_task validate-instance --plan config/natural_plans/natural_URLExtract-134.json",
+    "screen": "caffeinate -i vendor/tau2-bench/.venv/bin/python -m pilot.natural_task run --plan config/natural_plans/natural_URLExtract-134.json --phase screen"
+  },
+  "stop": "after the screen phase (1 or 2 attempts). No repeated measurement.",
+  "protection": {
+    "why": "the correctness check (test_patch, FAIL_TO_PASS/PASS_TO_PASS) and the gold patch must be unreachable by the agent in both conditions",
+    "bash": "every execute_bash call runs under macOS sandbox-exec: no read or write anywhere under the project directory except the workspace (repo read/write, venv read-only); no access to ~/.cache/huggingface, ~/.claude or the session scratch directory; no outbound network (the upstream fix is public)",
+    "editor": "the same rule enforced in the editor tool (permission denied outside it; venv not writable)",
+    "repository": "the workspace clone contains only the base commit (no later history, branches or tags)",
+    "evaluation": "after the agent finishes, outside the sandbox: the trial's patch is recorded with git add -A (new files included); test_patch is applied to the agent's final tree and FAIL_TO_PASS + PASS_TO_PASS run with the read-only venv; files the patch touches under tests/ or conftest.py are flagged (patch_touches_tests). Identical procedure in both conditions.",
+    "added": "2026-11-02, before the smoke run (pre-smoke harness fix, reported)"
+  },
+  "unchanged_from": "config/natural_plans/natural_aws-cli-7413.json: model and settings (thinking off), system prompts N and E, tools, executor rule, limits, cache flush, protection",
+  "screen_rule": "continue_only_if_resolved",
+  "screen_procedure": "Run one N attempt. Only if it is resolved by the official tests, run one E attempt. If N fails, it is preserved and screening stops. Every screening attempt is recorded in external/natural/runs/natural_URLExtract-134/screen/trials.jsonl; nothing is retried.",
+  "measure_enabled": false,
+  "measures": {
+    "complete_task_correctness": "official SWE-rebench tests: apply test_patch to the agent's final tree; run FAIL_TO_PASS + PASS_TO_PASS (2 + 20 node ids); resolved = all pass. Empty patch = unresolved. The test_patch is never shown to the agent.",
+    "latency": "total task latency, first model request start to final response (finish or text); model time; tool wall time (union of intervals)",
+    "tool_calls": "count by tool and kind; calls per response; responses with >1 call",
+    "model_requests": "count; generated and prompt tokens; Ollama timings per request",
+    "actual_overlap": "sum of tool durations minus the union of tool intervals (seconds of tool time hidden by concurrency); per-response batch sizes",
+    "unnecessary_work": "(1) duplicate calls: identical tool+arguments repeated with no editor write in between, and their tool seconds; (2) failed calls (non-zero exit or editor error); (3) total tool seconds; (4) manual review of every call in a multi-call response: was its result used later in the trajectory or the final patch (used / unused / unclear), recorded in a review sheet before the condition comparison is written",
+    "discovery": "for each multi-call response: are the batched calls independent (no call uses another's result) and would they also appear, issued sequentially, in the other condition's trajectory? manual review, recorded per response"
+  },
+  "known_sandbox_effects": "tests/unit/test_dns.py: 3 DNS tests need network and fail inside the agent sandbox (146/149 pass there; 149/149 outside). They are not among the official FAIL_TO_PASS/PASS_TO_PASS ids, and the evaluator runs outside the sandbox. The effect is identical in both conditions.",
+  "validation": "external/natural/validation/natural_URLExtract-134/20261102-160139: without gold FAIL_TO_PASS 0/1, PASS_TO_PASS 20/20; with gold 21/21; clean reset",
+  "harness_changes_since_aws_smoke": [
+    "raw model message and done_reason stored per request (gap found when inspecting the aws-cli smoke)",
+    "evaluator runs the official test files and matches SWE-rebench ids cut at the first space, the way its log parser produces them (a truncated id passes only if every test it covers passes); aws-cli re-validated unchanged (22/22 with gold, FAIL_TO_PASS 0/2 without)",
+    "screen phase with continue_only_if_resolved; measure phase refused unless measure_enabled is true (it is not, for either plan)"
+  ]
+}

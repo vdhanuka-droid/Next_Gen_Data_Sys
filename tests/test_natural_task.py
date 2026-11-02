@@ -151,3 +151,27 @@ def test_venv_is_read_only_for_editor(ws):
     ws.hidden.append(ws.workspace)
     assert ws.allowed(ws.repo / "a.py", True) and not ws.allowed(ws.venv_bin / "python", True)
     assert ws.allowed(ws.venv_bin / "python", False)
+
+
+def test_official_ids_cut_at_first_space_match_all_their_tests(ws, tmp_path, monkeypatch):
+    t = ws.repo / "tests" / "test_x.py"
+    t.parent.mkdir()
+    t.write_text("import pytest\n@pytest.mark.parametrize('s', ['a b', 'a c', 'z'])\n"
+                 "def test_p(s):\n    assert s != 'a c'\n")
+    subprocess.run(["git", "add", "."], cwd=ws.repo, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "t"], cwd=ws.repo, check=True)
+    import sys
+    (ws.venv_bin / "python").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    (ws.venv_bin / "python").chmod(0o755)
+    inst = {"test_patch": "", "FAIL_TO_PASS": ["tests/test_x.py::test_p[a"], "PASS_TO_PASS": ["tests/test_x.py::test_p[z]"]}
+    monkeypatch.setattr(nt.subprocess, "run", _no_apply(nt.subprocess.run))
+    r = nt.run_official_tests(ws, inst, tmp_path / "o", "t")
+    assert r["fail_to_pass_passed"] == 0 and r["pass_to_pass_passed"] == 1 and not r["resolved"]
+
+
+def _no_apply(real):
+    def run(argv, *a, **k):
+        if argv[:2] == ["git", "apply"] or argv[:3] == ["git", "apply", "-v"]:
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        return real(argv, *a, **k)
+    return run

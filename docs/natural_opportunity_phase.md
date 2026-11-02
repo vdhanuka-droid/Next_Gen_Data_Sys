@@ -240,3 +240,53 @@ Data: `external/natural/runs/natural_aws-cli-7413/smoke/` (`trials.jsonl` and pe
 - **Correctness check:** the protected evaluator and the reset both worked (clean tree after each trial; no denied calls).
 
 **Not changed:** the plan's conditions and model were left as they are. Running the measure phase as planned would most likely produce 10 more looping failures.
+
+## 7. Smoke-failure inspection, revised task selection and capability screen
+
+### Inspection of the failed aws-cli smoke trials (both preserved unchanged)
+
+Evidence from `external/natural/runs/natural_aws-cli-7413/smoke/`:
+
+- **Message history and call/result association.** Each trial has 102 messages: system, user, then 50 assistant/tool pairs. Every assistant message carries exactly one tool call (with an Ollama call id). Every call has its result, in order, with none missing. Tool messages carry `tool_name` but no call id, so pairing is by position. With one call per response, that is unambiguous.
+- **Context.** Peak prompt+generated tokens were 18,968 (N) and 23,551 (E), against num_ctx 32,768, so Ollama truncated nothing. Prompt processing per request stayed short (≈1.5–1.9 s at the end), consistent with prefix caching.
+- **Tool-output truncation.** The harness truncated 4 (N) and 7 (E) results at 8,000 characters (head and tail). All were broad repository-wide greps, including `.pyc` binary matches.
+- **Repeated searches.** Every repeated command returned exactly the same, usable result each time.
+  - N alternated between two greps whose results are the `class TextWriter` definition line and its import in `help.py`.
+  - In E, 40 of 50 results were a bare `[exit code 1]` (grep found no match) with no explanatory text.
+- **Model output.** All 100 assistant messages have empty text, at about 61–67 generated tokens per request: one tool call each.
+- **Diagnostic replay** (not a trial; `smoke/diagnostic_replay_N12.json`). N's history through 12 call/result pairs was replayed with one extra user question. The model accurately restated the last two results, and correctly named the next step: examine the TextWriter implementation. In the trial it re-issued the same grep instead.
+
+**What the evidence supports:**
+- **Not a harness failure.** Observations were delivered, associated and readable. Context was not truncated by the model server.
+- **The likely failure is action selection.** In tool-only mode (thinking off, no text), the model repeats a call rather than acting on what it can describe.
+- **Not proven.** This does not prove the model incapable of the task.
+- **Contributing factors:**
+  - bare no-match results;
+  - long, noisy grep output;
+  - an issue (mandoc support) whose fix lies in a renderer class the model never located.
+- **Gap now closed:** raw model responses (`done_reason`, raw message) were not stored. They are stored from now on.
+
+### Revised task selection (by task complexity and environment availability, not speedup)
+
+**Selected:** `lipoja__URLExtract-134` (trace `coding-o5858`).
+- **Issue:** "Does not extract the URL that is leading special character". The issue gives its own one-line reproduction.
+- **Gold patch:** +3/−0 lines in one source file (`urlextract/urlextract_core.py`).
+- **Environment:** pure-Python package with pinned pure-Python requirements, built locally (macOS arm64, Python 3.9.21, depth-1 clone of the base commit only).
+- **Tests:** 149 pass at base. The official check is FAIL_TO_PASS 1 + PASS_TO_PASS 20, validated: 0/1 + 20/20 without the gold patch, 21/21 with it.
+- **Original agent:** resolved it.
+- **Rejected:** checkov-211 (tiny patch and a built environment, but it needs check-semantics knowledge and the original agent failed it); friendlypins-63 (Python 3.6); Pillow-6973 (compiled); conan, praw and dask (larger patches or heavier environments).
+
+**Evaluator fix found during validation.** SWE-rebench lists this instance's test ids cut at the first space (e.g. `test_find_urls[*`), as produced by its log parser, so pytest could not run them as node ids.
+- The evaluator now runs the test files and matches ids the same way. A truncated id counts as passed only if every test it covers passed.
+- aws-cli was re-validated with identical results.
+
+**Known sandbox effect.** 3 DNS tests need network and fail inside the agent sandbox. They are not official ids, the evaluator runs outside the sandbox, and the effect is the same in both conditions.
+
+**Reference fix protected as before.** Bash runs under the sandbox, the editor applies the same rule, the venv is read-only, there is no network, and the clone has no later history. A probe confirmed that the instance metadata and validation outputs are unreadable from both tools.
+
+### Capability-screen protocol (`config/natural_plans/natural_URLExtract-134.json`)
+
+- **Unchanged from the aws-cli plan:** model and settings (qwen3:8b, thinking off, temperature 0, seed 300, num_ctx 32,768), system prompts N and E, tools, executor and ordering rule, limits, cache flush, protection.
+- **Screen:** one N attempt; one E attempt only if N is resolved by the official tests. Otherwise stop, with every attempt preserved.
+- **Disabled:** the measure phase for both plans (the harness refuses it unless `measure_enabled` is true).
+- **Scope:** development screening; no success-rate estimate and no latency comparison.

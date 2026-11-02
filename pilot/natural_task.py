@@ -179,17 +179,24 @@ def run_official_tests(ws: Workspace, inst: dict, out_dir: Path, tag: str) -> di
     if ap.returncode != 0:
         return {"test_patch_applied": False, "apply_stderr": ap.stderr[-2000:], "resolved": False}
     junit = out_dir / f"{tag}.junit.xml"
-    ids = inst["FAIL_TO_PASS"] + inst["PASS_TO_PASS"]
+    # SWE-rebench ids come from a log parser that cuts each node id at its first space (e.g.
+    # "test_find_urls[*"), so they are not always runnable node ids: run their test files instead and
+    # match ids the way that parser does (see status()).
+    files = sorted({i.split("::")[0] for i in inst["FAIL_TO_PASS"] + inst["PASS_TO_PASS"]})
     t0 = time.perf_counter()
     p = subprocess.run([str(ws.venv_bin / "python"), "-m", "pytest", "-p", "no:cacheprovider", "-q",
-                        f"--junitxml={junit}", *ids], cwd=ws.repo, env=ws.env, capture_output=True, text=True,
+                        f"--junitxml={junit}", *files], cwd=ws.repo, env=ws.env, capture_output=True, text=True,
                        timeout=1800)
     (out_dir / f"{tag}.pytest.out").write_text(p.stdout[-200000:] + "\n--- stderr ---\n" + p.stderr[-50000:])
     subprocess.run(["git", "apply", "-R", str(out_dir / f"{tag}.test_patch.diff")], cwd=ws.repo, capture_output=True)
     outcomes = junit_outcomes(junit)
 
     def status(i: str) -> str:
-        return outcomes.get(i, "missing")
+        """passed only if every test whose node id, cut at the first space, equals i passed."""
+        hits = [v for k, v in outcomes.items() if k == i or k.split(" ")[0] == i]
+        if not hits:
+            return "missing"
+        return "passed" if all(v == "passed" for v in hits) else next(v for v in hits if v != "passed")
     f2p = {i: status(i) for i in inst["FAIL_TO_PASS"]}
     p2p = {i: status(i) for i in inst["PASS_TO_PASS"]}
     return {"test_patch_applied": True, "exit_code": p.returncode, "duration_s": time.perf_counter() - t0,
@@ -197,6 +204,7 @@ def run_official_tests(ws: Workspace, inst: dict, out_dir: Path, tag: str) -> di
             "pass_to_pass_passed": sum(v == "passed" for v in p2p.values()), "pass_to_pass_total": len(p2p),
             "not_passed": {k: v for k, v in {**f2p, **p2p}.items() if v != "passed"},
             "resolved": all(v == "passed" for v in f2p.values()) and all(v == "passed" for v in p2p.values()),
+            "test_files_run": files,
             "junit": junit_summary(junit)}
 
 
@@ -432,6 +440,7 @@ def run_trial(plan: dict, ws: Workspace, inst: dict, client: Ollama, out_dir: Pa
         msg = resp.get("message", {})
         calls = msg.get("tool_calls") or []
         requests.append({"n": n, "start_s": a - t0, "end_s": b - t0, "eval_count": resp.get("eval_count"),
+                         "done_reason": resp.get("done_reason"), "raw_message": msg,
                          "prompt_eval_count": resp.get("prompt_eval_count"), "n_calls": len(calls),
                          **{k: resp.get(k, 0) / 1e9 for k in ("total_duration", "load_duration",
                                                               "prompt_eval_duration", "eval_duration")}})
@@ -492,6 +501,10 @@ def cmd_run(args) -> int:
     plan, meta = json.loads(path.read_text()), plan_meta(path)
     if not meta["committed_unchanged"]:
         raise SystemExit("plan must be committed unchanged before running")
+    if args.phase == "measure" and plan.get("measure_enabled") is not True:
+        raise SystemExit("the measure phase is disabled for this plan (measure_enabled is not true)")
+    if args.phase not in plan["schedule"]:
+        raise SystemExit(f"plan has no {args.phase!r} schedule")
     if f"(pid {os.getpid()})" not in subprocess.run(["pmset", "-g", "assertions"], capture_output=True, text=True).stdout:
         raise SystemExit("run under `caffeinate -i`")
     inst, ws = load_instance(plan["instance"]["instance_id"]), Workspace(plan)
@@ -518,9 +531,13 @@ def cmd_run(args) -> int:
                    "reset_diff": ws.reset(baseline)}
         with open(out_dir / "trials.jsonl", "a") as f:
             f.write(json.dumps(rec, default=str) + "\n")
+        stop = args.phase == "screen" and plan.get("screen_rule") == "continue_only_if_resolved" and not rec.get("resolved")
         print(f"{tid}: {rec.get('status')} resolved={rec.get('resolved')} total={rec.get('total_latency_s', float('nan')):.1f}s "
               f"requests={rec.get('n_model_requests')} calls={rec.get('n_tool_calls')} multi={rec.get('n_multi_call_responses')} "
               f"overlap={rec.get('tool_overlap_s', 0):.2f}s", flush=True)
+        if stop:
+            print(f"screen stops after {tid}: not resolved (rule continue_only_if_resolved)", flush=True)
+            break
     return 0
 
 
@@ -539,7 +556,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("cmd", choices=["fetch-instance", "validate-instance", "run"])
     ap.add_argument("--instance")
     ap.add_argument("--plan")
-    ap.add_argument("--phase", choices=["smoke", "measure"], default="smoke")
+    ap.add_argument("--phase", choices=["smoke", "screen", "measure"], default="smoke")
     args = ap.parse_args(argv)
     return {"fetch-instance": cmd_fetch_instance, "validate-instance": cmd_validate_instance,
             "run": cmd_run}[args.cmd](args)
