@@ -344,3 +344,30 @@ Only the task differs: instance, workspace and task message.
 **Selection criteria:** task complexity and environment availability only, not speedup.
 
 **Plan:** `config/natural_plans/natural_icalendar-391.json`. Measurement stays disabled.
+
+### Result (harness unchanged, plan `49733f5`): N failed; screening stopped
+
+Data: `external/natural/runs/natural_icalendar-391/screen/`.
+
+| | screen_s1_N (ordinary instructions) |
+|---|---|
+| Resolved | **no**: empty patch, so unresolved by rule |
+| Termination | `context_limit` at request 17 (last prompt 32,716 tokens); `finish` never called |
+| Total elapsed | 1,059.9 s (model time 1,059.6 s; tool time 0.18 s) |
+| Model requests / tool calls | 17 / 16 |
+| Calls | `ls -R`, then `grep -r vDDDTypes` (which shows `class vDDDTypes:`), then `grep -r __eq__`. After that, 11 whole-file views of `prop.py` and 3 of `caselessdict.py`. No edit and no text. |
+| Repeated calls | 11 duplicates |
+| Batching / overlap | none (1 call per response) / 0 s |
+
+**E was not run** (rule `continue_only_if_resolved`).
+
+**Observation (not changed, to keep the protocol fixed):**
+- `prop.py` has 1,040 lines, and `class vDDDTypes` is at line 285.
+- The editor's whole-file `view` output is capped at 8,000 characters (head + tail). Each view therefore showed lines 1–38 and 939–1040, with the marker `…[31174 characters truncated]…`, and never showed the class.
+- The model repeated the identical view instead of using `view_range` or `grep -n`. Each repeat added about 2.5K tokens until the context filled.
+- OpenHands' editor truncates large files too, but its message tells the agent to search with `grep -n` and view a range. Ours shows only the marker. This interface difference may contribute to the loop. It is a candidate harness change for the user to decide on, not something applied here.
+
+**Pattern across all four screens** (aws-cli N/E, URLExtract N, icalendar N):
+- the agent explores briefly, then repeats one read-only call;
+- no edit, no text and no batching;
+- the run ends at the request or context limit.
