@@ -1,0 +1,63 @@
+{
+  "pair_id": "coding-o5858-p046",
+  "created": "2026-11-03",
+  "kind": "Trace-guided execution replay (no model). Executes the trace's exact A and B calls on the reconstructed pre-A repository state, sequentially (A then B) vs concurrently, with the natural-task executor. Measures tool-execution overlap only: the avoided model round (B issued in A's response) is NOT measured here. Pair labels are machine-generated (revised audit, Claude Opus 5.5) and NOT human-validated.",
+  "trace_id": "coding-o5858",
+  "instance_id": "lipoja__URLExtract-134",
+  "A_event": 98,
+  "B_event": 100,
+  "base_commit": "6bc2f30fb09ec8eac1fb9c2f1b1435174d827f99",
+  "clone_from": "external/natural/workspaces/URLExtract-134/repo",
+  "original_repo_path": "/workspace/lipoja__URLExtract__1.6",
+  "venv": "external/natural/workspaces/URLExtract-134/venv",
+  "pre_a_state_changes": {
+    "events": [
+      42,
+      52,
+      56,
+      60,
+      64,
+      74,
+      82,
+      86,
+      88,
+      92,
+      94
+    ],
+    "note": "all editor writes before A (5 creates of debug scripts, 6 str_replace on urlextract_core.py of which 88 and 92 failed in the trace and must fail again); no bash call before A writes repository files"
+  },
+  "outcome_checks": {
+    "A": {
+      "exit_code": 0,
+      "must_contain": [
+        "Found URLs: ['another-url.com']"
+      ]
+    },
+    "B": {
+      "exit_code": 0,
+      "pytest_summary_regex": "=+ ([^=\\n]*(?:passed|failed)[^=\\n]*) =+",
+      "summary_counts": {
+        "passed": 149
+      }
+    }
+  },
+  "original_results": {
+    "A": "Found URLs: ['another-url.com'] (exit 0)",
+    "B": "149 passed in 2.56s (pytest-reported)"
+  },
+  "executor": "pilot.natural_task.execute_response: concurrency 1 (sequential, issue order) vs 2 (concurrent); bash = fresh sandboxed process per call (sandbox-exec, no network); editor = same tool as the natural phase",
+  "adaptations": "macOS arm64 adapted environment instead of the SWE-rebench x86_64 container; /workspace/<dir> replaced by the replay repo path; commands otherwise verbatim (no added pytest flags)",
+  "schedule": {
+    "warmup": [
+      "sequential",
+      "concurrent"
+    ],
+    "blocks": 15,
+    "seed": 2026110301
+  },
+  "retries": "none; schedule runs once; every trial kept",
+  "analysis": "per block: concurrent - sequential total (paired difference and paired % change); median over 15 blocks; difference of condition medians reported separately; correctness = outcome_checks in every trial",
+  "network": "allowed",
+  "network_note": "Outbound network allowed for bash calls in both conditions (the natural-phase sandbox denies it to protect an agent's correctness check; no agent runs here). Setup check: with network denied, URLExtract B gave 3 failed (tests/unit/test_dns.py, DNS resolution) + 146 passed; with network allowed, 149 passed as in the trace. Filesystem sandbox unchanged.",
+  "pre_plan_setup_check": "one unmeasured sequential run per pair; external/replay/<pair>/setup_check.json"
+}
