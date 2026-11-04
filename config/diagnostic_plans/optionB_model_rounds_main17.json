@@ -1,0 +1,177 @@
+{
+  "name": "optionB_model_rounds_main17",
+  "created": "2026-11-04",
+  "rationale": "Option B: does encouraging batching reduce the number of agent model requests, and does that reduce end-to-end time? tau2-bench airline, local profile (config/baseline_local.json: qwen3:8b for agent, user simulator and judge; thinking off; temperature 0; seed 300) unchanged. Arms from config/prompt_comparison.json, unchanged: batching_permitted (policy one-call clause removed) vs batching_encouraged (same + parallel hint). Tasks: the 17 predeclared main tasks (config/task_selection.json), 1 attempt per task per arm, arm order within each task shuffled with random.Random(20261104). Primary outcome: agent model requests per task (paired by task). Secondary: tool calls per agent response (batching), agent tool calls, dialogue wall time, reward. Upstream executor is sequential, so any time change comes from model rounds/tokens, not tool overlap. Every attempt kept; no reruns; no changes in response to results. Caveats: the user simulator is the same local model, so dialogues can diverge between arms; no prompt-cache flush between attempts (per-call latency confounded; counts are not); pilot-scale (17 pairs), no tail claims.",
+  "runs": [
+    {
+      "task": "41",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "41",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "5",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "5",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "8",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "8",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "3",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "3",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "20",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "20",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "45",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "45",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "2",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "2",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "21",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "21",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "14",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "14",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "9",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "9",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "19",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "19",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "31",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "31",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "28",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "28",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "25",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "25",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "7",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "7",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "13",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "13",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    },
+    {
+      "task": "33",
+      "arm": "batching_encouraged",
+      "repetitions": 1
+    },
+    {
+      "task": "33",
+      "arm": "batching_permitted",
+      "repetitions": 1
+    }
+  ]
+}
