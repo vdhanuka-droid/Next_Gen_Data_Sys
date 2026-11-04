@@ -1,0 +1,95 @@
+{
+  "taxi_q1_2024_t01": {
+    "user_request": "For the filtered Q1 2024 yellow-taxi trips, compare weekday and weekend demand. For each day type report trip count, average trips per calendar day, average distance in miles, and average base fare. Also identify the five busiest pickup zones across the whole quarter, with location ID, zone name, trip count, average distance and average base fare. Rank zones by trip count descending, breaking ties by location ID ascending. Summarize what the numbers show. Do not interpret raw weekday/weekend totals as daily demand.",
+    "output_schema": {
+      "day_type_stats": {
+        "fields": [
+          "day_type",
+          "trips",
+          "avg_daily_trips",
+          "avg_distance",
+          "avg_fare"
+        ],
+        "kind": "array",
+        "ordered": false,
+        "key": "day_type"
+      },
+      "top_pickup_zones": {
+        "fields": [
+          "location_id",
+          "zone",
+          "trips",
+          "avg_distance",
+          "avg_fare"
+        ],
+        "kind": "array",
+        "ordered": true,
+        "key": "location_id"
+      }
+    },
+    "references": {
+      "day_type_stats": "config/analytics_sql/reference_t01_weekday.sql",
+      "top_pickup_zones": "config/analytics_sql/reference_t01_zones.sql"
+    }
+  },
+  "taxi_q1_2024_t02": {
+    "user_request": "For the filtered Q1 2024 trips, report trip count, average distance and average base fare for each pickup borough, including every borough represented in the filtered trips; do not drop a represented category just because it is named Unknown. Separately report trip count, percentage of all filtered trips, and average base fare for credit-card versus cash payments across the full quarter. Summarize the differences without making causal claims.",
+    "output_schema": {
+      "borough_stats": {
+        "fields": [
+          "borough",
+          "trips",
+          "avg_distance",
+          "avg_fare"
+        ],
+        "kind": "array",
+        "ordered": false,
+        "key": "borough"
+      },
+      "payment_stats": {
+        "fields": [
+          "payment_type",
+          "trips",
+          "pct_trips",
+          "avg_fare"
+        ],
+        "kind": "array",
+        "ordered": false,
+        "key": "payment_type"
+      }
+    },
+    "references": {
+      "borough_stats": "config/analytics_sql/reference_t02_borough.sql",
+      "payment_stats": "config/analytics_sql/reference_t02_payment.sql"
+    }
+  },
+  "taxi_q1_2024_t03": {
+    "user_request": "Find the pickup hour of day with the most filtered Q1 2024 trips, pooling all dates. Break ties by the smaller hour (0\u201323). Report that hour and its trip count. For that hour only, identify the five busiest pickup zones, with location ID, zone name, trip count and average base fare; break zone ties by location ID. Briefly summarize the result.",
+    "output_schema": {
+      "peak_hour": {
+        "fields": [
+          "hour",
+          "trips"
+        ],
+        "kind": "object",
+        "ordered": false,
+        "key": "hour"
+      },
+      "top_zones_at_peak": {
+        "fields": [
+          "location_id",
+          "zone",
+          "trips",
+          "avg_fare"
+        ],
+        "kind": "array",
+        "ordered": true,
+        "key": "location_id"
+      }
+    },
+    "references": {
+      "peak_hour": "config/analytics_sql/reference_t03_peak.sql",
+      "top_zones_at_peak": "config/analytics_sql/reference_t03_zones.sql"
+    }
+  }
+}

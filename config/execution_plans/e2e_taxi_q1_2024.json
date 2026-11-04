@@ -1,0 +1,190 @@
+{
+  "name": "e2e_taxi_q1_2024_agent_batching",
+  "status": "PLAN_NOT_RUN",
+  "experiment_dir": "external/analytics/taxi_q1_2024",
+  "dataset_id": "nyc_tlc_yellow_q1_2024_filtered_v1",
+  "dataset": {
+    "urls": [
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+    ]
+  },
+  "build_sql": "config/analytics_sql/build.sql",
+  "tasks_file": "config/analytics_tasks/taxi_q1_2024.json",
+  "model": {
+    "model": "qwen3:8b",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 24576,
+        "num_predict": 2048
+      }
+    }
+  },
+  "database": {
+    "threads": 2,
+    "memory_limit": "2GiB",
+    "concurrency_limit": 2
+  },
+  "system_prompts": {
+    "base": "You are a data-analysis assistant working with a read-only DuckDB database of NYC yellow taxi trips for January through March 2024. Use the provided run_sql tool to obtain evidence; never guess query results. The trips table is already filtered to the stated valid-trip population. Do not apply additional filters unless the user asks for them. You may request several tool calls in one response; results are returned together after all calls in that response finish, so no call in a response may depend on another call's result. Write SQL yourself using only the provided tables. You may combine calculations in one SQL query when useful. After completing the analysis, return one JSON object matching the task's output specification, without Markdown fences. Round reported averages and percentages to six decimal places. Include a short interpretation supported by the returned numbers; describe associations, not causal explanations.",
+    "schema": "Tables (already materialized):\ntrips(pickup_time TIMESTAMP, dropoff_time TIMESTAMP, pickup_zone_id INTEGER, dropoff_zone_id INTEGER, distance_miles DOUBLE, fare_amount DOUBLE, total_amount DOUBLE, payment_type INTEGER)\nzones(location_id INTEGER, borough VARCHAR, zone VARCHAR)\ncalendar(trip_date DATE, day_type VARCHAR)\nDefinitions: Saturday/Sunday are weekend; holidays remain weekdays. calendar contains ALL 91 Q1 dates (65 weekday, 26 weekend); average daily trips uses those calendar denominators, not only observed dates. payment_type 1=credit card, 2=cash. fare_amount is base fare, not total charges or profit.\nThe trips population has pickup_time in [2024-01-01,2024-04-01); dropoff after pickup; duration <=4 hours; distance in (0,100]; fare in (0,500]; total amount in (0,1000]; payment in (1,2); pickup and dropoff IDs in [1,263]. Do not filter it again. Use trips.pickup_zone_id=zones.location_id to join. Only use trips, zones and calendar; no external access.",
+    "single_call_instruction": "Make only one tool call at a time.",
+    "batching_instruction": "When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "A": {
+      "executor": "sequential"
+    },
+    "B": {
+      "executor": "sequential"
+    },
+    "C": {
+      "executor": "concurrent"
+    }
+  },
+  "limits": {
+    "max_model_requests_per_trial": 20,
+    "model_request_timeout_s": 600,
+    "tool_timeout_s": 60,
+    "max_result_rows": 100
+  },
+  "tasks": {
+    "primary": [
+      "taxi_q1_2024_t01"
+    ],
+    "optional": [
+      "taxi_q1_2024_t02",
+      "taxi_q1_2024_t03"
+    ]
+  },
+  "schedules": {
+    "taxi_q1_2024_t01": {
+      "seed": 20261105,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "A",
+          "C"
+        ],
+        [
+          "C",
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B",
+          "A"
+        ]
+      ]
+    },
+    "taxi_q1_2024_t02": {
+      "seed": 20261106,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "B",
+          "A",
+          "C"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "A",
+          "C",
+          "B"
+        ]
+      ]
+    },
+    "taxi_q1_2024_t03": {
+      "seed": 20261107,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "C",
+          "A",
+          "B"
+        ],
+        [
+          "C",
+          "B",
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "A",
+          "C"
+        ]
+      ]
+    }
+  },
+  "replay": {
+    "seed": 20261108,
+    "blocks": 10,
+    "threads": [
+      2
+    ]
+  },
+  "retries": 0,
+  "dependencies": {
+    "python": "3.11",
+    "duckdb": "1.4.1",
+    "sqlglot": "27.29.0"
+  },
+  "deviations_from_initial_plan": [
+    "Added pinned sqlglot for AST validation; DuckDB statement type alone cannot reject external table functions. No SQL is rewritten."
+  ],
+  "replay_selection": "First numerically correct measured B trial containing >=2 successful independent calls contributing distinct required outputs; manual eligibility review, not selected by timing. If none, reference T01a/b, labeled HAND_VALIDATED_REFERENCE."
+}
