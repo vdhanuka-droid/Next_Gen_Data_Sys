@@ -321,3 +321,26 @@ Data: `external/natural/runs/natural_URLExtract-134/screen/` (trials.jsonl; per-
 **E was not run** (rule `continue_only_if_resolved`).
 
 **Same failure pattern as the aws-cli smoke.** A short exploration, then a repetition loop of read-only greps, with no file view, edit or text. Here the repeated output exhausted the context window before the request cap. Observations were delivered intact: no truncation, every call paired with its result.
+
+## 8. Second capability screen on an easier task: `collective__icalendar-391`
+
+**Request (2026-11-03):** retry the autonomous-agent experiment on an easier task, changing nothing else.
+
+**Unchanged from the URLExtract screen:**
+- model and settings: qwen3:8b, thinking off, temperature 0, seed 300, num_ctx 32,768, num_predict 2,048;
+- system prompts N and E, tools, executor and ordering rule;
+- limits, cache flush, sandbox protection;
+- screen rule: one N attempt; E only if N is resolved; otherwise stop.
+
+Only the task differs: instance, workspace and task message.
+
+**Selected:** `collective__icalendar-391`, from trace `coding-o26601`, a calibration-stage audit trace with no machine pair labels. The original agent resolved it.
+- **Issue:** "Missing equivalence member function for icalendar.prop.vDDDTypes". It names both the class and the method to add (`__eq__`).
+- **Gold patch:** the code change is +5 lines in one class of `src/icalendar/prop.py`. Its other hunks only drop Python 3.7 from metadata files.
+- **Environment:** pure Python, built on Python 3.9.21 with the instance's pinned requirements. 100 tests pass at base.
+- **Official check:** FAIL_TO_PASS 1 + PASS_TO_PASS 25, validated: 0/1 + 25/25 without the gold patch, 26/26 with it, and a clean reset.
+- **Rejected:** `tobymao__sqlglot-2251`. Its gold patch is +1/−1, but the fix sits in a ~5,000-line parser and the issue gives no location.
+
+**Selection criteria:** task complexity and environment availability only, not speedup.
+
+**Plan:** `config/natural_plans/natural_icalendar-391.json`. Measurement stays disabled.
