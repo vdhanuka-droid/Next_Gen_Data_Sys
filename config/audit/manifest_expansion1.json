@@ -1,0 +1,1589 @@
+{
+  "schema": "pilot.audit_expansion_manifest.v1",
+  "rules_sha256": "dc97a5e78b442caf62a0c29c3b90028a55c8361784cba138a82e087fa8511014",
+  "sampling_config_sha256": "f670126da420357b80a9c9c752583d7a7f990b746098571c1df8cc2e9d2c135e",
+  "selection_sha256": "5d3670ac1aaae1138e7b4d1f27a33d7937b1bde645e9d914d24a015bd5ef901b",
+  "dataset": "nebius/SWE-rebench-openhands-trajectories",
+  "revision": "35455389ab51bf5e2306bfd436ef72d0f98bf882",
+  "seeds": {
+    "trace_selection": 20261102,
+    "pairs": 20261104,
+    "reserved_key": [
+      20261104,
+      "coding",
+      "calibration-expansion1"
+    ]
+  },
+  "reserved_traces": [
+    "coding-o15643",
+    "coding-o26117",
+    "coding-o42239",
+    "coding-o62751",
+    "coding-o47099",
+    "coding-o35572"
+  ],
+  "traces": [
+    {
+      "selection_order": 0,
+      "trace_id": "coding-o24406",
+      "row_offset": 24406,
+      "trajectory_id": "chatcmpl-244079d9f746a38e0516ce990ef5e8da",
+      "instance_id": "smarkets__marge-bot-29",
+      "repo": "smarkets/marge-bot",
+      "stage": "evaluated",
+      "n_eligible_pairs": 37,
+      "k_sampled": 5,
+      "inclusion_probability": 0.13513513513513514,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        15,
+        3,
+        19,
+        17,
+        27
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o24406-p003",
+          "pair_index": 3,
+          "call_a_id": "chatcmpl-tool-137346d621f94eb2a4c4dc9cd8c5f652",
+          "call_b_id": "chatcmpl-tool-3bcfffb9483d4646991096f9d70e8041"
+        },
+        {
+          "pair_id": "coding-o24406-p015",
+          "pair_index": 15,
+          "call_a_id": "chatcmpl-tool-6dd31a748d034568906084b857e5c354",
+          "call_b_id": "chatcmpl-tool-3489e07fc8c54f55a79b677680c294c2"
+        },
+        {
+          "pair_id": "coding-o24406-p017",
+          "pair_index": 17,
+          "call_a_id": "chatcmpl-tool-8da33e18b92448cb92d334eda5b70d46",
+          "call_b_id": "chatcmpl-tool-235849ded39c46d5af6d965d48c9b847"
+        },
+        {
+          "pair_id": "coding-o24406-p019",
+          "pair_index": 19,
+          "call_a_id": "chatcmpl-tool-d880d9de87da426dae0d9429aa510d71",
+          "call_b_id": "chatcmpl-tool-14ed28895b4f410e8eb5edeabf5cb9de"
+        },
+        {
+          "pair_id": "coding-o24406-p027",
+          "pair_index": 27,
+          "call_a_id": "chatcmpl-tool-c727f4e93c1a43358e5b7c9ef2a86883",
+          "call_b_id": "chatcmpl-tool-ca8ff15691d24e60a3209ab2687643ad"
+        }
+      ]
+    },
+    {
+      "selection_order": 1,
+      "trace_id": "coding-o53407",
+      "row_offset": 53407,
+      "trajectory_id": "chatcmpl-61ecc55b7b8a5f830197cc1148e06cbb",
+      "instance_id": "karlicoss__promnesia-277",
+      "repo": "karlicoss/promnesia",
+      "stage": "evaluated",
+      "n_eligible_pairs": 41,
+      "k_sampled": 5,
+      "inclusion_probability": 0.12195121951219512,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        5,
+        16,
+        13,
+        8,
+        14
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o53407-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-bebbbce8d8d04a21b411de44ebf57126",
+          "call_b_id": "chatcmpl-tool-eba40def3b2245bbbca097d110e00b0f"
+        },
+        {
+          "pair_id": "coding-o53407-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-810b89d804ff4bc3b3e4c69abcce54c9",
+          "call_b_id": "chatcmpl-tool-4c575a9594f1458296ab25c488adb1ee"
+        },
+        {
+          "pair_id": "coding-o53407-p013",
+          "pair_index": 13,
+          "call_a_id": "chatcmpl-tool-8865d634ece54fc6984ece5ff85caa89",
+          "call_b_id": "chatcmpl-tool-156f827a712a43659f92de576e155a5d"
+        },
+        {
+          "pair_id": "coding-o53407-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-156f827a712a43659f92de576e155a5d",
+          "call_b_id": "chatcmpl-tool-bb1901bf838047ef98173e480c4d29c0"
+        },
+        {
+          "pair_id": "coding-o53407-p016",
+          "pair_index": 16,
+          "call_a_id": "chatcmpl-tool-88da49657c504966b621f154dcb92f33",
+          "call_b_id": "chatcmpl-tool-f0d4ebecee00414fa400e549c5597801"
+        }
+      ]
+    },
+    {
+      "selection_order": 2,
+      "trace_id": "coding-o57998",
+      "row_offset": 57998,
+      "trajectory_id": "chatcmpl-259830b12cec01743acae06f77d331e8",
+      "instance_id": "PyCQA__flake8-1726",
+      "repo": "PyCQA/flake8",
+      "stage": "evaluated",
+      "n_eligible_pairs": 44,
+      "k_sampled": 5,
+      "inclusion_probability": 0.11363636363636363,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        32,
+        25,
+        24,
+        43,
+        3
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o57998-p003",
+          "pair_index": 3,
+          "call_a_id": "chatcmpl-tool-325a6b06653741e8bdb36ee4354798ea",
+          "call_b_id": "chatcmpl-tool-a0813df612c941b28915a7c443d073cf"
+        },
+        {
+          "pair_id": "coding-o57998-p024",
+          "pair_index": 24,
+          "call_a_id": "chatcmpl-tool-7efc959f94c4430a988304fba069f6b9",
+          "call_b_id": "chatcmpl-tool-d625d3df7010420783788fe7421288ae"
+        },
+        {
+          "pair_id": "coding-o57998-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-d625d3df7010420783788fe7421288ae",
+          "call_b_id": "chatcmpl-tool-97e52b06b7ce4760a020a22e0d2a1d0c"
+        },
+        {
+          "pair_id": "coding-o57998-p032",
+          "pair_index": 32,
+          "call_a_id": "chatcmpl-tool-2b14aa049fcf47889a1e58788a7b83bf",
+          "call_b_id": "chatcmpl-tool-bbb440cee8944b04b660fa4be03652c7"
+        },
+        {
+          "pair_id": "coding-o57998-p043",
+          "pair_index": 43,
+          "call_a_id": "chatcmpl-tool-5b0bcc3460964bc588810c1103d40e39",
+          "call_b_id": "chatcmpl-tool-dbce44ebe38545f59ab0fb3c88bd9c78"
+        }
+      ]
+    },
+    {
+      "selection_order": 3,
+      "trace_id": "coding-o42460",
+      "row_offset": 42460,
+      "trajectory_id": "chatcmpl-9e1e114cdf1b5dd790dccce3ecbd065c",
+      "instance_id": "pytorch__ignite-1423",
+      "repo": "pytorch/ignite",
+      "stage": "evaluated",
+      "n_eligible_pairs": 83,
+      "k_sampled": 5,
+      "inclusion_probability": 0.060240963855421686,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        15,
+        4,
+        25,
+        55,
+        44
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o42460-p004",
+          "pair_index": 4,
+          "call_a_id": "chatcmpl-tool-2e3fd13368574692b6bca18c7fc1de4b",
+          "call_b_id": "chatcmpl-tool-1f665ec9a5b64026b03d810d82c8fb14"
+        },
+        {
+          "pair_id": "coding-o42460-p015",
+          "pair_index": 15,
+          "call_a_id": "chatcmpl-tool-a0101a459b804238b53e96259c055522",
+          "call_b_id": "chatcmpl-tool-60b6924f84d8402f8303d7fa8749ed4e"
+        },
+        {
+          "pair_id": "coding-o42460-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-2210366683f345d79fbd681f180d5d5e",
+          "call_b_id": "chatcmpl-tool-4e53730e15fe4ba0ae421bde5a9c8579"
+        },
+        {
+          "pair_id": "coding-o42460-p044",
+          "pair_index": 44,
+          "call_a_id": "chatcmpl-tool-abce78dd245443079c7490393fe5ebfd",
+          "call_b_id": "chatcmpl-tool-97b82fc5bc51491995d439c4cdc5e0ee"
+        },
+        {
+          "pair_id": "coding-o42460-p055",
+          "pair_index": 55,
+          "call_a_id": "chatcmpl-tool-da7880042cf34079a453b6e8b3a8805a",
+          "call_b_id": "chatcmpl-tool-2b2060bab74f4cbfb14e6a151db7cf73"
+        }
+      ]
+    },
+    {
+      "selection_order": 4,
+      "trace_id": "coding-o26117",
+      "row_offset": 26117,
+      "trajectory_id": "chatcmpl-4b5d0cccff850f2ab2426d0b96172535",
+      "instance_id": "biopragmatics__bioregistry-1076",
+      "repo": "biopragmatics/bioregistry",
+      "stage": "reserved",
+      "n_eligible_pairs": 62,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08064516129032258,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        21,
+        18,
+        29,
+        2,
+        15
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o26117-p002",
+          "pair_index": 2,
+          "call_a_id": "chatcmpl-tool-36c2ea3b5dd340ed8e87ee35f8978248",
+          "call_b_id": "chatcmpl-tool-b4a61495788e40cea96b127d8b223dec"
+        },
+        {
+          "pair_id": "coding-o26117-p015",
+          "pair_index": 15,
+          "call_a_id": "chatcmpl-tool-205dbbbbeb874723bdbcebb52fa9df12",
+          "call_b_id": "chatcmpl-tool-5f773dd4551641caac12995c50901caa"
+        },
+        {
+          "pair_id": "coding-o26117-p018",
+          "pair_index": 18,
+          "call_a_id": "chatcmpl-tool-c6a6b46dc51d4a0ea0e9e5206de3e768",
+          "call_b_id": "chatcmpl-tool-897a1a0d3cb945a2a7b4a335c955ad90"
+        },
+        {
+          "pair_id": "coding-o26117-p021",
+          "pair_index": 21,
+          "call_a_id": "chatcmpl-tool-2104ed7591a0493686c0f01f0e6932ca",
+          "call_b_id": "chatcmpl-tool-0de1cae998e04083939dd51a3e25df1f"
+        },
+        {
+          "pair_id": "coding-o26117-p029",
+          "pair_index": 29,
+          "call_a_id": "chatcmpl-tool-c91e9bb2e41443c983c89abdb9469d60",
+          "call_b_id": "chatcmpl-tool-adcc442b22b64fce9cf5df389a6bfb63"
+        }
+      ]
+    },
+    {
+      "selection_order": 5,
+      "trace_id": "coding-o65677",
+      "row_offset": 65677,
+      "trajectory_id": "chatcmpl-7b50e10853d68c175de95260ebe84458",
+      "instance_id": "genericclient__genericclient-requests-14",
+      "repo": "genericclient/genericclient-requests",
+      "stage": "evaluated",
+      "n_eligible_pairs": 37,
+      "k_sampled": 5,
+      "inclusion_probability": 0.13513513513513514,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        7,
+        28,
+        13,
+        34,
+        9
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o65677-p007",
+          "pair_index": 7,
+          "call_a_id": "chatcmpl-tool-c5314e4b09ba48218d3a8a293d816bef",
+          "call_b_id": "chatcmpl-tool-cc7337ca94a848c9aac4daf1c07a5d31"
+        },
+        {
+          "pair_id": "coding-o65677-p009",
+          "pair_index": 9,
+          "call_a_id": "chatcmpl-tool-4a239035bfef4a798fb7cd1378048499",
+          "call_b_id": "chatcmpl-tool-d7b0affe003b4d7f871478d961c06738"
+        },
+        {
+          "pair_id": "coding-o65677-p013",
+          "pair_index": 13,
+          "call_a_id": "chatcmpl-tool-5ffa2ef95e3b4771a39655cd54789dd6",
+          "call_b_id": "chatcmpl-tool-cedd2608b625427b86779ae5d567086e"
+        },
+        {
+          "pair_id": "coding-o65677-p028",
+          "pair_index": 28,
+          "call_a_id": "chatcmpl-tool-f1755a055a634982876a361e7f9a709a",
+          "call_b_id": "chatcmpl-tool-07833bd5ae164090acfad873aecedce4"
+        },
+        {
+          "pair_id": "coding-o65677-p034",
+          "pair_index": 34,
+          "call_a_id": "chatcmpl-tool-cd8abc4d26c34d5eb210bde1b0803ad4",
+          "call_b_id": "chatcmpl-tool-6f561a6691064399bc47688ff7c61b80"
+        }
+      ]
+    },
+    {
+      "selection_order": 6,
+      "trace_id": "coding-o7233",
+      "row_offset": 7233,
+      "trajectory_id": "chatcmpl-b57d67ec898bd4ed5d5859879ce5e430",
+      "instance_id": "devrimcavusoglu__pybboxes-10",
+      "repo": "devrimcavusoglu/pybboxes",
+      "stage": "evaluated",
+      "n_eligible_pairs": 38,
+      "k_sampled": 5,
+      "inclusion_probability": 0.13157894736842105,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        10,
+        16,
+        26,
+        14,
+        21
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o7233-p010",
+          "pair_index": 10,
+          "call_a_id": "chatcmpl-tool-3685c6513f7146c4ba1fc293ba52f76c",
+          "call_b_id": "chatcmpl-tool-7903e15a15174f3cb242569f39389774"
+        },
+        {
+          "pair_id": "coding-o7233-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-c2120552172f461da00aa9a53f585fa9",
+          "call_b_id": "chatcmpl-tool-33d9f7b996664060b6fae1de8ae5c02d"
+        },
+        {
+          "pair_id": "coding-o7233-p016",
+          "pair_index": 16,
+          "call_a_id": "chatcmpl-tool-fef703d501944c6a8651cf1790b1886b",
+          "call_b_id": "chatcmpl-tool-77675c0a61f64bf683f9a4048613d0f8"
+        },
+        {
+          "pair_id": "coding-o7233-p021",
+          "pair_index": 21,
+          "call_a_id": "chatcmpl-tool-81d2d13fb50a4a5faffcd3cccc3fafe0",
+          "call_b_id": "chatcmpl-tool-5eb4bd080aa24f8795dade13edaac96a"
+        },
+        {
+          "pair_id": "coding-o7233-p026",
+          "pair_index": 26,
+          "call_a_id": "chatcmpl-tool-7b020864d57143b584661ccceb1ea740",
+          "call_b_id": "chatcmpl-tool-c2ce29b34198495a8125abe45f8be108"
+        }
+      ]
+    },
+    {
+      "selection_order": 7,
+      "trace_id": "coding-o11314",
+      "row_offset": 11314,
+      "trajectory_id": "chatcmpl-84dc812e3dd08438e1f54b283fbcd6d3",
+      "instance_id": "iterative__dvc-2564",
+      "repo": "iterative/dvc",
+      "stage": "evaluated",
+      "n_eligible_pairs": 48,
+      "k_sampled": 5,
+      "inclusion_probability": 0.10416666666666667,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        0,
+        43,
+        26,
+        46,
+        6
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o11314-p000",
+          "pair_index": 0,
+          "call_a_id": "chatcmpl-tool-cd3b8e37b6a54a04860cfef3e7393d5e",
+          "call_b_id": "chatcmpl-tool-e1596a0bb6d94d70a43e22e5fc26ca3a"
+        },
+        {
+          "pair_id": "coding-o11314-p006",
+          "pair_index": 6,
+          "call_a_id": "chatcmpl-tool-ed46a4546a6540c8ac55b5f502c6bb9b",
+          "call_b_id": "chatcmpl-tool-f8099352780c4d2095c70ebe5d0b5c6b"
+        },
+        {
+          "pair_id": "coding-o11314-p026",
+          "pair_index": 26,
+          "call_a_id": "chatcmpl-tool-a79e3a72c96644169abc35b44d0e7646",
+          "call_b_id": "chatcmpl-tool-3ffdf22abf294e9c898bb8ade90050cb"
+        },
+        {
+          "pair_id": "coding-o11314-p043",
+          "pair_index": 43,
+          "call_a_id": "chatcmpl-tool-c2af3dc437584d42a3b70264ee2fbfef",
+          "call_b_id": "chatcmpl-tool-6bfdd0f0b9294ea5a8a1de1e9e6e0d8d"
+        },
+        {
+          "pair_id": "coding-o11314-p046",
+          "pair_index": 46,
+          "call_a_id": "chatcmpl-tool-d8bcd87054b64505af5df9c8b5bb7c52",
+          "call_b_id": "chatcmpl-tool-914442672e6d44da824836aaa57c6234"
+        }
+      ]
+    },
+    {
+      "selection_order": 8,
+      "trace_id": "coding-o13529",
+      "row_offset": 13529,
+      "trajectory_id": "chatcmpl-659c71249ba6d43677bcc8b20851e76a",
+      "instance_id": "hylang__hy-1661",
+      "repo": "hylang/hy",
+      "stage": "evaluated",
+      "n_eligible_pairs": 92,
+      "k_sampled": 5,
+      "inclusion_probability": 0.05434782608695652,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        62,
+        68,
+        83,
+        14,
+        7
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o13529-p007",
+          "pair_index": 7,
+          "call_a_id": "chatcmpl-tool-2b0bcc7fc3934bae99a036cf449442ff",
+          "call_b_id": "chatcmpl-tool-e21fcd88b6924a6fbae6d3e30ee73125"
+        },
+        {
+          "pair_id": "coding-o13529-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-17307d95a2cd45dfb534724774e56c37",
+          "call_b_id": "chatcmpl-tool-eb9c7c36d308485d92d649166ef783ec"
+        },
+        {
+          "pair_id": "coding-o13529-p062",
+          "pair_index": 62,
+          "call_a_id": "chatcmpl-tool-759110c9ed0c432a95eeda9e2c17c4e8",
+          "call_b_id": "chatcmpl-tool-fea854afc4f44ef18a743f0ed0da5d26"
+        },
+        {
+          "pair_id": "coding-o13529-p068",
+          "pair_index": 68,
+          "call_a_id": "chatcmpl-tool-f3fdf85413744584a4498bd15b333c65",
+          "call_b_id": "chatcmpl-tool-309af6d5648b4162bd5c9165e4b5102c"
+        },
+        {
+          "pair_id": "coding-o13529-p083",
+          "pair_index": 83,
+          "call_a_id": "chatcmpl-tool-cf69655f8b38483d99e0023e9f15a87f",
+          "call_b_id": "chatcmpl-tool-93f21d6811d84cfda52b6ebeb034f815"
+        }
+      ]
+    },
+    {
+      "selection_order": 9,
+      "trace_id": "coding-o9659",
+      "row_offset": 9659,
+      "trajectory_id": "chatcmpl-a66813bf2dd3f32aecc49bee8b428e1c",
+      "instance_id": "h2non__pook-111",
+      "repo": "h2non/pook",
+      "stage": "evaluated",
+      "n_eligible_pairs": 71,
+      "k_sampled": 5,
+      "inclusion_probability": 0.07042253521126761,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        43,
+        40,
+        29,
+        64,
+        56
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o9659-p029",
+          "pair_index": 29,
+          "call_a_id": "chatcmpl-tool-8891dfab81b7444bba3a12b48938d007",
+          "call_b_id": "chatcmpl-tool-5eb84dfe371947cbb778b546f8b0d25d"
+        },
+        {
+          "pair_id": "coding-o9659-p040",
+          "pair_index": 40,
+          "call_a_id": "chatcmpl-tool-f83d472241b747e0afee80fe78a5aeb3",
+          "call_b_id": "chatcmpl-tool-31be22457888452182c2983e286787ed"
+        },
+        {
+          "pair_id": "coding-o9659-p043",
+          "pair_index": 43,
+          "call_a_id": "chatcmpl-tool-0ba9dc32675a479b92559d31af7d8c78",
+          "call_b_id": "chatcmpl-tool-88d1731c006b4820b07a7a8bc1ea38b3"
+        },
+        {
+          "pair_id": "coding-o9659-p056",
+          "pair_index": 56,
+          "call_a_id": "chatcmpl-tool-dd322265d97648ac9528d99de5be6519",
+          "call_b_id": "chatcmpl-tool-76356bc4091144b797201fda9f63c41e"
+        },
+        {
+          "pair_id": "coding-o9659-p064",
+          "pair_index": 64,
+          "call_a_id": "chatcmpl-tool-bb6aa05414734fcd9ead9c111efb69de",
+          "call_b_id": "chatcmpl-tool-2cda7629773842c980ab9bc475130039"
+        }
+      ]
+    },
+    {
+      "selection_order": 10,
+      "trace_id": "coding-o64500",
+      "row_offset": 64500,
+      "trajectory_id": "chatcmpl-54794fe9d4cdae24b3c773bf0f93cdfe",
+      "instance_id": "spdx__tools-python-765",
+      "repo": "spdx/tools-python",
+      "stage": "evaluated",
+      "n_eligible_pairs": 41,
+      "k_sampled": 5,
+      "inclusion_probability": 0.12195121951219512,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        6,
+        5,
+        31,
+        17,
+        24
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o64500-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-b17e94a8ea8b4b63b70fe620a5c2f9d9",
+          "call_b_id": "chatcmpl-tool-681ec632b35e459f8d79e94a2df417cf"
+        },
+        {
+          "pair_id": "coding-o64500-p006",
+          "pair_index": 6,
+          "call_a_id": "chatcmpl-tool-681ec632b35e459f8d79e94a2df417cf",
+          "call_b_id": "chatcmpl-tool-1498530f8e5d415a8be2e1f4ee593329"
+        },
+        {
+          "pair_id": "coding-o64500-p017",
+          "pair_index": 17,
+          "call_a_id": "chatcmpl-tool-4b3a64323d214acb832d3f95e3ef74a3",
+          "call_b_id": "chatcmpl-tool-93a652a7c29644b79ae75d22ddd745ac"
+        },
+        {
+          "pair_id": "coding-o64500-p024",
+          "pair_index": 24,
+          "call_a_id": "chatcmpl-tool-a90c1ec84d6c4e0fa05eb6679d0257a3",
+          "call_b_id": "chatcmpl-tool-70d83fefbf694df2955437690686ab3b"
+        },
+        {
+          "pair_id": "coding-o64500-p031",
+          "pair_index": 31,
+          "call_a_id": "chatcmpl-tool-7ff78f86c18e4bf5a3e465aa93e49c63",
+          "call_b_id": "chatcmpl-tool-abd19af50c8a42e6b80530be5de01e7a"
+        }
+      ]
+    },
+    {
+      "selection_order": 11,
+      "trace_id": "coding-o2618",
+      "row_offset": 2618,
+      "trajectory_id": "chatcmpl-8e47b4613c6897976cb4905b00d8b84b",
+      "instance_id": "run-llama__llama_deploy-356",
+      "repo": "run-llama/llama_deploy",
+      "stage": "evaluated",
+      "n_eligible_pairs": 50,
+      "k_sampled": 5,
+      "inclusion_probability": 0.1,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        12,
+        22,
+        3,
+        6,
+        14
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o2618-p003",
+          "pair_index": 3,
+          "call_a_id": "chatcmpl-tool-c735462acd66445d82b17351b0be8461",
+          "call_b_id": "chatcmpl-tool-cf37fa4802d64453b468af7717d441f2"
+        },
+        {
+          "pair_id": "coding-o2618-p006",
+          "pair_index": 6,
+          "call_a_id": "chatcmpl-tool-a21933b802b94ab7b534a4dbdd9ac331",
+          "call_b_id": "chatcmpl-tool-b398071b68bc454f9d2c9ea89db5d2d2"
+        },
+        {
+          "pair_id": "coding-o2618-p012",
+          "pair_index": 12,
+          "call_a_id": "chatcmpl-tool-bf92576b01144982b57b512f69447848",
+          "call_b_id": "chatcmpl-tool-ee2cd9b3d38b459eafe4e75ccfe01fb6"
+        },
+        {
+          "pair_id": "coding-o2618-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-309381fd73494c7088b1f9874d78429b",
+          "call_b_id": "chatcmpl-tool-8a8865baea394cd1983ddd693b767051"
+        },
+        {
+          "pair_id": "coding-o2618-p022",
+          "pair_index": 22,
+          "call_a_id": "chatcmpl-tool-b21697f6a4a54178928efe84b2f4b84b",
+          "call_b_id": "chatcmpl-tool-63b9365a80224e5bbe947998cb84e584"
+        }
+      ]
+    },
+    {
+      "selection_order": 12,
+      "trace_id": "coding-o59777",
+      "row_offset": 59777,
+      "trajectory_id": "chatcmpl-93a5c24e7c8bf78df101ad4d8e2af576",
+      "instance_id": "davidhalter__jedi-922",
+      "repo": "davidhalter/jedi",
+      "stage": "evaluated",
+      "n_eligible_pairs": 61,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08196721311475409,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        37,
+        8,
+        14,
+        33,
+        44
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o59777-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-dabde044881845b5b4eb30aa38ecc825",
+          "call_b_id": "chatcmpl-tool-68630baab8794d4c9165cea64c05ba67"
+        },
+        {
+          "pair_id": "coding-o59777-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-1dc6a1115f8846efa46ab5ea224f150b",
+          "call_b_id": "chatcmpl-tool-063c57b6478b4f1c8261a961c4f98dc2"
+        },
+        {
+          "pair_id": "coding-o59777-p033",
+          "pair_index": 33,
+          "call_a_id": "chatcmpl-tool-024da7fd53e848b696bf8037dd48ccf2",
+          "call_b_id": "chatcmpl-tool-34ca6558a56a4c6595ef60768a03dab8"
+        },
+        {
+          "pair_id": "coding-o59777-p037",
+          "pair_index": 37,
+          "call_a_id": "chatcmpl-tool-8e4b95b4cfb64570b5e2588e093fbc54",
+          "call_b_id": "chatcmpl-tool-fb5f90b1ec964cf597bbc16b777c942f"
+        },
+        {
+          "pair_id": "coding-o59777-p044",
+          "pair_index": 44,
+          "call_a_id": "chatcmpl-tool-d580cf4686bd4b78879a9ee0b6ed711f",
+          "call_b_id": "chatcmpl-tool-0e3627adc8b4496d9d9b942523508469"
+        }
+      ]
+    },
+    {
+      "selection_order": 13,
+      "trace_id": "coding-o47099",
+      "row_offset": 47099,
+      "trajectory_id": "chatcmpl-5aaca5280c5f07678852a98b03f85881",
+      "instance_id": "amueller__word_cloud-242",
+      "repo": "amueller/word_cloud",
+      "stage": "reserved",
+      "n_eligible_pairs": 57,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08771929824561403,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        41,
+        36,
+        25,
+        48,
+        54
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o47099-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-c9b23e471d104c2894ed0bb98a163a55",
+          "call_b_id": "chatcmpl-tool-3d53c40b74214d2e97e1beb8a45a1032"
+        },
+        {
+          "pair_id": "coding-o47099-p036",
+          "pair_index": 36,
+          "call_a_id": "chatcmpl-tool-7543b27825d048e1b74bbd9bb6f27f3d",
+          "call_b_id": "chatcmpl-tool-593d9c4bf27a4051b24dd190df0fac9f"
+        },
+        {
+          "pair_id": "coding-o47099-p041",
+          "pair_index": 41,
+          "call_a_id": "chatcmpl-tool-88845382b778412497da18a86aaf331b",
+          "call_b_id": "chatcmpl-tool-56cca1f9b17f443c82f8f5fb06258866"
+        },
+        {
+          "pair_id": "coding-o47099-p048",
+          "pair_index": 48,
+          "call_a_id": "chatcmpl-tool-735ddb0082dd4d978ddeb52b8ddcc265",
+          "call_b_id": "chatcmpl-tool-c9d5e65949364529aa8c511759903e14"
+        },
+        {
+          "pair_id": "coding-o47099-p054",
+          "pair_index": 54,
+          "call_a_id": "chatcmpl-tool-7f8f4fe1aa494855b757e7fb5736b13d",
+          "call_b_id": "chatcmpl-tool-af445ca73c794eda9696e8777f2e3fbb"
+        }
+      ]
+    },
+    {
+      "selection_order": 14,
+      "trace_id": "coding-o9146",
+      "row_offset": 9146,
+      "trajectory_id": "chatcmpl-7e87474321ae985377a230751782f38e",
+      "instance_id": "Pylons__colander-324",
+      "repo": "Pylons/colander",
+      "stage": "evaluated",
+      "n_eligible_pairs": 52,
+      "k_sampled": 5,
+      "inclusion_probability": 0.09615384615384616,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        10,
+        34,
+        50,
+        17,
+        30
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o9146-p010",
+          "pair_index": 10,
+          "call_a_id": "chatcmpl-tool-ae3347de7d644a07bb8026b7119e4186",
+          "call_b_id": "chatcmpl-tool-d4ad757ea5414ab0840b8cc598487ecb"
+        },
+        {
+          "pair_id": "coding-o9146-p017",
+          "pair_index": 17,
+          "call_a_id": "chatcmpl-tool-553412e98e794a2d9d6d712b9bb26888",
+          "call_b_id": "chatcmpl-tool-a3a91f8e572b4537bebec51bbf60555d"
+        },
+        {
+          "pair_id": "coding-o9146-p030",
+          "pair_index": 30,
+          "call_a_id": "chatcmpl-tool-db58f6b1bded431398239e7485f6fa4d",
+          "call_b_id": "chatcmpl-tool-1706c3617af247619e48400586bb3965"
+        },
+        {
+          "pair_id": "coding-o9146-p034",
+          "pair_index": 34,
+          "call_a_id": "chatcmpl-tool-54226f7699d740f8b4884cbf7e07ae33",
+          "call_b_id": "chatcmpl-tool-7c9c2a68cd9441c0afdd1df995131d1c"
+        },
+        {
+          "pair_id": "coding-o9146-p050",
+          "pair_index": 50,
+          "call_a_id": "chatcmpl-tool-221cded4fc6b4acc9c35a9894a1190ef",
+          "call_b_id": "chatcmpl-tool-5e051e10f5b04e58a16c80cb1678dacf"
+        }
+      ]
+    },
+    {
+      "selection_order": 15,
+      "trace_id": "coding-o56322",
+      "row_offset": 56322,
+      "trajectory_id": "chatcmpl-c5cf96065e3167b87514eb03af4e373c",
+      "instance_id": "asdf-format__asdf-1853",
+      "repo": "asdf-format/asdf",
+      "stage": "evaluated",
+      "n_eligible_pairs": 35,
+      "k_sampled": 5,
+      "inclusion_probability": 0.14285714285714285,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        15,
+        18,
+        14,
+        9,
+        8
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o56322-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-4b1a40d06d304cef920d49d35aa87e36",
+          "call_b_id": "chatcmpl-tool-fe2c0c0293cf46c6b8bdc21e12f64ef4"
+        },
+        {
+          "pair_id": "coding-o56322-p009",
+          "pair_index": 9,
+          "call_a_id": "chatcmpl-tool-fe2c0c0293cf46c6b8bdc21e12f64ef4",
+          "call_b_id": "chatcmpl-tool-866fb23371094c0f819f5d56d3e03e4c"
+        },
+        {
+          "pair_id": "coding-o56322-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-840b36207b84429a8e89e9479dde2d22",
+          "call_b_id": "chatcmpl-tool-b1de27c756004a45ae76e73a5fabe43b"
+        },
+        {
+          "pair_id": "coding-o56322-p015",
+          "pair_index": 15,
+          "call_a_id": "chatcmpl-tool-b1de27c756004a45ae76e73a5fabe43b",
+          "call_b_id": "chatcmpl-tool-d55e3af148254b479ec68b07fd7de30f"
+        },
+        {
+          "pair_id": "coding-o56322-p018",
+          "pair_index": 18,
+          "call_a_id": "chatcmpl-tool-947f04f1e62a4110971a443d4fbb5939",
+          "call_b_id": "chatcmpl-tool-fb0ec0db3c1e413981cee22492c3b1e7"
+        }
+      ]
+    },
+    {
+      "selection_order": 16,
+      "trace_id": "coding-o15649",
+      "row_offset": 15649,
+      "trajectory_id": "chatcmpl-e80401494ade644da53dbfe6084d74fd",
+      "instance_id": "facebookincubator__submitit-5",
+      "repo": "facebookincubator/submitit",
+      "stage": "evaluated",
+      "n_eligible_pairs": 61,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08196721311475409,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        48,
+        43,
+        59,
+        20,
+        34
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o15649-p020",
+          "pair_index": 20,
+          "call_a_id": "chatcmpl-tool-3e9ab81d186b4e2e867099fd6c98c074",
+          "call_b_id": "chatcmpl-tool-4c1bbe2c64574466ad9a0604c8431c94"
+        },
+        {
+          "pair_id": "coding-o15649-p034",
+          "pair_index": 34,
+          "call_a_id": "chatcmpl-tool-6fe82e8ce7114a099ac134bd11d46bf5",
+          "call_b_id": "chatcmpl-tool-c8f52160ea3c436380f9589490267848"
+        },
+        {
+          "pair_id": "coding-o15649-p043",
+          "pair_index": 43,
+          "call_a_id": "chatcmpl-tool-9755b5033f8343fb94b93675d1059db8",
+          "call_b_id": "chatcmpl-tool-1ddff5df39584da58903159deb6aca16"
+        },
+        {
+          "pair_id": "coding-o15649-p048",
+          "pair_index": 48,
+          "call_a_id": "chatcmpl-tool-5f8bb3a3a1cb448c83270a866c722924",
+          "call_b_id": "chatcmpl-tool-552d99ad01b145a180179923d8106d6e"
+        },
+        {
+          "pair_id": "coding-o15649-p059",
+          "pair_index": 59,
+          "call_a_id": "chatcmpl-tool-aa8d091235204404824f7bee0b8e1f1c",
+          "call_b_id": "chatcmpl-tool-5aa287bcf17044818014a8d1335f24d4"
+        }
+      ]
+    },
+    {
+      "selection_order": 17,
+      "trace_id": "coding-o29281",
+      "row_offset": 29281,
+      "trajectory_id": "chatcmpl-662bd398e7c64d2e8e1262bd8d303232",
+      "instance_id": "postlund__pyatv-924",
+      "repo": "postlund/pyatv",
+      "stage": "evaluated",
+      "n_eligible_pairs": 60,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08333333333333333,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        46,
+        55,
+        27,
+        32,
+        45
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o29281-p027",
+          "pair_index": 27,
+          "call_a_id": "chatcmpl-tool-2d95bc2ea7f14a4aa7b98524f495f146",
+          "call_b_id": "chatcmpl-tool-c48a5e26fea04a388655d8378fc99e87"
+        },
+        {
+          "pair_id": "coding-o29281-p032",
+          "pair_index": 32,
+          "call_a_id": "chatcmpl-tool-ab73f5b5d1b44d629cf67e44a5b1f01a",
+          "call_b_id": "chatcmpl-tool-8cb6e17139074297b3917f1984a0508b"
+        },
+        {
+          "pair_id": "coding-o29281-p045",
+          "pair_index": 45,
+          "call_a_id": "chatcmpl-tool-d67037bd10014f46b8a88deb78a55b65",
+          "call_b_id": "chatcmpl-tool-120678fc62984a5c994df90c786e1968"
+        },
+        {
+          "pair_id": "coding-o29281-p046",
+          "pair_index": 46,
+          "call_a_id": "chatcmpl-tool-120678fc62984a5c994df90c786e1968",
+          "call_b_id": "chatcmpl-tool-8945c27043004207bf269784f29137e1"
+        },
+        {
+          "pair_id": "coding-o29281-p055",
+          "pair_index": 55,
+          "call_a_id": "chatcmpl-tool-3f5f8945acdd42b0a51ab00002bf885f",
+          "call_b_id": "chatcmpl-tool-4c107539478d4e70a31bec5d7ec877f2"
+        }
+      ]
+    },
+    {
+      "selection_order": 18,
+      "trace_id": "coding-o65843",
+      "row_offset": 65843,
+      "trajectory_id": "chatcmpl-5d146036ff50dfc64b4668385c827ccf",
+      "instance_id": "zincware__ZnTrack-271",
+      "repo": "zincware/ZnTrack",
+      "stage": "evaluated",
+      "n_eligible_pairs": 42,
+      "k_sampled": 5,
+      "inclusion_probability": 0.11904761904761904,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        23,
+        25,
+        9,
+        40,
+        13
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o65843-p009",
+          "pair_index": 9,
+          "call_a_id": "chatcmpl-tool-28a03a1dc4e046ed9a9680fb43e94648",
+          "call_b_id": "chatcmpl-tool-65dcda8f6dad4b72aa0f5fbfec3bacbc"
+        },
+        {
+          "pair_id": "coding-o65843-p013",
+          "pair_index": 13,
+          "call_a_id": "chatcmpl-tool-25d819f921bb49589bedae31c2aa9cd8",
+          "call_b_id": "chatcmpl-tool-a09a1407abde476ca261fa70973a85bb"
+        },
+        {
+          "pair_id": "coding-o65843-p023",
+          "pair_index": 23,
+          "call_a_id": "chatcmpl-tool-a61ae9d273fe4051872e20ed3901568e",
+          "call_b_id": "chatcmpl-tool-dab8f707699149a79f2cb14e8dacb850"
+        },
+        {
+          "pair_id": "coding-o65843-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-2c154b5cbb914594bb0fe54eb6d74718",
+          "call_b_id": "chatcmpl-tool-7fff1833f4cf492ba627de222f9fa55c"
+        },
+        {
+          "pair_id": "coding-o65843-p040",
+          "pair_index": 40,
+          "call_a_id": "chatcmpl-tool-5a694af4a26f4adc92a5e5bbe53967ae",
+          "call_b_id": "chatcmpl-tool-4c454c7ab9be47d89c5d0c8da3a9c73e"
+        }
+      ]
+    },
+    {
+      "selection_order": 19,
+      "trace_id": "coding-o12983",
+      "row_offset": 12983,
+      "trajectory_id": "chatcmpl-8774616e92d27825a2b89ed8809d2a42",
+      "instance_id": "Qiskit__qiskit-bot-29",
+      "repo": "Qiskit/qiskit-bot",
+      "stage": "evaluated",
+      "n_eligible_pairs": 41,
+      "k_sampled": 5,
+      "inclusion_probability": 0.12195121951219512,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        31,
+        25,
+        40,
+        0,
+        7
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o12983-p000",
+          "pair_index": 0,
+          "call_a_id": "chatcmpl-tool-53b744ce50084899a882772b47ed9a81",
+          "call_b_id": "chatcmpl-tool-69d624fb3f6248f792e19e09f5ed6c7b"
+        },
+        {
+          "pair_id": "coding-o12983-p007",
+          "pair_index": 7,
+          "call_a_id": "chatcmpl-tool-f066df57d4dc400da2127d32cc9ef0e8",
+          "call_b_id": "chatcmpl-tool-d973209558ed44b3994ec8bfa42ed319"
+        },
+        {
+          "pair_id": "coding-o12983-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-698954223662421ea853f69c64f843a5",
+          "call_b_id": "chatcmpl-tool-be5175d906db492a852f13a42451dd82"
+        },
+        {
+          "pair_id": "coding-o12983-p031",
+          "pair_index": 31,
+          "call_a_id": "chatcmpl-tool-75d35eadc3c841a6864f8e4459039033",
+          "call_b_id": "chatcmpl-tool-5698264113b049438c410f09618acf8d"
+        },
+        {
+          "pair_id": "coding-o12983-p040",
+          "pair_index": 40,
+          "call_a_id": "chatcmpl-tool-bb71333122004d9f93cc81e91449acba",
+          "call_b_id": "chatcmpl-tool-2d5b9e1658bd41ce9d11096ed614e552"
+        }
+      ]
+    },
+    {
+      "selection_order": 20,
+      "trace_id": "coding-o38518",
+      "row_offset": 38518,
+      "trajectory_id": "chatcmpl-a4502b5db3cefc8a19a179f12dd34f06",
+      "instance_id": "python-cmd2__cmd2-569",
+      "repo": "python-cmd2/cmd2",
+      "stage": "evaluated",
+      "n_eligible_pairs": 88,
+      "k_sampled": 5,
+      "inclusion_probability": 0.056818181818181816,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        85,
+        65,
+        39,
+        57,
+        5
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o38518-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-eb045e9a729448d0af5dd4bdeb9bb516",
+          "call_b_id": "chatcmpl-tool-03c37519f6e14025b71136fdfa6b2e76"
+        },
+        {
+          "pair_id": "coding-o38518-p039",
+          "pair_index": 39,
+          "call_a_id": "chatcmpl-tool-0b0a6150f41e40b2b71adf7b5800662e",
+          "call_b_id": "chatcmpl-tool-877523da5eba410da572d84132186175"
+        },
+        {
+          "pair_id": "coding-o38518-p057",
+          "pair_index": 57,
+          "call_a_id": "chatcmpl-tool-0c049ef53df3493dac92c7405b3de485",
+          "call_b_id": "chatcmpl-tool-9003e29dcccc46b49dc9a3682d092096"
+        },
+        {
+          "pair_id": "coding-o38518-p065",
+          "pair_index": 65,
+          "call_a_id": "chatcmpl-tool-fc4a14f533a841fea91998a672c05d74",
+          "call_b_id": "chatcmpl-tool-4c6d0408b6bb426a8cfd7007c23fcd38"
+        },
+        {
+          "pair_id": "coding-o38518-p085",
+          "pair_index": 85,
+          "call_a_id": "chatcmpl-tool-c7c876c2bc3346f888b0400af04247fa",
+          "call_b_id": "chatcmpl-tool-5ddd43a7441f4febb92ededfc8ecca36"
+        }
+      ]
+    },
+    {
+      "selection_order": 21,
+      "trace_id": "coding-o57189",
+      "row_offset": 57189,
+      "trajectory_id": "chatcmpl-5c981009dc04bbf4869c07bcfcff7988",
+      "instance_id": "pre-commit__pre-commit-hooks-175",
+      "repo": "pre-commit/pre-commit-hooks",
+      "stage": "evaluated",
+      "n_eligible_pairs": 34,
+      "k_sampled": 5,
+      "inclusion_probability": 0.14705882352941177,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        20,
+        5,
+        0,
+        17,
+        22
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o57189-p000",
+          "pair_index": 0,
+          "call_a_id": "chatcmpl-tool-4359d5fb69474049872ebf14957678eb",
+          "call_b_id": "chatcmpl-tool-52e4771e837f4443bdeda832aee1fa05"
+        },
+        {
+          "pair_id": "coding-o57189-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-7ea70995b82449429aa2239c7459179f",
+          "call_b_id": "chatcmpl-tool-7eceb360f9d64f8895fa7ed3476a90e0"
+        },
+        {
+          "pair_id": "coding-o57189-p017",
+          "pair_index": 17,
+          "call_a_id": "chatcmpl-tool-e94a9671d600414690fb6bb679d22064",
+          "call_b_id": "chatcmpl-tool-25a0c680684b4aae9d1397a25b1a0253"
+        },
+        {
+          "pair_id": "coding-o57189-p020",
+          "pair_index": 20,
+          "call_a_id": "chatcmpl-tool-949696cb39e9477f895a25a3b5030f37",
+          "call_b_id": "chatcmpl-tool-000cea69af0e407188d99f9ca8b3372b"
+        },
+        {
+          "pair_id": "coding-o57189-p022",
+          "pair_index": 22,
+          "call_a_id": "chatcmpl-tool-0cdcdd6c933f40de893b6eb6bd1f24b4",
+          "call_b_id": "chatcmpl-tool-404b1038aec249b3a9e08562ccd2b5a0"
+        }
+      ]
+    },
+    {
+      "selection_order": 22,
+      "trace_id": "coding-o16296",
+      "row_offset": 16296,
+      "trajectory_id": "chatcmpl-a23c2238f653967788a5a5e01e235bbd",
+      "instance_id": "12rambau__sepal_ui-646",
+      "repo": "12rambau/sepal_ui",
+      "stage": "evaluated",
+      "n_eligible_pairs": 40,
+      "k_sampled": 5,
+      "inclusion_probability": 0.125,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        5,
+        18,
+        27,
+        29,
+        38
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o16296-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-7a1c17c0310b456faf5a262d6058cef3",
+          "call_b_id": "chatcmpl-tool-b7defe52a1c7485692b5a508fa6fe74d"
+        },
+        {
+          "pair_id": "coding-o16296-p018",
+          "pair_index": 18,
+          "call_a_id": "chatcmpl-tool-c0ff3b0344994eb98464e2ef68f54227",
+          "call_b_id": "chatcmpl-tool-789c8bfeb2944228aa7309b819afeec5"
+        },
+        {
+          "pair_id": "coding-o16296-p027",
+          "pair_index": 27,
+          "call_a_id": "chatcmpl-tool-2b66bc374da14dd69a720c16b2acd7e6",
+          "call_b_id": "chatcmpl-tool-99ca59535d7e476d997da38e295ad375"
+        },
+        {
+          "pair_id": "coding-o16296-p029",
+          "pair_index": 29,
+          "call_a_id": "chatcmpl-tool-0b3ab3130fda4660acfa617b9cbfda59",
+          "call_b_id": "chatcmpl-tool-61a16c3749624e97b1155344f6f08c1e"
+        },
+        {
+          "pair_id": "coding-o16296-p038",
+          "pair_index": 38,
+          "call_a_id": "chatcmpl-tool-35d249a6d7594ae19ab55c940e81aac2",
+          "call_b_id": "chatcmpl-tool-601872ef80014bacbc9f58d1239f0f19"
+        }
+      ]
+    },
+    {
+      "selection_order": 23,
+      "trace_id": "coding-o37542",
+      "row_offset": 37542,
+      "trajectory_id": "chatcmpl-5eb649740df4922262ced34b908345f8",
+      "instance_id": "probabl-ai__skore-1009",
+      "repo": "probabl-ai/skore",
+      "stage": "evaluated",
+      "n_eligible_pairs": 57,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08771929824561403,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        42,
+        55,
+        8,
+        33,
+        46
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o37542-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-276eb64df48148ad9f3b6b94ab83b63a",
+          "call_b_id": "chatcmpl-tool-8bbab9211fe044d58c09a8486788e398"
+        },
+        {
+          "pair_id": "coding-o37542-p033",
+          "pair_index": 33,
+          "call_a_id": "chatcmpl-tool-37de6be9519243d8ac3ad1e8e525695c",
+          "call_b_id": "chatcmpl-tool-338bc2e825e04cd7a90ff05dbb40c245"
+        },
+        {
+          "pair_id": "coding-o37542-p042",
+          "pair_index": 42,
+          "call_a_id": "chatcmpl-tool-cbb0960fc3934a579fd436184ab4ecb9",
+          "call_b_id": "chatcmpl-tool-1a1cfdcd25274bd8b0d8917da5b2c91a"
+        },
+        {
+          "pair_id": "coding-o37542-p046",
+          "pair_index": 46,
+          "call_a_id": "chatcmpl-tool-d7e442a97f0546bb94c885ea0935381a",
+          "call_b_id": "chatcmpl-tool-5252c5e8e7704d71b91cdb7780cf4b2a"
+        },
+        {
+          "pair_id": "coding-o37542-p055",
+          "pair_index": 55,
+          "call_a_id": "chatcmpl-tool-90a0d3cb96a64ae7b3c9169ea650fa67",
+          "call_b_id": "chatcmpl-tool-fb8a9ec7f23d46a8b012e1c85278f75d"
+        }
+      ]
+    },
+    {
+      "selection_order": 24,
+      "trace_id": "coding-o20738",
+      "row_offset": 20738,
+      "trajectory_id": "chatcmpl-fd07d0f97c7d5f38658652f0e3aebbc0",
+      "instance_id": "Azure__WALinuxAgent-1043",
+      "repo": "Azure/WALinuxAgent",
+      "stage": "evaluated",
+      "n_eligible_pairs": 76,
+      "k_sampled": 5,
+      "inclusion_probability": 0.06578947368421052,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        72,
+        18,
+        8,
+        25,
+        10
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o20738-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-0e3d37dba25d466abf9cd821b13503ea",
+          "call_b_id": "chatcmpl-tool-0afc0b866549474c916acc276768a711"
+        },
+        {
+          "pair_id": "coding-o20738-p010",
+          "pair_index": 10,
+          "call_a_id": "chatcmpl-tool-db32e8bb5f824f14bef4a998c71af43a",
+          "call_b_id": "chatcmpl-tool-014af40ae72d414c9fbdb35850031d89"
+        },
+        {
+          "pair_id": "coding-o20738-p018",
+          "pair_index": 18,
+          "call_a_id": "chatcmpl-tool-247780e955ca4074896c2b37490eed45",
+          "call_b_id": "chatcmpl-tool-3e0e7759be6e4b6dbff7a947eaac9048"
+        },
+        {
+          "pair_id": "coding-o20738-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-ff5a73fd19cb4f7eb8753d3b60e2a76a",
+          "call_b_id": "chatcmpl-tool-02ec0d4001694ddeba015a02f07e0e3c"
+        },
+        {
+          "pair_id": "coding-o20738-p072",
+          "pair_index": 72,
+          "call_a_id": "chatcmpl-tool-f3973f4ebfd549ecad19973920206c3e",
+          "call_b_id": "chatcmpl-tool-1c29260269204366b234a9170113e04f"
+        }
+      ]
+    },
+    {
+      "selection_order": 25,
+      "trace_id": "coding-o35572",
+      "row_offset": 35572,
+      "trajectory_id": "chatcmpl-b86f267f98d547ecb29a2f472340db91",
+      "instance_id": "pypa__cibuildwheel-1282",
+      "repo": "pypa/cibuildwheel",
+      "stage": "reserved",
+      "n_eligible_pairs": 38,
+      "k_sampled": 5,
+      "inclusion_probability": 0.13157894736842105,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        24,
+        7,
+        13,
+        5,
+        26
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o35572-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-6f778b74bafc43f9930873ea2c695863",
+          "call_b_id": "chatcmpl-tool-6ebc7661ee0841ebafc923143a94c848"
+        },
+        {
+          "pair_id": "coding-o35572-p007",
+          "pair_index": 7,
+          "call_a_id": "chatcmpl-tool-e63b4a6969c941ca88981b0910b47e2c",
+          "call_b_id": "chatcmpl-tool-de414bb37e5f4e3c9dfe336ca5ac82a4"
+        },
+        {
+          "pair_id": "coding-o35572-p013",
+          "pair_index": 13,
+          "call_a_id": "chatcmpl-tool-b90a189002be493ba7222cd5b906cb9e",
+          "call_b_id": "chatcmpl-tool-fcaa07e2891b45ceac86fe38494c47a3"
+        },
+        {
+          "pair_id": "coding-o35572-p024",
+          "pair_index": 24,
+          "call_a_id": "chatcmpl-tool-23e011c14d9e4f668c550da0f66b98bb",
+          "call_b_id": "chatcmpl-tool-ad0dc2c3dbd941a4a0b5137f45457680"
+        },
+        {
+          "pair_id": "coding-o35572-p026",
+          "pair_index": 26,
+          "call_a_id": "chatcmpl-tool-05384dbd7a87411681a3f20b666ee79b",
+          "call_b_id": "chatcmpl-tool-029cf91453484eea9dfd0b72745bc0e6"
+        }
+      ]
+    },
+    {
+      "selection_order": 26,
+      "trace_id": "coding-o42239",
+      "row_offset": 42239,
+      "trajectory_id": "chatcmpl-62886c97b2cf0d0a79e8fc04f2259de9",
+      "instance_id": "fatiando__pooch-214",
+      "repo": "fatiando/pooch",
+      "stage": "reserved",
+      "n_eligible_pairs": 45,
+      "k_sampled": 5,
+      "inclusion_probability": 0.1111111111111111,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        4,
+        8,
+        5,
+        41,
+        44
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o42239-p004",
+          "pair_index": 4,
+          "call_a_id": "chatcmpl-tool-141e2582277a4bbaa19c5cfc414c88a7",
+          "call_b_id": "chatcmpl-tool-d7bc1fd952e34d5f942a124fa4c93eb0"
+        },
+        {
+          "pair_id": "coding-o42239-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-d7bc1fd952e34d5f942a124fa4c93eb0",
+          "call_b_id": "chatcmpl-tool-94db02deab0d444cbccdeb56565e3a52"
+        },
+        {
+          "pair_id": "coding-o42239-p008",
+          "pair_index": 8,
+          "call_a_id": "chatcmpl-tool-b2e21de63e1a44579d01f932326fd298",
+          "call_b_id": "chatcmpl-tool-da6c70f0e34243e895a732fae3b947a2"
+        },
+        {
+          "pair_id": "coding-o42239-p041",
+          "pair_index": 41,
+          "call_a_id": "chatcmpl-tool-515f008d425c453f969f0f519cb6aeae",
+          "call_b_id": "chatcmpl-tool-1fd6921714c74c6aa90b609a835f7ef7"
+        },
+        {
+          "pair_id": "coding-o42239-p044",
+          "pair_index": 44,
+          "call_a_id": "chatcmpl-tool-a9fbb4e0118c4be19c4fdec1dc707ab1",
+          "call_b_id": "chatcmpl-tool-046ba124cc964d828799597e49d98789"
+        }
+      ]
+    },
+    {
+      "selection_order": 27,
+      "trace_id": "coding-o15643",
+      "row_offset": 15643,
+      "trajectory_id": "chatcmpl-096d360707427fea3b47a5d3104f9883",
+      "instance_id": "python-pillow__Pillow-8087",
+      "repo": "python-pillow/Pillow",
+      "stage": "reserved",
+      "n_eligible_pairs": 82,
+      "k_sampled": 5,
+      "inclusion_probability": 0.06097560975609756,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        28,
+        72,
+        45,
+        79,
+        21
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o15643-p021",
+          "pair_index": 21,
+          "call_a_id": "chatcmpl-tool-2bea5e7a1d164a6eb521a3af62dfbe30",
+          "call_b_id": "chatcmpl-tool-7e74f9dcdf6c4cfc8855da2aa6b97ce4"
+        },
+        {
+          "pair_id": "coding-o15643-p028",
+          "pair_index": 28,
+          "call_a_id": "chatcmpl-tool-7a7432ab4d1d4ac99c755d0d5d387646",
+          "call_b_id": "chatcmpl-tool-6211e38563c048ffb8d1ceaf6475a3c7"
+        },
+        {
+          "pair_id": "coding-o15643-p045",
+          "pair_index": 45,
+          "call_a_id": "chatcmpl-tool-82d802d56c0d44eca7c9babaf0b6a4fd",
+          "call_b_id": "chatcmpl-tool-ffbbf910245a436098a1020eed9217e9"
+        },
+        {
+          "pair_id": "coding-o15643-p072",
+          "pair_index": 72,
+          "call_a_id": "chatcmpl-tool-0b28e4b989ed4832a22adb52b65094ab",
+          "call_b_id": "chatcmpl-tool-d4985642b37c49c5a3f08f1bdae38772"
+        },
+        {
+          "pair_id": "coding-o15643-p079",
+          "pair_index": 79,
+          "call_a_id": "chatcmpl-tool-ae1b9106f18e4dd8833c20abc62ad6c1",
+          "call_b_id": "chatcmpl-tool-761941dda34c4b788dbc36fbb66e539c"
+        }
+      ]
+    },
+    {
+      "selection_order": 28,
+      "trace_id": "coding-o62751",
+      "row_offset": 62751,
+      "trajectory_id": "chatcmpl-52646fc3d3a79eb8b2039d5213f8d8a4",
+      "instance_id": "lundberg__respx-206",
+      "repo": "lundberg/respx",
+      "stage": "reserved",
+      "n_eligible_pairs": 60,
+      "k_sampled": 5,
+      "inclusion_probability": 0.08333333333333333,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        25,
+        14,
+        41,
+        11,
+        26
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o62751-p011",
+          "pair_index": 11,
+          "call_a_id": "chatcmpl-tool-1a5e364b9b9542a48d596fc1c1fc13b8",
+          "call_b_id": "chatcmpl-tool-4f4a4d23e1c9495b82543ada83ad5355"
+        },
+        {
+          "pair_id": "coding-o62751-p014",
+          "pair_index": 14,
+          "call_a_id": "chatcmpl-tool-d2b7200f6a324340a2bb101e92274b95",
+          "call_b_id": "chatcmpl-tool-fe20b24610ab47e78be4baee1ddfeadb"
+        },
+        {
+          "pair_id": "coding-o62751-p025",
+          "pair_index": 25,
+          "call_a_id": "chatcmpl-tool-7f523e9e6be44ce8b901bd6282292bb4",
+          "call_b_id": "chatcmpl-tool-65d836a1945c47fa94582535a13c1b3c"
+        },
+        {
+          "pair_id": "coding-o62751-p026",
+          "pair_index": 26,
+          "call_a_id": "chatcmpl-tool-65d836a1945c47fa94582535a13c1b3c",
+          "call_b_id": "chatcmpl-tool-5e5a2e06a31746f89fc5f613e819bd21"
+        },
+        {
+          "pair_id": "coding-o62751-p041",
+          "pair_index": 41,
+          "call_a_id": "chatcmpl-tool-10b4ea6bd36d434189fd46d359d8c2b5",
+          "call_b_id": "chatcmpl-tool-5f71d890b35d4980a745f25f65ae593e"
+        }
+      ]
+    },
+    {
+      "selection_order": 29,
+      "trace_id": "coding-o3023",
+      "row_offset": 3023,
+      "trajectory_id": "chatcmpl-521641f353f8b12bf42db4532e0840f5",
+      "instance_id": "jordaneremieff__mangum-182",
+      "repo": "jordaneremieff/mangum",
+      "stage": "evaluated",
+      "n_eligible_pairs": 73,
+      "k_sampled": 5,
+      "inclusion_probability": 0.0684931506849315,
+      "short_trace_all_pairs_included": false,
+      "sampled_pair_indices_draw_order": [
+        5,
+        61,
+        68,
+        34,
+        49
+      ],
+      "sampled_pairs": [
+        {
+          "pair_id": "coding-o3023-p005",
+          "pair_index": 5,
+          "call_a_id": "chatcmpl-tool-7368390a2ca742368b95a4e499dc2003",
+          "call_b_id": "chatcmpl-tool-33eb0677d9964290be619fd3cf658d82"
+        },
+        {
+          "pair_id": "coding-o3023-p034",
+          "pair_index": 34,
+          "call_a_id": "chatcmpl-tool-275dad8802f24c999b43299dc23b2c84",
+          "call_b_id": "chatcmpl-tool-362828ef74104948bbd45e0456414983"
+        },
+        {
+          "pair_id": "coding-o3023-p049",
+          "pair_index": 49,
+          "call_a_id": "chatcmpl-tool-e9415fd1c809469c9f7f0fcb7c316e4b",
+          "call_b_id": "chatcmpl-tool-fd1727bafd0f45648f0d87a28d893814"
+        },
+        {
+          "pair_id": "coding-o3023-p061",
+          "pair_index": 61,
+          "call_a_id": "chatcmpl-tool-2a31a9194d25425a846e71367286ba0c",
+          "call_b_id": "chatcmpl-tool-34f05bd21e8d4cdf993d1b220c76281f"
+        },
+        {
+          "pair_id": "coding-o3023-p068",
+          "pair_index": 68,
+          "call_a_id": "chatcmpl-tool-c569dd3420424d95b77ecff6758c1048",
+          "call_b_id": "chatcmpl-tool-2bb4f26d9f774dee8408d1a58e909d9b"
+        }
+      ]
+    }
+  ],
+  "n_pairs_evaluated": 120,
+  "n_pairs_reserved": 30
+}
