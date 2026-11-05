@@ -1,0 +1,36 @@
+{
+  "schema": "pilot.audit_expansion_rules.v1",
+  "name": "coding_expansion1",
+  "recorded": "2026-11-04",
+  "recorded_before_fetch": "Written and committed before any expansion trace was fetched or inspected.",
+  "purpose": "Add 30 coding traces to the opportunity audit (10 -> 40 coding traces total) using the committed methodology unchanged. Research sample unchanged.",
+  "unchanged_inputs": {
+    "selection_rules": {"file": "config/audit/selection_rules.json", "sha256": "676e7bde0decb13c3265fd80d94140afb32f2dc133e5647522ef7e2a037f0dd0"},
+    "annotation_sampling": {"file": "config/audit/annotation_sampling.json", "sha256": "f670126da420357b80a9c9c752583d7a7f990b746098571c1df8cc2e9d2c135e"},
+    "revised_judge_freeze": {"file": "config/audit/machine_audit_revised_freeze.json", "rubric_sha256": "b9674fe494daace51f9be7074e32d5fc495e0373b930a1db7158026c011215ae", "prompt_sha256": "bb1c03ea421405d9f362b8b7b43178e03a740129acec3390545dcb9906cde23b"}
+  },
+  "trace_selection": {
+    "rule": "The committed coding rule continued: draws = random.Random(20261102).sample(range(67074), 40); the original 10 are draws[0:10] (verified identical to config/audit/selected.json on Python 3.12.0); the expansion is draws[10:40], in draw order.",
+    "dataset_revision_check": "Fetch only if the live revision of nebius/SWE-rebench-openhands-trajectories equals the pinned 35455389ab51bf5e2306bfd436ef72d0f98bf882 (as in the original fetch).",
+    "eligibility_and_replacement": "Unchanged replacement rule: replace a trace only if it cannot be retrieved, cannot be parsed, or lacks task context, tool arguments or tool results (pilot.audit.usable). Replacements are the next unused draws of the same generator (draws[40], draws[41], ...), in order. Failed, unresolved and short traces are kept. A trace with the same SWE instance as an earlier trace is NOT excluded (the original rule does not exclude it).",
+    "no_overlap": "Draws without replacement: no original offset can recur (asserted)."
+  },
+  "pair_sampling": {
+    "rule": "Unchanged: per trace, random.Random(derive(20261104, trace_id, 'pairs')).sample(range(n_eligible), min(5, n_eligible)) over pilot.audit.pairs_for(trace); derive as in pilot.audit_stage.derive."
+  },
+  "reserved_split": {
+    "decision": "User choice 2026-11-04: reserve 20% of the new traces, the same proportion as the original (2 of 10 coding traces).",
+    "rule": "reserved = random.Random(derive(20261104, 'coding', 'calibration-expansion1')).sample(new_trace_ids_in_selection_order, 6); the other 24 traces are evaluated. Reserved pairs are sampled and recorded but not judged.",
+    "why_not_original_draw": "The original draw is defined over the original 10 trace IDs; re-drawing over 40 IDs would change the original split."
+  },
+  "judging": {
+    "method": "Unchanged revised method: one fresh Claude Code general-purpose subagent (model opus = Claude Opus 5.5) per pair, isolated package (INSTRUCTIONS.md, rubric.md, card.md, history_through_B.md) built with the frozen functions pairs_for, write_context, pair_card, revised_card, context_through_b; INSTRUCTIONS text identical to cmd_package_revised (verified byte-identical on an original pair before use). One attempt per pair; no retries; no repair. Outputs validated with the frozen check_revised_output; failures counted as INVALID_OUTPUT.",
+    "excluded_from_judge": "B's result, events after B's issuance, trace outcome, other pairs, all earlier labels."
+  },
+  "analysis": {
+    "kept_unchanged": "Original revised labels (external/audit/machine_labels/main_revised/20261102-140036_claude-opus-5-5) are read only.",
+    "reported": "Original / new / combined coding: counts and percentages per class (A, B, NOT, UNCERTAIN, INVALID_OUTPUT) over all judged pairs; trace-weighted and pair-weighted rates as in the original reports; per-trace counts; 95% CIs by trace-level cluster bootstrap (10,000 resamples, seed 20261104).",
+    "supplementary_not_a_label": "A separate pre-A citation check on A candidates: whether every event cited in availability_evidence is at or before A's event. Reported separately; it never changes a classification."
+  },
+  "status": "All labels are machine-generated and unvalidated until human validation."
+}
