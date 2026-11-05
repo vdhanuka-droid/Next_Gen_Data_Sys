@@ -58,6 +58,6 @@ def evaluate(final: str | None, task: dict, expected: dict) -> dict:
             'errors': errors}
 
 
-def reviewed_success(trial: dict, review: dict | None) -> bool:
+def reviewed_success(trial: dict, review: dict | None, allowed_sources=('human',)) -> bool:
     return bool(trial.get('success_auto') and review and review.get('evidence_ok') is True
-                and review.get('interpretation_ok') is True and review.get('label_source') == 'human')
+                and review.get('interpretation_ok') is True and review.get('label_source') in allowed_sources)

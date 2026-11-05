@@ -10,11 +10,11 @@ import urllib.request
 import duckdb
 
 from pilot import PROJECT_ROOT
-from .common import append_json, experiment_dir, reference_queries, save_json, sha256
+from .common import append_json, data_dir, reference_queries, save_json, sha256
 
 
 def prepare(plan: dict) -> dict:
-    directory = experiment_dir(plan)
+    directory = data_dir(plan)
     raw = directory / 'raw'
     raw.mkdir(parents=True, exist_ok=True)
     database = directory / 'taxi.duckdb'
@@ -87,7 +87,7 @@ def prepare(plan: dict) -> dict:
 
 
 def make_reference(plan: dict) -> dict:
-    directory = experiment_dir(plan)
+    directory = data_dir(plan)
     manifest = json.loads((directory / 'data_manifest.json').read_text())
     if sha256(directory / 'taxi.duckdb') != manifest['database_sha256']:
         raise ValueError('Database hash mismatch')

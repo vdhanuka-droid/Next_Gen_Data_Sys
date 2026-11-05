@@ -43,6 +43,10 @@ def experiment_dir(plan: dict) -> Path:
     return PROJECT_ROOT / plan['experiment_dir']
 
 
+def data_dir(plan: dict) -> Path:
+    return PROJECT_ROOT / plan.get('data_dir', plan['experiment_dir'])
+
+
 def tasks(plan: dict) -> dict:
     return json.loads((PROJECT_ROOT / plan['tasks_file']).read_text())
 

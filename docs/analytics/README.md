@@ -118,3 +118,7 @@ Floating-point comparisons use six-decimal output and a 1e-6 absolute tolerance.
 The fixed two-thread engine budget is shared by simultaneous queries. Database warming is declared and excludes disk-cold claims. Ollama's prefix-conditioning request does not prove every internal cache was cleared. This machine and its Ollama patch version differ from the original AWS experiment; no direct cross-machine performance comparison is supported.
 
 The SQL validator is a restricted experiment interface, not a general hostile-SQL security product. It may reject useful functions outside the declared allowlist; do not expand it in the middle of measured trials.
+
+## Revised protocol (current work)
+
+See [revised protocol](revised_protocol.md) for database-derived schema, clearer evidence/output instructions, valid DATE support, autonomous assistant verification, and source-snapshot freezing. Use the explicit `--plan config/execution_plans/e2e_taxi_q1_2024_v2.json` flag. Earlier human-only/Git-freeze instructions above describe the first implementation; v2 permits explicitly attributed assistant review and does not require a Git commit.

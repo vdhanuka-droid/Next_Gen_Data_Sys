@@ -78,6 +78,14 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(dict(builder.execute('SELECT day_type,count(*) FROM calendar GROUP BY 1').fetchall()),{'weekday':65,'weekend':26})
         builder.close()
 
+    def test_revised_guard_accepts_date_and_actual_schema(self):
+        validate_sql(self.db.root,"SELECT DATE(pickup_time) FROM trips")
+        validate_sql(self.db.root,"SELECT strftime(pickup_time, '%w') FROM trips")
+        schema=self.db.schema_text()
+        self.assertIn('pickup_time TIMESTAMP',schema)
+        self.assertNotIn('trip_id',schema)
+        self.assertIn('zone VARCHAR',schema)
+
     def test_query_guard(self):
         forbidden=["CREATE TABLE bad(x INTEGER)","SELECT 1; SELECT 2", "SET threads=8",
                    "SELECT * FROM read_csv_auto('/etc/passwd')", "SELECT * FROM '/etc/passwd'",
@@ -157,6 +165,11 @@ class EvaluationTests(unittest.TestCase):
     def test_duplicate_json_keys_rejected(self):
         self.assertFalse(evaluate('{"interpretation":"a","interpretation":"b"}',self.task,self.reference)['numeric_correct'])
 
+    def test_explicit_assistant_review_can_verify_revised_protocol(self):
+        review={'label_source':'assistant_review','evidence_ok':True,'interpretation_ok':True}
+        self.assertFalse(reviewed_success({'success_auto':True},review))
+        self.assertTrue(reviewed_success({'success_auto':True},review,['human','assistant_review']))
+
     def test_reviews_are_not_automatic_passes(self):
         self.assertFalse(reviewed_success({'success_auto':True},None))
         self.assertFalse(reviewed_success({'success_auto':True},{'label_source':'assistant','evidence_ok':True,'interpretation_ok':True}))
@@ -202,6 +215,20 @@ class ScriptedModel:
 
 
 class TrialTests(unittest.TestCase):
+    def test_revised_prompt_uses_actual_schema_and_direct_answer_example(self):
+        from pilot.analytics.agent import system_prompt
+        plan=load_plan('config/execution_plans/e2e_taxi_q1_2024_v2.json')
+        task=tasks(plan)['taxi_q1_2024_t01']
+        prompt=system_prompt(plan,task,'B','ACTUAL_SCHEMA_MARKER')
+        self.assertIn('ACTUAL_SCHEMA_MARKER',prompt)
+        self.assertIn('COUNT(*)',prompt)
+        self.assertIn('zones.zone',prompt)
+        self.assertNotIn('"fields":',prompt)
+        self.assertNotIn('"kind":',prompt)
+        self.assertIn('"top_pickup_zones": [',prompt)
+        c=system_prompt(plan,task,'C','ACTUAL_SCHEMA_MARKER')
+        self.assertEqual(prompt,c)
+
     def test_loop_saves_raw_results_and_fails_incomplete_answer(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as temp:
@@ -222,6 +249,25 @@ class TrialTests(unittest.TestCase):
 
 def evaluation_test_reference():
     example=EvaluationTests();example.setUp();return example.reference
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_snapshot_rejects_later_source_changes(self):
+        from unittest.mock import patch
+        from pilot.analytics.protocol import freeze_snapshot,assert_frozen
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'input.py').write_text('x=1\n')
+            plan={'freeze_method':'source_snapshot'}
+            with patch('pilot.analytics.protocol.PROJECT_ROOT',root), \
+                 patch('pilot.analytics.protocol.experiment_dir',return_value=root/'out'), \
+                 patch('pilot.analytics.protocol.dataset_manifest',return_value={'database_sha256':'dbhash'}), \
+                 patch('pilot.analytics.protocol.tracked_inputs',return_value=['input.py']), \
+                 patch('pilot.analytics.protocol.subprocess.check_output',return_value='basecommit\n'):
+                freeze_snapshot('input.py',plan)
+                self.assertEqual(assert_frozen('input.py',plan)['dataset_sha256'],'dbhash')
+                (root/'input.py').write_text('x=2\n')
+                with self.assertRaises(ValueError):assert_frozen('input.py',plan)
 
 
 if __name__=='__main__':

@@ -46,11 +46,11 @@ def choose_calls(plan, task_id, source):
     if source == 'reference':
         verdict = directory / 'replay_release.json'
         if not verdict.exists():
-            raise ValueError('Reference replay requires a human replay_release.json stating the fallback reason')
+            raise ValueError('Reference replay requires a verified replay_release.json stating the fallback reason')
         release = json.loads(verdict.read_text())
-        if release.get('label_source') != 'human' or not release.get('reason'):
-            raise ValueError('Human fallback reason required')
-        return 'HAND_VALIDATED_REFERENCE', [
+        if release.get('label_source') not in plan.get('review_sources',['human']) or not release.get('reason'):
+            raise ValueError('Verified fallback reason required')
+        return ('HAND_VALIDATED_REFERENCE' if release['label_source']=='human' else 'ASSISTANT_VALIDATED_REFERENCE'), [
             {'function': {'name': 'run_sql', 'arguments': {'sql': sql}}}
             for tid, _, sql in reference_queries(plan) if tid == task_id]
     measured = directory / 'runs_e2e' / task_id / 'measure'
@@ -69,10 +69,10 @@ def choose_calls(plan, task_id, source):
         save_json(directory / 'replay_candidates.json', [
             {'trial_id': tid, 'response_index': index, 'calls': batch}
             for tid, index, batch in candidates])
-        raise ValueError('Review replay_candidates.json in order; create human replay_selection.json. No automatic independence judgment.')
+        raise ValueError('Review replay_candidates.json in order; create explicitly labeled replay_selection.json. No automatic independence judgment.')
     review = json.loads(selection.read_text())
-    if review.get('label_source') != 'human' or not review.get('first_eligible_confirmed') or not review.get('rationale'):
-        raise ValueError('Human first-eligible-batch review required')
+    if review.get('label_source') not in plan.get('review_sources',['human']) or not review.get('first_eligible_confirmed') or not review.get('rationale'):
+        raise ValueError('First-eligible-batch verification required')
     for tid, index, batch in candidates:
         if (tid, index) == (review['trial_id'], review['response_index']):
             return 'CAPTURED_AGENT_BATCH', [

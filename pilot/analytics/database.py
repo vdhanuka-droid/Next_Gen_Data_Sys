@@ -16,7 +16,7 @@ from .common import reference_queries
 ALLOWED_TABLES = {'trips', 'zones', 'calendar'}
 ALLOWED_FUNCTIONS = {
     'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'CAST', 'TRY_CAST',
-    'EXTRACT', 'ISODOW', 'DAYOFWEEK_ISO', 'DAYOFWEEKISO', 'HOUR',
+    'DATE', 'TIME_TO_STR', 'EXTRACT', 'ISODOW', 'DAYOFWEEK_ISO', 'DAYOFWEEKISO', 'HOUR',
     'DATE_DIFF', 'DATEDIFF', 'DATE_TRUNC', 'TIMESTAMPDIFF', 'STRFTIME',
     'ABS', 'COALESCE', 'NULLIF', 'IF', 'CASE', 'LOWER', 'UPPER', 'CONCAT',
     'ROW_NUMBER', 'RANK', 'DENSE_RANK', 'PERCENT_RANK', 'NTILE',
@@ -60,6 +60,18 @@ class Database:
             'threads': str(threads), 'memory_limit': memory_limit, 'enable_external_access': 'false'})
         self.timeout_s = timeout_s
         self.max_rows = max_rows
+
+    def schema_text(self):
+        rows = self.root.execute(
+            "SELECT table_name,column_name,data_type FROM information_schema.columns "
+            "WHERE table_schema='main' AND table_name IN ('trips','zones','calendar') "
+            "ORDER BY table_name,ordinal_position").fetchall()
+        tables = {}
+        for table, column, kind in rows:
+            tables.setdefault(table, []).append(f'{column} {kind}')
+        if set(tables) != ALLOWED_TABLES:
+            raise ValueError('Required experiment tables missing from actual database')
+        return 'Actual database schema:\n'+'\n'.join(f'{table}({", ".join(columns)})' for table,columns in tables.items())
 
     def close(self):
         self.root.close()

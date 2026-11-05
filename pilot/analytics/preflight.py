@@ -6,7 +6,7 @@ import time
 
 from pilot.e2e_agent import Ollama
 from .agent import TOOLS, new_database
-from .common import experiment_dir, reference_queries, save_json
+from .common import data_dir, experiment_dir, reference_queries, save_json
 from .database import Database
 from .protocol import environment
 from .replay import equivalent_result
@@ -48,7 +48,7 @@ def preflight(plan, model_probe=False):
         results['actual_concurrent_overlap_s'] = overlap
     finally:
         db.close()
-    timeout = Database(directory/'taxi.duckdb', timeout_s=0.01)
+    timeout = Database(data_dir(plan)/'taxi.duckdb', timeout_s=0.01)
     try:
         record = timeout.execute(call('SELECT sum(a.fare_amount * b.fare_amount) FROM trips a CROSS JOIN trips b'), 'timeout', time.perf_counter(), time.perf_counter())
         if record['status'] != 'timeout':

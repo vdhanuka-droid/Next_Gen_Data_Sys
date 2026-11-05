@@ -8,7 +8,7 @@ import socket
 import time
 
 from pilot.e2e_agent import FLUSH, Ollama
-from .common import append_json, experiment_dir, save_json, sha256, tasks, union_s
+from .common import append_json, data_dir, experiment_dir, save_json, sha256, tasks, union_s
 from .database import Database
 from .data import make_reference
 from .evaluation import evaluate, reviewed_success
@@ -20,18 +20,20 @@ TOOLS = [{'type': 'function', 'function': {
     'parameters': {'type': 'object', 'properties': {'sql': {'type': 'string'}}, 'required': ['sql']}}}]
 
 
-def system_prompt(plan, task, condition):
+def system_prompt(plan, task, condition, actual_schema=None):
     prompts = plan['system_prompts']
     suffix = prompts['single_call_instruction'] if condition == 'A' else prompts['batching_instruction']
     schema = dict(task['output_schema'])
     output = ('Final JSON output sections: ' + json.dumps(schema)
               + '. For kind=array return an array of row objects; kind=object is a single row object. '
               + 'Include exactly the named fields in each row. Also include interpretation as a nonempty string.')
-    return '\n\n'.join([prompts['base'], prompts['schema'], output, suffix])
+    if plan.get('prompt_version') == 2:
+        output = task['output_instruction']+'\n'+json.dumps(task['output_example'],indent=2)
+    return '\n\n'.join([prompts['base'], actual_schema or '', prompts['schema'], output, suffix])
 
 
 def new_database(plan):
-    return Database(experiment_dir(plan) / 'taxi.duckdb', threads=plan['database']['threads'],
+    return Database(data_dir(plan) / 'taxi.duckdb', threads=plan['database']['threads'],
                     memory_limit=plan['database']['memory_limit'], timeout_s=plan['limits']['tool_timeout_s'],
                     max_rows=plan['limits']['max_result_rows'])
 
@@ -42,7 +44,7 @@ def run_trial(plan, task_id, condition, trial_id, phase, out: Path, client, expe
     directory.mkdir(parents=True, exist_ok=False)
     database = new_database(plan)
     requests, records = [], []
-    messages = [{'role': 'system', 'content': system_prompt(plan, task, condition)},
+    messages = [{'role': 'system', 'content': system_prompt(plan, task, condition, database.schema_text())},
                 {'role': 'user', 'content': task['user_request']}]
     status, final, error = 'max_model_requests', None, None
     started = None
@@ -119,7 +121,7 @@ def run_trial(plan, task_id, condition, trial_id, phase, out: Path, client, expe
              'success': None, 'tools': records}
     save_json(directory / 'trial.json', trial)
     append_json(out / 'trials.jsonl', {k:v for k,v in trial.items() if k not in ('tools','system_prompt')})
-    print(f'{trial_id}: {status}; numeric={accuracy["numeric_correct"]}; requests={len(requests)}; calls={len(records)}; latency={elapsed}; human review pending', flush=True)
+    print(f'{trial_id}: {status}; numeric={accuracy["numeric_correct"]}; requests={len(requests)}; calls={len(records)}; latency={elapsed}; evidence/interpretation review pending', flush=True)
     return trial
 
 
@@ -142,15 +144,15 @@ def run_phase(plan_path, plan, task_id, phase):
         screen_env = json.loads((task_root / 'screen/environment.json').read_text())
         if screen_env['input_hashes'] != frozen['input_hashes']:
             raise ValueError('Code/protocol changed after screen; declare a new development protocol')
-        if not reviewed_success(screen, review):
-            raise ValueError('Screen requires successful numerical results AND human evidence/interpretation review')
+        if not reviewed_success(screen, review, plan.get('review_sources', ['human'])):
+            raise ValueError('Screen requires correct answer fields AND evidence/interpretation verification')
     if phase == 'measure':
         smoke = task_root / 'smoke'
         if not (smoke / 's1_B/trial.json').exists() or not (smoke / 's2_C/trial.json').exists():
             raise ValueError('Run and inspect smoke B/C before measurement')
         release = json.loads((smoke / 'release.json').read_text())
-        if release.get('label_source') != 'human' or not release.get('reason'):
-            raise ValueError('Human smoke release is required before measurement')
+        if release.get('label_source') not in plan.get('review_sources', ['human']) or not release.get('reason'):
+            raise ValueError('Smoke verification is required before measurement')
         for filename, digest in release['inputs'].items():
             if sha256(Path(filename)) != digest:
                 raise ValueError('Smoke trial changed after human release')
@@ -178,5 +180,5 @@ def run_phase(plan_path, plan, task_id, phase):
         if current_digest != env['model_digest']:
             raise ValueError('Model digest changed during run')
         run_trial(plan, task_id, condition, trial_id, trial_phase, out, client, expected, {**frozen, 'model_digest': env['model_digest'], 'db_threads': plan['database']['threads'], 'memory_limit': plan['database']['memory_limit']})
-    if sha256(directory / 'taxi.duckdb') != frozen['dataset_sha256']:
+    if sha256(data_dir(plan) / 'taxi.duckdb') != frozen['dataset_sha256']:
         raise ValueError('Database changed during the run')

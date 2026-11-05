@@ -1,0 +1,51 @@
+{
+  "dataset_id": "nyc_tlc_yellow_q1_2024_filtered_v1",
+  "files": [
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "name": "yellow_tripdata_2024-01.parquet",
+      "downloaded_utc": "2026-11-04T23:26:14.201545+00:00",
+      "bytes": 49961641,
+      "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet",
+      "name": "yellow_tripdata_2024-02.parquet",
+      "downloaded_utc": "2026-11-04T23:26:15.150488+00:00",
+      "bytes": 50349284,
+      "sha256": "c76c43c18c6c6664080dd920baab4928988d5786a6b65980792ca7cd796f9f20"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet",
+      "name": "yellow_tripdata_2024-03.parquet",
+      "downloaded_utc": "2026-11-04T23:26:16.093589+00:00",
+      "bytes": 60078280,
+      "sha256": "2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "name": "taxi_zone_lookup.csv",
+      "downloaded_utc": "2026-11-04T23:26:17.055245+00:00",
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+    }
+  ],
+  "raw_rows": {
+    "yellow_tripdata_2024-01.parquet": 2964624,
+    "yellow_tripdata_2024-02.parquet": 3007526,
+    "yellow_tripdata_2024-03.parquet": 3582628
+  },
+  "filtered_rows": 8386454,
+  "min_pickup": "2024-01-01 00:00:00",
+  "max_pickup": "2024-03-31 23:59:59",
+  "zone_rows": 265,
+  "calendar": {
+    "weekday": 65,
+    "weekend": 26
+  },
+  "database_bytes": 158609408,
+  "database_sha256": "7c6f02462954a1674521dc6e757b8978713adbdda98ce551b3987f8841795668",
+  "build_sql_sha256": "d27ff52a763e3a07b324e0c5d41e269931313f31b5f654a786675f829a50f98c",
+  "duckdb": "1.4.1",
+  "python": "3.11.17"
+}

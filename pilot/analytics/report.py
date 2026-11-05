@@ -39,7 +39,7 @@ def report(plan):
     summary = {'agent': {}, 'replay': {}}
     lines = ['# Taxi analytics experiment: observed results', '',
              'Real Q1 2024 TLC data; no injected tool delays. A/B/C use the fixed local Qwen3-8B profile.', '',
-             'Human-reviewed correctness is distinct from automatic numeric correctness. Pending reviews are not passes.', '']
+             'Verified correctness is distinct from automatic numeric correctness. Pending reviews are not passes.', '']
     for task_dir in sorted((directory / 'runs_e2e').glob('*')):
         path = task_dir / 'measure/trials.jsonl'
         if not path.exists():
@@ -51,9 +51,9 @@ def report(plan):
             review = json.loads(review_path.read_text()) if review_path.exists() else None
             if review and review.get('trial_sha256') != sha256(review_path.parent / 'trial.json'):
                 raise ValueError('Review does not match saved trial')
-            row['success_reviewed'] = reviewed_success(row, review) if review else None
+            row['success_reviewed'] = reviewed_success(row, review, plan.get('review_sources', ['human'])) if review else None
         task_summary = {'arms': {}, 'contrasts': {}}
-        lines += [f'## {task_dir.name}', '', '| Arm | Numeric correct | Reviewed correct | Pending review | Median total s | Median requests | Median overlap s |',
+        lines += [f'## {task_dir.name}', '', '| Arm | Numeric correct | Verified correct | Pending review | Median total s | Median requests | Median overlap s |',
                   '|---|---:|---:|---:|---:|---:|---:|']
         for condition in 'ABC':
             arm = [r for r in rows if r['condition']==condition]
