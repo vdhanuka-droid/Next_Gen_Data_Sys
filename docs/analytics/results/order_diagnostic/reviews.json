@@ -1,0 +1,65 @@
+[
+  {
+    "trial_id": "04_b1_sorted",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  },
+  {
+    "trial_id": "05_b1_successful_order",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  },
+  {
+    "trial_id": "06_b1_original",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": false,
+    "note": "Malformed final JSON; not repaired or rescored."
+  },
+  {
+    "trial_id": "07_b2_original",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": false,
+    "note": "Malformed final JSON; not repaired or rescored."
+  },
+  {
+    "trial_id": "08_b2_successful_order",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  },
+  {
+    "trial_id": "09_b2_sorted",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  },
+  {
+    "trial_id": "10_b3_sorted",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  },
+  {
+    "trial_id": "11_b3_original",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": false,
+    "note": "Malformed final JSON; not repaired or rescored."
+  },
+  {
+    "trial_id": "12_b3_successful_order",
+    "label_source": "assistant_review",
+    "reviewer": "Codex",
+    "full_success": true,
+    "note": "All required fields match unchanged SQL evidence. Statement of credit share 84.98 percent and higher card mean fare 18.34 versus 18.23 is supported."
+  }
+]

@@ -25,7 +25,7 @@ ALLOWED_FUNCTIONS = {
 }
 
 
-def validate_sql(connection, sql: str) -> None:
+def validate_sql(connection, sql: str) -> exp.Query:
     if not isinstance(sql, str) or not sql.strip() or len(sql) > 20000:
         raise ValueError('SQL must be a nonempty string of at most 20000 characters')
     statements = connection.extract_statements(sql)
@@ -44,6 +44,7 @@ def validate_sql(connection, sql: str) -> None:
         name = function.name.upper() if isinstance(function, exp.Anonymous) else function.sql_name().upper()
         if name not in ALLOWED_FUNCTIONS:
             raise ValueError(f'Function not allowed: {name}')
+    return tree
 
 
 def json_value(value):
@@ -55,7 +56,10 @@ def json_value(value):
 
 
 class Database:
-    def __init__(self, path: Path, threads: int = 2, memory_limit: str = '2GiB', timeout_s: float = 60, max_rows: int = 100):
+    def __init__(self, path: Path, threads: int = 2, memory_limit: str = '2GiB', timeout_s: float = 60, max_rows: int = 100, row_order: str = 'engine'):
+        if row_order not in ('engine', 'canonical_unordered'):
+            raise ValueError('Unknown result row-order policy')
+        self.row_order = row_order
         self.root = duckdb.connect(str(path), read_only=True, config={
             'threads': str(threads), 'memory_limit': memory_limit, 'enable_external_access': 'false'})
         self.timeout_s = timeout_s
@@ -86,6 +90,7 @@ class Database:
         timer = None
         expired = threading.Event()
         status, db_s = 'ok', None
+        engine_rows, reordered = None, False
         function = call.get('function', {})
         arguments = function.get('arguments', {})
         sql = None
@@ -97,7 +102,7 @@ class Database:
             if not isinstance(arguments, dict) or set(arguments) != {'sql'}:
                 raise ValueError('run_sql requires exactly one sql argument')
             sql = arguments['sql']
-            validate_sql(connection, sql)
+            parsed = validate_sql(connection, sql)
         except Exception as error:
             status = 'rejected_sql'
             result = {'columns': [], 'rows': [], 'row_count': 0, 'truncated': False, 'error': str(error)}
@@ -113,6 +118,10 @@ class Database:
                 columns = [column[0] for column in cursor.description]
                 rows = [[json_value(v) for v in row] for row in cursor.fetchmany(self.max_rows + 1)]
                 truncated = len(rows) > self.max_rows
+                engine_rows = [list(row) for row in rows[:self.max_rows]]
+                if self.row_order == 'canonical_unordered' and not parsed.args.get('order') and not truncated:
+                    rows.sort(key=lambda row: json.dumps(row, sort_keys=True, allow_nan=False))
+                    reordered = rows != engine_rows
                 result = {'columns': columns, 'rows': rows[:self.max_rows],
                           'row_count': None if truncated else len(rows), 'truncated': truncated, 'error': None}
                 json.dumps(result, allow_nan=False)
@@ -133,7 +142,8 @@ class Database:
                 'sql': sql, 'arguments': arguments, 'submitted_s': submitted-origin,
                 'start_s': started-origin, 'end_s': ended-origin, 'duration_s': ended-started,
                 'queue_wait_s': started-submitted, 'db_wall_s': db_s, 'status': status,
-                'result': result, 'content': content}
+                'result': result, 'content': content, 'engine_rows': engine_rows,
+                'row_order_policy': self.row_order, 'rows_reordered': reordered}
 
     def execute_response(self, calls: list[dict], response_index: int, origin: float, concurrent: bool):
         submitted = time.perf_counter()

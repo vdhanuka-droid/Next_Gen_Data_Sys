@@ -35,7 +35,7 @@ def system_prompt(plan, task, condition, actual_schema=None):
 def new_database(plan):
     return Database(data_dir(plan) / 'taxi.duckdb', threads=plan['database']['threads'],
                     memory_limit=plan['database']['memory_limit'], timeout_s=plan['limits']['tool_timeout_s'],
-                    max_rows=plan['limits']['max_result_rows'])
+                    max_rows=plan['limits']['max_result_rows'], row_order=plan['database'].get('row_order','engine'))
 
 
 def run_trial(plan, task_id, condition, trial_id, phase, out: Path, client, expected, provenance=None):

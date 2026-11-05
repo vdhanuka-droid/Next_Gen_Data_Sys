@@ -1,0 +1,39 @@
+{
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "model_details": {
+    "name": "qwen3:8b",
+    "model": "qwen3:8b",
+    "modified_at": "2026-11-04T17:27:24.41795154-06:00",
+    "size": 5225388164,
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "8.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 40960,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ]
+  },
+  "ollama_version": {
+    "version": "0.40.14"
+  },
+  "duckdb_version": "1.4.1",
+  "sqlglot_version": "27.29.0",
+  "python": "3.11.17",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "hardware": "Model Name: MacBook Pro\nModel Identifier: Mac17,9\nChip: Apple M5 Pro\nTotal Number of Cores: 15 (5 Super and 10 Performance)\nMemory: 24 GB",
+  "memory_bytes": "25769803776",
+  "db_threads": 2,
+  "memory_limit": "2GiB"
+}

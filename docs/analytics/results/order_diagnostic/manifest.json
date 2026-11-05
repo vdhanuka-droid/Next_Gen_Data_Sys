@@ -1,0 +1,20 @@
+{
+  "input_hashes": {
+    "config/diagnostic_plans/taxi_result_order_v1.json": "7f9bbb841490e942e48c831f96d3f9c61f99df2584f87deb31ad2cf2499a627c",
+    "docs/analytics/results/revised/request_traces.json": "ddd4548f236618ecf6a0b139466439bb3cb0fdf387131c7108c2470364cbbbbf",
+    "docs/analytics/results/revised/complete_trial_evidence.json": "ba723d94b3717d5694f33de90cbb4e65fa36242f7a20a9df0dd908a3cb124898",
+    "docs/analytics/results/revised/summary.json": "4cd6e842d6231b9bab4bea8d76a5fde50ef31f015dc8a7fc8a3946d05d13f580",
+    "config/execution_plans/e2e_taxi_q1_2024_v2.json": "ca66ea700c13babed51a85571681f447e837cd0ab4f97958e0fd3b3e21690b73",
+    "config/analytics_tasks/taxi_q1_2024_v2.json": "b8c8cfd2a662665b83d45de4e2b55a0437ac90f29b3beb3f6d41b19c5b907ddc",
+    "pilot/analytics/order_probe.py": "b9f2c4f630e8ed92cc488c1d9db8647504be9d82f7214182ba20dfbc098f4700",
+    "pilot/analytics/evaluation.py": "fdb595d84d4136426ea0f6d9d73fdd9bc0bbd9fd3e945c8fccaa41615eb16c37",
+    "pilot/analytics/agent.py": "8091add715c12420ded664a5276a76870a993792c1b240f6755cf4be223a4fd6",
+    "pilot/analytics/common.py": "c1f66107af5bedf7ba9daf193e9a9e61f13d42b20b01425ab2d8b3b562b7bb9e",
+    "pilot/analytics/protocol.py": "803816fc6718b1fb0bb319ade468c9c2721b01181e876414ee67110a4eb678fa",
+    "pilot/e2e_agent.py": "e4feacffb36fa7ded8f884676147546ed9e737928491ade9247c01d003022eaa",
+    "tests/test_sql_order_probe.py": "64808ac1e1834471ccff73290cdcb0d2aac023cae2d66a27ef6f0dcd9b8dbe4d",
+    "requirements-analytics.txt": "ef69eddae5354c9adc9428b3785fcd45e0614d05e36857495f1c30ef87c8a8a7"
+  },
+  "git_commit": "a6a2292a748563cb0bb9ba3757ba8499752422fd",
+  "snapshot_includes_uncommitted_diagnostic": true
+}

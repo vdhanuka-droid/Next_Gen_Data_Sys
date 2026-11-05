@@ -1,0 +1,68 @@
+{
+  "name": "taxi_result_order_diagnostic_v1",
+  "kind": "DEVELOPMENT_DIAGNOSTIC_NOT_END_TO_END_BENCHMARK",
+  "source_traces": "docs/analytics/results/revised/request_traces.json",
+  "source_evidence": "docs/analytics/results/revised/complete_trial_evidence.json",
+  "source_summary": "docs/analytics/results/revised/summary.json",
+  "source_task": "taxi_q1_2024_t02",
+  "source_phase": "measure",
+  "base_trial": "b1_C",
+  "successful_trial": "b1_B",
+  "analytics_plan": "config/execution_plans/e2e_taxi_q1_2024_v2.json",
+  "model": {
+    "model": "qwen3:8b",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 24576,
+        "num_predict": 2048
+      }
+    }
+  },
+  "expected_model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "conditions": {
+    "original": "Exact failed C final-response request history.",
+    "sorted": "Same history, but borough result rows sorted ascending by borough name.",
+    "successful_order": "Same C history, but borough rows in historical successful B order; development positive control selected with knowledge of the earlier outcome."
+  },
+  "vary_only": "Order of rows in the borough_stats tool result. Call IDs, messages, SQL, values, columns, model settings and all other tool results remain identical.",
+  "schedule": {
+    "seed": 20261109,
+    "warmups": [
+      "original",
+      "sorted",
+      "successful_order"
+    ],
+    "blocks": [
+      [
+        "sorted",
+        "successful_order",
+        "original"
+      ],
+      [
+        "original",
+        "successful_order",
+        "sorted"
+      ],
+      [
+        "sorted",
+        "original",
+        "successful_order"
+      ]
+    ]
+  },
+  "retries": 0,
+  "output_dir": "external/analytics/taxi_result_order_diagnostic_v1",
+  "limits": {
+    "model_timeout_s": 600
+  },
+  "analysis": "Final-answer generation only; no SQL or query planning is rerun. Compare unchanged exact field checks, JSON validity, evidence-supported final fields, and interpretation. Latencies describe final generation only and must not be called end-to-end speedup. Three fixed-history repeats cannot establish generalization.",
+  "database": {
+    "threads": 2,
+    "memory_limit": "2GiB",
+    "concurrency_limit": 2
+  }
+}

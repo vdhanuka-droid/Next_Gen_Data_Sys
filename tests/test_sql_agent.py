@@ -86,6 +86,27 @@ class DatabaseTests(unittest.TestCase):
         self.assertNotIn('trip_id',schema)
         self.assertIn('zone VARCHAR',schema)
 
+    def test_canonical_unordered_results_keep_original_engine_evidence(self):
+        self.db.row_order='canonical_unordered'
+        result=self.db.execute(call('SELECT 2 AS n UNION ALL SELECT 1'),'sort',0,0)
+        self.assertEqual(result['result']['rows'],[[1],[2]])
+        self.assertEqual(result['engine_rows'],[[2],[1]])
+        self.assertTrue(result['rows_reordered'])
+
+    def test_explicit_sql_order_preserved(self):
+        self.db.row_order='canonical_unordered'
+        result=self.db.execute(call('SELECT 2 AS n UNION ALL SELECT 1 ORDER BY n DESC'),'ordered',0,0)
+        self.assertEqual(result['result']['rows'],[[2],[1]])
+        self.assertFalse(result['rows_reordered'])
+
+    def test_truncated_results_not_resorted(self):
+        self.db.row_order='canonical_unordered'
+        self.db.max_rows=1
+        result=self.db.execute(call('SELECT 2 AS n UNION ALL SELECT 1'),'capped',0,0)
+        self.assertTrue(result['result']['truncated'])
+        self.assertEqual(result['result']['rows'],[[2]])
+        self.assertFalse(result['rows_reordered'])
+
     def test_query_guard(self):
         forbidden=["CREATE TABLE bad(x INTEGER)","SELECT 1; SELECT 2", "SET threads=8",
                    "SELECT * FROM read_csv_auto('/etc/passwd')", "SELECT * FROM '/etc/passwd'",
