@@ -1,0 +1,42 @@
+{
+  "pair_id": "coding-o11314-p046",
+  "created": "2026-11-04",
+  "kind": "Trace-guided execution replay (no model) of an expansion-1 OPPORTUNITY_A pair; method of config/replay_plans/coding-o*.json. Measures tool-execution overlap only; the avoided model round is NOT measured. Labels machine-generated (revised audit), NOT human-validated.",
+  "trace_id": "coding-o11314",
+  "normalized_dir": "external/audit/expansion1/normalized",
+  "instance_id": "iterative__dvc-2564",
+  "A_event": 100,
+  "B_event": 102,
+  "base_commit": "8787ac03808fcf38dcac01f7a57f82f216b28e12",
+  "clone_from": "https://github.com/iterative/dvc.git",
+  "original_repo_path": "/workspace/iterative__dvc__0.61",
+  "venv": "external/natural/workspaces/URLExtract-134/venv",
+  "pre_a_state_changes": {
+    "events": [
+      52,
+      56,
+      58,
+      60,
+      76,
+      80
+    ],
+    "note": "all 6 editor writes before A, re-applied verbatim; each must fail/succeed as in the trace. 22 bash calls before A are NOT re-run (their side effects, e.g. pytest/pip caches, __pycache__, egg-info, installed packages, are not reproduced)"
+  },
+  "outcome_checks": "auto_trace_match",
+  "outcome_checks_note": "per call, compared with the trace's recorded output: bash = exit code + multiset of output lines (order-insensitive; `ls -la`: names only); editor view = set of numbered lines (file) or entries (directory); editor write = success in both",
+  "executor": "pilot.natural_task.execute_response: concurrency 1 (sequential, issue order) vs 2 (concurrent); its ordering rule (same-path editor writes; editor write vs any bash) is kept, never overridden",
+  "adaptations": "macOS arm64 instead of the SWE-rebench x86_64 container; /workspace/<dir> replaced by the replay repo path; commands otherwise verbatim",
+  "schedule": {
+    "warmup": [
+      "sequential",
+      "concurrent"
+    ],
+    "blocks": 15,
+    "seed": 2026110301
+  },
+  "retries": "none; schedule runs once; every trial kept",
+  "analysis": "per block: concurrent - sequential total; median over 15 blocks; difference of condition medians separately; correctness = outcome checks in every trial",
+  "network": "allowed",
+  "pre_plan_setup_check": "one unmeasured sequential + concurrent trial: external/replay/<pair>/setup/trials.jsonl",
+  "pre_a_state_as": "uncommitted_worktree_changes"
+}

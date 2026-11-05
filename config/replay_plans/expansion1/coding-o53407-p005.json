@@ -1,0 +1,34 @@
+{
+  "pair_id": "coding-o53407-p005",
+  "created": "2026-11-04",
+  "kind": "Trace-guided execution replay (no model) of an expansion-1 OPPORTUNITY_A pair; method of config/replay_plans/coding-o*.json. Measures tool-execution overlap only; the avoided model round is NOT measured. Labels machine-generated (revised audit), NOT human-validated.",
+  "trace_id": "coding-o53407",
+  "normalized_dir": "external/audit/expansion1/normalized",
+  "instance_id": "karlicoss__promnesia-277",
+  "A_event": 14,
+  "B_event": 16,
+  "base_commit": "90ba0d15ac7d04b365363821adb0f722534086f3",
+  "clone_from": "https://github.com/karlicoss/promnesia.git",
+  "original_repo_path": "/workspace/karlicoss__promnesia__1.0",
+  "venv": "external/natural/workspaces/URLExtract-134/venv",
+  "pre_a_state_changes": {
+    "events": [],
+    "note": "all 0 editor writes before A, re-applied verbatim; each must fail/succeed as in the trace. 3 bash calls before A are NOT re-run (their side effects, e.g. pytest/pip caches, __pycache__, egg-info, installed packages, are not reproduced)"
+  },
+  "outcome_checks": "auto_trace_match",
+  "outcome_checks_note": "per call, compared with the trace's recorded output: bash = exit code + multiset of output lines (order-insensitive; `ls -la`: names only); editor view = set of numbered lines (file) or entries (directory); editor write = success in both",
+  "executor": "pilot.natural_task.execute_response: concurrency 1 (sequential, issue order) vs 2 (concurrent); its ordering rule (same-path editor writes; editor write vs any bash) is kept, never overridden",
+  "adaptations": "macOS arm64 instead of the SWE-rebench x86_64 container; /workspace/<dir> replaced by the replay repo path; commands otherwise verbatim",
+  "schedule": {
+    "warmup": [
+      "sequential",
+      "concurrent"
+    ],
+    "blocks": 15,
+    "seed": 2026110301
+  },
+  "retries": "none; schedule runs once; every trial kept",
+  "analysis": "per block: concurrent - sequential total; median over 15 blocks; difference of condition medians separately; correctness = outcome checks in every trial",
+  "network": "allowed",
+  "pre_plan_setup_check": "one unmeasured sequential + concurrent trial: external/replay/<pair>/setup/trials.jsonl"
+}

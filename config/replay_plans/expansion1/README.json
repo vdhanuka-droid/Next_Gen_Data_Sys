@@ -1,0 +1,25 @@
+{
+  "schema": "pilot.replay_expansion1_protocol.v1",
+  "recorded": "2026-11-04, after the unmeasured setup checks and before any measured trial",
+  "pairs": "the 19 new OPPORTUNITY_A pairs of the coding expansion (docs/coding_audit_expansion1.md). The 3 original A pairs were replayed earlier (docs/trace_replay.md, commit 26a8bc8) and are reused, not rerun. The 3 OPPORTUNITY_B pairs are out of scope.",
+  "setup_check": {
+    "v1": "external/replay/<pair>/setup_v1_before_display_normalization/: exposed two display-format differences (OpenHands cat -n prints an extra empty numbered line after a final newline; the trace's terminal expanded tabs in git diff). Normalizations added to pilot.trace_replay.trace_match; no other change.",
+    "v2": "external/replay/<pair>/setup/: 16/19 pairs reproduce the trace's A and B outputs exactly (after display normalization).",
+    "partially_reproduced": {
+      "coding-o53407-p014": "B `grep -rn isfdb .` misses 4 lines from ./issue.md, a file the original container placed in the repo (not in git history)",
+      "coding-o38518-p005": "A (directory view of cmd2/) misses 13 __pycache__ entries created by pytest runs before A in the trace",
+      "coding-o57189-p000": "A (view of /workspace) misses pre_commit_hooks.egg-info created by the original environment install"
+    },
+    "executor_serialized": {
+      "coding-o59777-p037": "bash find + editor create: editor write vs bash is ordered by the executor (bash effects unknown)",
+      "coding-o9146-p017": "bash grep + editor create: same rule",
+      "coding-o9659-p043": "two str_replace on the same file: same-path writes are ordered"
+    },
+    "tool_fidelity_note": "prepare treats an edit the trace rejected because old_str == new_str as state-equivalent (our editor applies a no-op): o29281 event 66, o3023 event 98; recorded in each prepare.json"
+  },
+  "decision_rule": "Measure all 19 pairs with their committed plans, once, no reruns. Report: (a) fully reproduced and concurrently executable pairs; (b) partially reproduced pairs, separately, as approximate; (c) executor-serialized pairs, separately, with the expectation of no saving. Nothing is dropped. A trial whose outcome check fails is kept and counted.",
+  "envs": {
+    "default": "external/natural/workspaces/URLExtract-134/venv on PATH only (A/B of 18 pairs run no Python)",
+    "coding-o29281-p045": "external/replay_envs/pyatv-924/venv: Python 3.9.21 + the pip pins of the SWE-rebench environment (requirements_pinned.txt there), pyatv itself imported from the repo (scripts run from repo root)"
+  }
+}
