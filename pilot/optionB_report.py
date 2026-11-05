@@ -24,18 +24,22 @@ ARMS = ("batching_permitted", "batching_encouraged")
 
 def per_attempt(a: dict) -> dict:
     rec = {"task": a["task_id"], "arm": a["arm"], "status": a.get("status"), "reward": a.get("reward"),
-           "termination": a.get("termination_reason")}
+           "termination": a.get("termination_reason"), "raw_model_responses": a.get("n_raw_model_responses")}
     files = glob.glob(str(Path(a["run_dir"]) / "normalized" / "*.json"))
     if not files:
         return rec
     n = json.loads(Path(files[0]).read_text())
     t = n["timing"]
+    if not t.get("available"):  # e.g. infrastructure_error: no dialogue events were normalized
+        rec["timing_missing"] = t.get("missing_reason")
+        return rec
     sizes = [b["size"] for b in n["batches"] if b["requestor"] == "assistant"]
     rec.update(agent_requests=t["n_agent_model_calls"], user_requests=t["n_user_sim_model_calls"],
                task_wall_s=t["task_wall_s"], agent_model_s=t["agent_model_s"], user_model_s=t["user_sim_model_s"],
                tool_exec_s=t["tool_exec_s"], agent_tool_calls=sum(sizes), tool_responses=len(sizes),
                multi_call_responses=sum(s > 1 for s in sizes), max_batch=max(sizes, default=0),
-               agent_text_turns=t["n_agent_model_calls"] - len(sizes))
+               agent_text_turns=t["n_agent_model_calls"] - len(sizes),
+               latency_eligible=t.get("latency_eligible"), system_suspended_s=t.get("system_suspended_s"))
     return rec
 
 
@@ -43,14 +47,14 @@ def paired(rows: list[dict], key: str) -> dict:
     by = {}
     for r in rows:
         by.setdefault(r["task"], {})[r["arm"]] = r
-    d = [p["batching_encouraged"][key] - p["batching_permitted"][key] for p in by.values()
-         if all(a in p and p[a].get(key) is not None for a in ARMS)]
+    pairs = [p for p in by.values() if all(a in p and p[a].get(key) is not None for a in ARMS)]
+    d = [p["batching_encouraged"][key] - p["batching_permitted"][key] for p in pairs]
     if not d:
         return {"n_pairs": 0}
     return {"n_pairs": len(d), "median_diff_E_minus_P": st.median(d), "mean_diff": st.mean(d),
             "n_E_lower": sum(x < 0 for x in d), "n_equal": sum(x == 0 for x in d), "n_E_higher": sum(x > 0 for x in d),
-            "total_P": sum(p["batching_permitted"][key] for p in by.values() if all(a in p for a in ARMS)),
-            "total_E": sum(p["batching_encouraged"][key] for p in by.values() if all(a in p for a in ARMS))}
+            "total_P": sum(p["batching_permitted"][key] for p in pairs),
+            "total_E": sum(p["batching_encouraged"][key] for p in pairs)}
 
 
 def main(argv: Optional[list[str]] = None) -> int:
