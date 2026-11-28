@@ -1,0 +1,157 @@
+{
+  "name": "speculative_tool_execution_D_and_Dmiss",
+  "created": "2026-11-28",
+  "stage": "speculation phase (ceiling measurement)",
+  "kind": "Extension of the end-to-end batching/executor experiment (docs/e2e_extension_results.md). Measures the ceiling of speculative tool execution (D) and the cost of a wrong guess (D-miss) against the unchanged C condition, on the same two tasks and the same adapted environments. Not a replay of any agent; local 8B model, one machine.",
+  "harness": {
+    "reused_unchanged": "pilot/e2e_agent.py (model client, tool runner, answer check, overlap, trial record). Condition C runs through the same code path as before; this plan does not modify e2e_agent.py's behaviour for A/B/C.",
+    "new": "pilot/spec_agent.py adds the speculative cache and the D / D-miss conditions on top of it.",
+    "runner": "caffeinate -i python -m pilot.spec_agent --plan config/execution_plans/speculation_D.json --task <checkov|aws-cli-long> [--smoke]"
+  },
+  "model_settings_prompt_executor": {
+    "rule": "IDENTICAL to C in all three conditions. Model qwen3:8b, think off, temperature 0, seed 300, num_ctx 24576, num_predict 2048, keep_alive 30m; system prompt = base + batching_instruction from the task's base plan; same tool schemas; executor concurrent with limit 2.",
+    "only_difference": "what, if anything, is launched speculatively before the first model request, and the cache lookup on each model-requested call."
+  },
+  "conditions": {
+    "C": {
+      "speculative_calls": "none",
+      "definition": "unchanged from the base plans: batching system prompt, concurrent executor (limit 2). Re-run here in the same blocks as D and D-miss; the 2026-11-02 C trials are NOT reused (different Ollama build, different day).",
+      "executor": "concurrent, limit 2"
+    },
+    "D": {
+      "speculative_calls": "both calls listed in tasks.<task>.speculative_calls, launched concurrently in the background at task start, before the first model request",
+      "executor": "concurrent, limit 2 (for calls the model requests that are NOT served from the cache)"
+    },
+    "D-miss": {
+      "speculative_calls": "only tasks.<task>.miss_call (the wrong-but-plausible call), launched at task start",
+      "correct_calls": "none are speculated; they execute normally through the concurrent executor when the model requests them",
+      "executor": "concurrent, limit 2"
+    }
+  },
+  "speculation_rules": {
+    "who_speculates": "a fixed rule written into this plan, not a model. The speculative set is read off the task text (see per-task derivation). This measures the CEILING of speculative execution with a perfect guess (D) and the cost of a wrong one (D-miss); it does not evaluate any speculation policy.",
+    "launch_point": "after the per-trial cache-flush model request, at the trial clock t0 and before the first model request. Submitting to the pool is non-blocking (sub-millisecond), so the speculative work runs INSIDE the measured window from ~t0 onwards; speculation gets no free time before the clock starts.",
+    "pool": "speculative calls run in their own thread pool (max_workers = number of speculative calls: 2 in D, 1 in D-miss). This pool is SEPARATE from the model executor's limit of 2, by construction: speculation starts before any model-requested call exists.",
+    "cache_key": "(tool_name, normalized_arguments)",
+    "argument_normalization": {
+      "rule": "normalized_arguments = json.dumps(args, sort_keys=True, separators=(',',':')) where args is the call's arguments object; if the model returns the arguments as a JSON string it is parsed first; keys whose value is null or the empty string are dropped; nested objects are sorted recursively; all remaining values are compared byte-for-byte with no type coercion, no path canonicalisation and no case folding.",
+      "note": "Both tasks' tools declare NO parameters, so every call normalizes to '{}' and matching reduces to the tool name. The rule is fixed now for reproducibility; this phase does not exercise it on argument-bearing calls.",
+      "fixed": "the rule may not be changed after any result is seen"
+    },
+    "state_validity": {
+      "rule": "a cached result counts as a hit only if the repository state it ran on is the state the model's call would see.",
+      "fingerprint": "git rev-parse HEAD + `git status --porcelain --untracked-files=all` of the task's workspace repo",
+      "procedure": "the fingerprint is taken immediately before the speculative launch and again when the model requests a matching call; equal => the cached result is valid; different => the cache entry is discarded, the call is executed normally, and the trial records decision='state_mismatch'.",
+      "cost_attribution": "the check costs one `git status` per matched call (~10-20 ms) INSIDE the measured window, and is charged to D; it is reported separately as state_check_s. The same fingerprint call is made once per trial in every condition, including C.",
+      "expected": "the tools are read-only pytest runs with -p no:cacheprovider and per-call junit paths outside the repo tree, so the fingerprint is expected to be constant; any mismatch is reported, not silently ignored."
+    },
+    "lookup": {
+      "finished_match": "return the cached result immediately; decision='hit_finished'; wait_s recorded (expected ~0)",
+      "running_match": "wait for the in-flight speculative call; do NOT start a duplicate; decision='hit_running'; wait_s = time blocked",
+      "no_match": "execute the call normally through the concurrent executor; decision='miss'",
+      "single_use": "a cache entry serves every matching request in the trial; a repeat request for the same key is also a hit and is recorded as such (duplicate_tool_calls is logged as before)",
+      "unused_speculation": "a speculative call the model never requests is still awaited AFTER the final answer, so the machine is quiet before the next trial. The wait is recorded as spec_drain_s and is NOT part of total_latency_s."
+    },
+    "latency_definition": "total_latency_s = first model request start (t0) to final answer, exactly as in the base plans. Speculative calls launched before t0 therefore shift work off the measured critical path; that is the effect being measured and it is stated here before any run."
+  },
+  "tasks": {
+    "checkov": {
+      "base_plan": "config/execution_plans/e2e_o54347_p054.json (commit cb107b1 / 9bbea1b; task text, prompts, model settings, tool schemas unchanged)",
+      "bench_plan": "config/execution_plans/coding-o54347-p054.json",
+      "experiment_dir": "coding-o54347-p054",
+      "runs_subdir": "spec_D/checkov",
+      "task_text": "In the checkov repository, run both the CloudFormation and the Terraform AWS check test suites and report the outcome of each suite: how many tests ran, passed, failed, errored and were skipped. Both suites are required regardless of either suite's result.",
+      "speculative_calls": [
+        {"tool": "run_cloudformation_tests", "arguments": {}, "command_key": "A",
+         "argv": ["python", "-m", "pytest", "tests/cloudformation/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+         "derivation": "the task text names the CloudFormation AWS check test suite; this is the bench plan's command A, unchanged"},
+        {"tool": "run_terraform_tests", "arguments": {}, "command_key": "B",
+         "argv": ["python", "-m", "pytest", "tests/terraform/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+         "derivation": "the task text names the Terraform AWS check test suite; this is the bench plan's command B, unchanged"}
+      ],
+      "miss_call": {
+        "key": "run_terraform_resource_tests (NOT in the model's tool list, so it can never match a model-requested call)",
+        "argv": ["python", "-m", "pytest", "tests/terraform/checks/resource/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+        "plausibility": "an over-broad reading of the named suite: the speculator drops the 'AWS' qualifier and runs the parent directory (aws + azure + gcp + registry). Same rule as the aws-cli task's miss call.",
+        "read_only_safe": "pytest over the checkov test tree; the shared-resource check in the bench plan found no writes, temp files, chdir, sockets, network or databases in these tests; -p no:cacheprovider removes the only shared mutable pytest file; junit goes to the trial directory",
+        "setup_check": "161 passed in 0.29 s (2026-11-28, same venv, outside the experiment directories)"
+      },
+      "schedule": {"warmups": ["C", "D", "D-miss"], "seed": 20261128,
+                   "blocks_rule": "one shared random.Random(20261128); for each of 10 blocks, shuffle ['C','D','D-miss']",
+                   "blocks": [["D-miss","C","D"],["D","C","D-miss"],["D-miss","D","C"],["C","D-miss","D"],["D","C","D-miss"],["D-miss","D","C"],["D-miss","D","C"],["D-miss","D","C"],["C","D-miss","D"],["D","C","D-miss"]]}
+    },
+    "aws-cli-long": {
+      "base_plan": "config/execution_plans/e2e_aws-cli-unit-vs-functional-docs.json (commit cb107b1; task text, prompts, model settings, tool schemas unchanged)",
+      "bench_plan": "config/execution_plans/bench_aws-cli-unit-vs-functional-docs.json",
+      "experiment_dir": "aws-cli-7413",
+      "runs_subdir": "spec_D/aws-cli-long",
+      "kind_note": "CONSTRUCTED longer real workload widened from coding-o20894-p009; not an observed agent pair",
+      "task_text": "In the aws-cli repository, run both the full unit test suite (tests/unit/) and the functional docs test suite (tests/functional/docs/) and report the outcome of each: how many tests ran, passed, failed, errored and were skipped. Both are required regardless of either result.",
+      "speculative_calls": [
+        {"tool": "run_unit_test_suite", "arguments": {}, "command_key": "A",
+         "argv": ["python", "-m", "pytest", "tests/unit/", "-p", "no:cacheprovider", "--junitxml={junit}"],
+         "derivation": "the task text names tests/unit/; this is the bench plan's command A, unchanged"},
+        {"tool": "run_functional_docs_test_suite", "arguments": {}, "command_key": "B",
+         "argv": ["python", "-m", "pytest", "tests/functional/docs/", "-p", "no:cacheprovider", "--junitxml={junit}"],
+         "derivation": "the task text names tests/functional/docs/; this is the bench plan's command B, unchanged"}
+      ],
+      "miss_call": {
+        "key": "run_functional_test_suite (NOT in the model's tool list, so it can never match a model-requested call)",
+        "argv": ["python", "-m", "pytest", "tests/functional/", "-p", "no:cacheprovider", "--junitxml={junit}"],
+        "plausibility": "an over-broad reading of the named suite: the speculator drops the 'docs' qualifier and runs the parent directory. Same rule as the checkov task's miss call.",
+        "read_only_safe": "the functional suite stubs AWS endpoints and makes no network calls; no credentials are used; junit goes to the trial directory; venv/bin is on PATH as in every other condition",
+        "setup_check": "11177 passed, 4 skipped in 64.5 s (2026-11-28, same venv, outside the experiment directories)",
+        "size_caveat": "this wrong call is ~2.3x the unit suite and ~2.9x the docs suite in wall time and is still running when the task's own calls finish, so D-miss here measures the cost of a LARGE wrong guess, not a typical one. Stated before measurement; the checkov miss call is the opposite extreme (0.29 s)."
+      },
+      "schedule": {"warmups": ["C", "D", "D-miss"], "seed": 20261129,
+                   "blocks_rule": "one shared random.Random(20261129); for each of 10 blocks, shuffle ['C','D','D-miss']",
+                   "blocks": [["D-miss","D","C"],["C","D","D-miss"],["D","D-miss","C"],["C","D-miss","D"],["D","C","D-miss"],["D","D-miss","C"],["D-miss","D","C"],["D","D-miss","C"],["D-miss","D","C"],["D","C","D-miss"]]}
+    }
+  },
+  "limits": {"max_model_requests_per_trial": 8, "model_request_timeout_s": 600, "tool_timeout_s": 300},
+  "per_trial_procedure": [
+    "one fixed cache-flush model request (messages=[{role:user, content:'Reply with the single word: ready'}], no tools, same options); not counted in the trial",
+    "repository reset check: the workspace repo fingerprint (HEAD + porcelain status including untracked files) must equal the baseline captured at experiment start. NO destructive clean is performed, because the checkov reconstruction's pre-call edits are untracked files; any drift is recorded and stops the run.",
+    "speculative launch (D, D-miss) and state fingerprint",
+    "trial",
+    "repository fingerprint checked again after the trial",
+    "drain of any unused speculative call before the next trial"
+  ],
+  "sleep_and_power": "every trial runs under `caffeinate -i`; the runner refuses to start without a no-idle-sleep assertion for its own pid. Each trial records monotonic and wall-clock start/end; a positive wall-minus-monotonic gap means the system was suspended and marks the trial latency-ineligible (reported, not dropped).",
+  "logging_per_trial": [
+    "task_start (monotonic t0 and wall clock)",
+    "per speculative call: launch_s, end_s, duration_s, exit_code, junit summary, requested_by_model (bool), state fingerprint at launch",
+    "per model request: start_s, end_s, wall_s, prompt_tokens, gen_tokens, load_s, prompt_eval_s, eval_s, done_reason, tool_names, content",
+    "per model-requested tool call: tool, normalized_arguments, decision (hit_finished | hit_running | miss | state_mismatch), wait_s (hits only: time blocked on the in-flight speculative call), state_check_s, resolution_s, served_by (speculative call tag or own execution), start_s, end_s, result",
+    "model tokens per second: per request (gen_tokens / eval_s) and per trial (sum gen_tokens / sum eval_s)",
+    "final answer, full message history, raw model responses",
+    "hit/miss counts, spec_drain_s, git fingerprints before and after"
+  ],
+  "correctness": {
+    "both_suites_ran": "each required tool's result (whether served from the cache or executed) has exit code 0 and junit results",
+    "results_match_tool_outputs": "the final answer reports, for each suite, the passed count of the result the model actually received; automatic check plus manual review of every final answer",
+    "no_hidden_duplicate_work": "in D, each required suite is executed exactly once per trial unless a miss or state_mismatch is recorded; the count of pytest executions per trial is logged",
+    "success": "both_suites_ran AND accurate final answer AND the trial ended with a final answer within limits",
+    "failures_reported_separately": true
+  },
+  "analysis": {
+    "primary": "paired within-block differences D - C and D-miss - C of total_latency_s; median over the 10 blocks; number of blocks favouring each condition; individual trials reported",
+    "secondary": ["hit and miss counts per condition", "wait time on hits", "model tokens/s in C vs D vs D-miss (contention check)", "per-tool durations C vs D vs D-miss (contention check)", "correctness of every trial"],
+    "no_tail_claims": true,
+    "condition_medians": "also reported, but the paired statistic is the one quoted"
+  },
+  "preregistration": {
+    "frozen": "prompts, model settings, commands, the matching rule, the state-validity rule, the schedules and the miss calls are fixed by this file and may not be changed after any result is seen",
+    "retries": "none; every trial (warm-up and measured, success or failure) is preserved in trials.jsonl; no outcome-based reruns",
+    "smoke": "one smoke trial per condition per task (6 trials) is run first into runs_e2e/<runs_subdir>/smoke/ and reviewed before the blocks; smoke trials are excluded from all statistics and are kept"
+  },
+  "stop": "after 30 measured trials per task (10 blocks x 3 conditions)",
+  "environment_note": "Ollama is 0.40.17 here; the 2026-11-02 A/B/C run used 0.40.13. C is therefore re-measured in this experiment rather than reused, and cross-experiment latency comparisons are not made.",
+  "limitations_known_in_advance": [
+    "one local 8B model, one machine, two tasks, two calls per task",
+    "speculation is a fixed oracle read from the task text, so D is a ceiling, not an achievable policy",
+    "both tasks prescribe the two suites in the user request, so nothing has to be discovered",
+    "adapted environments (macOS arm64) rather than the original containers",
+    "the two miss calls bracket the cost of a wrong guess (0.29 s and 64.5 s) rather than sampling a typical one"
+  ]
+}
