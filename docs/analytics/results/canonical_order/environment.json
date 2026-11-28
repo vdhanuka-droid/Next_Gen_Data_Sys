@@ -1,0 +1,72 @@
+{
+  "freeze_method": "source_snapshot",
+  "git_commit": "a6a2292a748563cb0bb9ba3757ba8499752422fd",
+  "worktree_changes_included": true,
+  "input_hashes": {
+    "config/analytics_sql/build.sql": "d27ff52a763e3a07b324e0c5d41e269931313f31b5f654a786675f829a50f98c",
+    "config/analytics_sql/reference_t01_weekday.sql": "528c674c61da8f6bf776107e380213820bbb03b34f041aaf0761dae89566c8b6",
+    "config/analytics_sql/reference_t01_zones.sql": "043157f5e46b7166386181b42e6f1bbed7eeecc3eb847c8b0630f638608e780b",
+    "config/analytics_sql/reference_t02_borough.sql": "93d9b9da994edeada8611a1352bb74404c7273fdb707551f5df5fa3b325a15cc",
+    "config/analytics_sql/reference_t02_payment.sql": "4b12d25cfa2e06d05eeb61040bf9e4af60b3f2a847fe23dd086ec20fc141b28e",
+    "config/analytics_sql/reference_t03_peak.sql": "b6b4eed26c6fa399731e27e2da7dc525964fa709dda4554d2aa372c30d78701b",
+    "config/analytics_sql/reference_t03_zones.sql": "e2fcfda5400e31df8a1d07c460a127af7f219a5d3e8cda204f423a99e5f96710",
+    "config/analytics_tasks/taxi_q1_2024_v2.json": "b8c8cfd2a662665b83d45de4e2b55a0437ac90f29b3beb3f6d41b19c5b907ddc",
+    "config/execution_plans/e2e_taxi_q1_2024_v4_canonical_rows.json": "eecc982e5a03970bad4c800469ceea6a0646e69d5ef6f45670220f3f9a411cb9",
+    "pilot/__init__.py": "8b59696098ea914b7f541335bf25783892b1e438f112b9b3eb7b2d8a0c8f3f4b",
+    "pilot/analytics/__init__.py": "df16a3f9d5f82a99a66e8ae37043910ac13f3af2646bf9acc32d02b7ed55dce1",
+    "pilot/analytics/agent.py": "c8cbd7694b1c0c2c04b16d8f19daae277f1a84770845a5775fd1586620b0483b",
+    "pilot/analytics/common.py": "c1f66107af5bedf7ba9daf193e9a9e61f13d42b20b01425ab2d8b3b562b7bb9e",
+    "pilot/analytics/data.py": "831ac5e467717f96288f7a3996df43c1d6cf44cc87f56ce3ea6909ced1cc9cc5",
+    "pilot/analytics/database.py": "bd5f8abc27899aa8bc11fae05f58148fda526e7ebc9b653a841be6de4d94093e",
+    "pilot/analytics/evaluation.py": "fdb595d84d4136426ea0f6d9d73fdd9bc0bbd9fd3e945c8fccaa41615eb16c37",
+    "pilot/analytics/order_probe.py": "b9f2c4f630e8ed92cc488c1d9db8647504be9d82f7214182ba20dfbc098f4700",
+    "pilot/analytics/preflight.py": "2a502981785844983c7b686a385777c3faae18938b1f34f0c353155bbe86fec9",
+    "pilot/analytics/protocol.py": "803816fc6718b1fb0bb319ade468c9c2721b01181e876414ee67110a4eb678fa",
+    "pilot/analytics/replay.py": "e738b6517c06e0f8e1bc1103eef5a8611a33bc1ed70cba100a94230efb4d8388",
+    "pilot/analytics/report.py": "cf5f8f236dc4b5ae26771ec58722f1488869f3e10df778bbd34720668e28ea16",
+    "pilot/e2e_agent.py": "e4feacffb36fa7ded8f884676147546ed9e737928491ade9247c01d003022eaa",
+    "pilot/exec_bench.py": "096f933771006ef10ea1dfafc02cada57b52aa9179c1c1eaa3d273eb5ab318b0",
+    "pilot/sql_agent.py": "dc9c8d2ae3cbc5baac8b9e3141ed413ce4c1a52a9de9fe7f81f08a9a94bfcb3f",
+    "requirements-analytics.txt": "ef69eddae5354c9adc9428b3785fcd45e0614d05e36857495f1c30ef87c8a8a7",
+    "tests/test_sql_agent.py": "a2cbcd48866e571a3a793fcb3383476c98b4230ef84cfc05a10afa01adff7acc"
+  },
+  "plan_sha256": "eecc982e5a03970bad4c800469ceea6a0646e69d5ef6f45670220f3f9a411cb9",
+  "dataset_sha256": "7c6f02462954a1674521dc6e757b8978713adbdda98ce551b3987f8841795668",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "model_details": {
+    "name": "qwen3:8b",
+    "model": "qwen3:8b",
+    "modified_at": "2026-11-04T17:27:24.41795154-06:00",
+    "size": 5225388164,
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "8.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 40960,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ]
+  },
+  "ollama_version": {
+    "version": "0.40.14"
+  },
+  "duckdb_version": "1.4.1",
+  "sqlglot_version": "27.29.0",
+  "python": "3.11.17",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "hardware": "Model Name: MacBook Pro\nModel Identifier: Mac17,9\nChip: Apple M5 Pro\nTotal Number of Cores: 15 (5 Super and 10 Performance)\nMemory: 24 GB",
+  "memory_bytes": "25769803776",
+  "db_threads": 2,
+  "memory_limit": "2GiB"
+}

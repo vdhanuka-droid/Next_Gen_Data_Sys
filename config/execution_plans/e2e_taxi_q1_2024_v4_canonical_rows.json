@@ -1,0 +1,204 @@
+{
+  "name": "e2e_taxi_q1_2024_agent_batching_v4_canonical_rows",
+  "status": "PLAN_NOT_RUN",
+  "experiment_dir": "external/analytics/taxi_q1_2024_v4_canonical_rows",
+  "dataset_id": "nyc_tlc_yellow_q1_2024_filtered_v1",
+  "dataset": {
+    "urls": [
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet",
+      "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+    ]
+  },
+  "build_sql": "config/analytics_sql/build.sql",
+  "tasks_file": "config/analytics_tasks/taxi_q1_2024_v2.json",
+  "model": {
+    "model": "qwen3:8b",
+    "settings": {
+      "think": false,
+      "keep_alive": "30m",
+      "options": {
+        "temperature": 0.0,
+        "seed": 300,
+        "num_ctx": 24576,
+        "num_predict": 2048
+      }
+    }
+  },
+  "database": {
+    "threads": 2,
+    "memory_limit": "2GiB",
+    "concurrency_limit": 2,
+    "row_order": "canonical_unordered"
+  },
+  "system_prompts": {
+    "base": "You are a data-analysis assistant using a read-only DuckDB database of NYC yellow taxi trips for January through March 2024. Use run_sql for evidence. The trips table is already filtered to the stated valid-trip population; do not add filters unless requested. Use the actual schema supplied below exactly. Each row of trips is one trip. There is no trip_id column: use COUNT(*) to count trips.\nObtain every reported value from successful SQL results. Zone names must come from zones.zone joined using trips.pickup_zone_id = zones.location_id. Never infer a zone name from its ID. If a required field is absent from a query result, retrieve it before answering.\nYou may use separate queries or combine calculations in one query. Do not put different quantities under misleading column names; preserve each requested field's meaning. Several calls may appear in one response; their results return together, so no call in a response may depend on another's result. After a SQL error inspect its error and the supplied schema before correcting it.\nBefore submitting, check that every required field was returned by a successful query, and check the direction of every numerical comparison. Return exactly the requested JSON object, no Markdown fences or schema metadata. Return arrays directly, never wrapped in fields/kind/rows objects. Integers must be integers; round averages/percentages to six decimal places. Include one short factual comparison supported by the returned numbers. Do not claim causation, statistical significance or explanations beyond the evidence. If you cannot establish a value, state that the task could not be completed rather than inventing it.",
+    "schema": "Definitions: Saturday/Sunday are weekend; holidays remain weekdays. calendar contains ALL 91 Q1 dates (65 weekday, 26 weekend); average daily trips uses those calendar denominators, not only observed dates. payment_type 1=credit card, 2=cash. fare_amount is base fare, not total charges or profit.\nThe trips population has pickup_time in [2024-01-01,2024-04-01); dropoff after pickup; duration <=4 hours; distance in (0,100]; fare in (0,500]; total amount in (0,1000]; payment in (1,2); pickup and dropoff IDs in [1,263]. Do not filter it again. Use trips.pickup_zone_id=zones.location_id to join. Only use trips, zones and calendar; no external access.\nSQL functions DATE(timestamp), CAST, COUNT, AVG, ROUND, isodow and hour are supported. All columns and types below are read from the actual database; there are no other experimental tables.",
+    "single_call_instruction": "Make only one tool call at a time.",
+    "batching_instruction": "When you need several tool calls whose inputs do not depend on each other's results, request them together in a single response."
+  },
+  "conditions": {
+    "A": {
+      "executor": "sequential"
+    },
+    "B": {
+      "executor": "sequential"
+    },
+    "C": {
+      "executor": "concurrent"
+    }
+  },
+  "limits": {
+    "max_model_requests_per_trial": 20,
+    "model_request_timeout_s": 600,
+    "tool_timeout_s": 60,
+    "max_result_rows": 100
+  },
+  "tasks": {
+    "primary": [
+      "taxi_q1_2024_t02"
+    ],
+    "not_measured": [
+      "taxi_q1_2024_t01",
+      "taxi_q1_2024_t03"
+    ]
+  },
+  "schedules": {
+    "taxi_q1_2024_t01": {
+      "seed": 20261105,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "A",
+          "C"
+        ],
+        [
+          "C",
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "C",
+          "B"
+        ],
+        [
+          "C",
+          "B",
+          "A"
+        ]
+      ]
+    },
+    "taxi_q1_2024_t02": {
+      "seed": 20261106,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "B",
+          "A",
+          "C"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "A",
+          "C",
+          "B"
+        ]
+      ]
+    },
+    "taxi_q1_2024_t03": {
+      "seed": 20261107,
+      "warmups": [
+        "A",
+        "B",
+        "C"
+      ],
+      "blocks": [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        [
+          "C",
+          "A",
+          "B"
+        ],
+        [
+          "C",
+          "B",
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          "B",
+          "A",
+          "C"
+        ]
+      ]
+    }
+  },
+  "replay": {
+    "seed": 20261108,
+    "blocks": 10,
+    "threads": [
+      2
+    ]
+  },
+  "retries": 0,
+  "dependencies": {
+    "python": "3.11",
+    "duckdb": "1.4.1",
+    "sqlglot": "27.29.0"
+  },
+  "deviations_from_initial_plan": [
+    "Added pinned sqlglot for AST validation; DuckDB statement type alone cannot reject external table functions. No SQL is rewritten.",
+    "v2: DATE and sqlglot-normalized date formatting functions are accepted; AST and read-only restrictions remain.",
+    "v2: actual schema is introspected; a concrete answer-shape example replaces internal schema metadata.",
+    "v2: all conditions receive identical evidence/self-check instructions; interpretation restricted to one factual comparison.",
+    "v2: user requested autonomous correctness verification; assistant reviews are explicitly labeled, never called human.",
+    "v2: frozen source snapshots replace mandatory Git commits; user approval is still required for Git commits.",
+    "v4: Only tool-result serialization changes from v2. Complete results of SQL without a top-level ORDER BY are sorted by deterministic JSON row representation before being returned to the model. Explicit SQL ordering and truncated results are preserved. Raw engine rows are logged. Prompts/model/task/reference/data/budgets/schedule stay unchanged. Scope is T02, selected before this run because its earlier baseline passed; original T01/T03 failures remain part of study scope."
+  ],
+  "replay_selection": "First numerically correct measured B trial containing >=2 successful independent calls contributing distinct required outputs; manual eligibility review, not selected by timing. If none, reference T01a/b, labeled HAND_VALIDATED_REFERENCE.",
+  "data_dir": "external/analytics/taxi_q1_2024",
+  "freeze_method": "source_snapshot",
+  "review_sources": [
+    "human",
+    "assistant_review"
+  ],
+  "prompt_version": 2
+}

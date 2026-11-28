@@ -1,0 +1,24 @@
+{
+  "original": {
+    "n": 3,
+    "correct_fields": 0,
+    "median_final_generation_s": 11.30134329199791,
+    "failed_trials": [
+      "06_b1_original",
+      "07_b2_original",
+      "11_b3_original"
+    ]
+  },
+  "sorted": {
+    "n": 3,
+    "correct_fields": 3,
+    "median_final_generation_s": 11.476570874918252,
+    "failed_trials": []
+  },
+  "successful_order": {
+    "n": 3,
+    "correct_fields": 3,
+    "median_final_generation_s": 11.207951958058402,
+    "failed_trials": []
+  }
+}
