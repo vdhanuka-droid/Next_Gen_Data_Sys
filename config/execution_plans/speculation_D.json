@@ -62,23 +62,119 @@
       "runs_subdir": "spec_D/checkov",
       "task_text": "In the checkov repository, run both the CloudFormation and the Terraform AWS check test suites and report the outcome of each suite: how many tests ran, passed, failed, errored and were skipped. Both suites are required regardless of either suite's result.",
       "speculative_calls": [
-        {"tool": "run_cloudformation_tests", "arguments": {}, "command_key": "A",
-         "argv": ["python", "-m", "pytest", "tests/cloudformation/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
-         "derivation": "the task text names the CloudFormation AWS check test suite; this is the bench plan's command A, unchanged"},
-        {"tool": "run_terraform_tests", "arguments": {}, "command_key": "B",
-         "argv": ["python", "-m", "pytest", "tests/terraform/checks/resource/aws/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
-         "derivation": "the task text names the Terraform AWS check test suite; this is the bench plan's command B, unchanged"}
+        {
+          "tool": "run_cloudformation_tests",
+          "arguments": {},
+          "command_key": "A",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "tests/cloudformation/checks/resource/aws/",
+            "--maxfail=3",
+            "-x",
+            "-p",
+            "no:cacheprovider",
+            "--junitxml={junit}"
+          ],
+          "derivation": "the task text names the CloudFormation AWS check test suite; this is the bench plan's command A, unchanged"
+        },
+        {
+          "tool": "run_terraform_tests",
+          "arguments": {},
+          "command_key": "B",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "tests/terraform/checks/resource/aws/",
+            "--maxfail=3",
+            "-x",
+            "-p",
+            "no:cacheprovider",
+            "--junitxml={junit}"
+          ],
+          "derivation": "the task text names the Terraform AWS check test suite; this is the bench plan's command B, unchanged"
+        }
       ],
       "miss_call": {
         "key": "run_terraform_resource_tests (NOT in the model's tool list, so it can never match a model-requested call)",
-        "argv": ["python", "-m", "pytest", "tests/terraform/checks/resource/", "--maxfail=3", "-x", "-p", "no:cacheprovider", "--junitxml={junit}"],
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/terraform/checks/resource/",
+          "--maxfail=3",
+          "-x",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml={junit}"
+        ],
         "plausibility": "an over-broad reading of the named suite: the speculator drops the 'AWS' qualifier and runs the parent directory (aws + azure + gcp + registry). Same rule as the aws-cli task's miss call.",
         "read_only_safe": "pytest over the checkov test tree; the shared-resource check in the bench plan found no writes, temp files, chdir, sockets, network or databases in these tests; -p no:cacheprovider removes the only shared mutable pytest file; junit goes to the trial directory",
         "setup_check": "161 passed in 0.29 s (2026-11-28, same venv, outside the experiment directories)"
       },
-      "schedule": {"warmups": ["C", "D", "D-miss"], "seed": 20261128,
-                   "blocks_rule": "one shared random.Random(20261128); for each of 10 blocks, shuffle ['C','D','D-miss']",
-                   "blocks": [["D-miss","C","D"],["D","C","D-miss"],["D-miss","D","C"],["C","D-miss","D"],["D","C","D-miss"],["D-miss","D","C"],["D-miss","D","C"],["D-miss","D","C"],["C","D-miss","D"],["D","C","D-miss"]]}
+      "schedule": {
+        "warmups": [
+          "C",
+          "D",
+          "D-miss"
+        ],
+        "seed": 20261128,
+        "blocks_rule": "one shared random.Random(20261128); for each of 10 blocks, shuffle ['C','D','D-miss']",
+        "blocks": [
+          [
+            "D-miss",
+            "C",
+            "D"
+          ],
+          [
+            "D",
+            "C",
+            "D-miss"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "C",
+            "D-miss",
+            "D"
+          ],
+          [
+            "D",
+            "C",
+            "D-miss"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "C",
+            "D-miss",
+            "D"
+          ],
+          [
+            "D",
+            "C",
+            "D-miss"
+          ]
+        ]
+      }
     },
     "aws-cli-long": {
       "base_plan": "config/execution_plans/e2e_aws-cli-unit-vs-functional-docs.json (commit cb107b1; task text, prompts, model settings, tool schemas unchanged)",
@@ -88,27 +184,121 @@
       "kind_note": "CONSTRUCTED longer real workload widened from coding-o20894-p009; not an observed agent pair",
       "task_text": "In the aws-cli repository, run both the full unit test suite (tests/unit/) and the functional docs test suite (tests/functional/docs/) and report the outcome of each: how many tests ran, passed, failed, errored and were skipped. Both are required regardless of either result.",
       "speculative_calls": [
-        {"tool": "run_unit_test_suite", "arguments": {}, "command_key": "A",
-         "argv": ["python", "-m", "pytest", "tests/unit/", "-p", "no:cacheprovider", "--junitxml={junit}"],
-         "derivation": "the task text names tests/unit/; this is the bench plan's command A, unchanged"},
-        {"tool": "run_functional_docs_test_suite", "arguments": {}, "command_key": "B",
-         "argv": ["python", "-m", "pytest", "tests/functional/docs/", "-p", "no:cacheprovider", "--junitxml={junit}"],
-         "derivation": "the task text names tests/functional/docs/; this is the bench plan's command B, unchanged"}
+        {
+          "tool": "run_unit_test_suite",
+          "arguments": {},
+          "command_key": "A",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "tests/unit/",
+            "-p",
+            "no:cacheprovider",
+            "--junitxml={junit}"
+          ],
+          "derivation": "the task text names tests/unit/; this is the bench plan's command A, unchanged"
+        },
+        {
+          "tool": "run_functional_docs_test_suite",
+          "arguments": {},
+          "command_key": "B",
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "tests/functional/docs/",
+            "-p",
+            "no:cacheprovider",
+            "--junitxml={junit}"
+          ],
+          "derivation": "the task text names tests/functional/docs/; this is the bench plan's command B, unchanged"
+        }
       ],
       "miss_call": {
         "key": "run_functional_test_suite (NOT in the model's tool list, so it can never match a model-requested call)",
-        "argv": ["python", "-m", "pytest", "tests/functional/", "-p", "no:cacheprovider", "--junitxml={junit}"],
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/functional/",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml={junit}"
+        ],
         "plausibility": "an over-broad reading of the named suite: the speculator drops the 'docs' qualifier and runs the parent directory. Same rule as the checkov task's miss call.",
         "read_only_safe": "the functional suite stubs AWS endpoints and makes no network calls; no credentials are used; junit goes to the trial directory; venv/bin is on PATH as in every other condition",
         "setup_check": "11177 passed, 4 skipped in 64.5 s (2026-11-28, same venv, outside the experiment directories)",
         "size_caveat": "this wrong call is ~2.3x the unit suite and ~2.9x the docs suite in wall time and is still running when the task's own calls finish, so D-miss here measures the cost of a LARGE wrong guess, not a typical one. Stated before measurement; the checkov miss call is the opposite extreme (0.29 s)."
       },
-      "schedule": {"warmups": ["C", "D", "D-miss"], "seed": 20261129,
-                   "blocks_rule": "one shared random.Random(20261129); for each of 10 blocks, shuffle ['C','D','D-miss']",
-                   "blocks": [["D-miss","D","C"],["C","D","D-miss"],["D","D-miss","C"],["C","D-miss","D"],["D","C","D-miss"],["D","D-miss","C"],["D-miss","D","C"],["D","D-miss","C"],["D-miss","D","C"],["D","C","D-miss"]]}
+      "schedule": {
+        "warmups": [
+          "C",
+          "D",
+          "D-miss"
+        ],
+        "seed": 20261129,
+        "blocks_rule": "one shared random.Random(20261129); for each of 10 blocks, shuffle ['C','D','D-miss']",
+        "blocks": [
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "C",
+            "D",
+            "D-miss"
+          ],
+          [
+            "D",
+            "D-miss",
+            "C"
+          ],
+          [
+            "C",
+            "D-miss",
+            "D"
+          ],
+          [
+            "D",
+            "C",
+            "D-miss"
+          ],
+          [
+            "D",
+            "D-miss",
+            "C"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "D",
+            "D-miss",
+            "C"
+          ],
+          [
+            "D-miss",
+            "D",
+            "C"
+          ],
+          [
+            "D",
+            "C",
+            "D-miss"
+          ]
+        ]
+      }
     }
   },
-  "limits": {"max_model_requests_per_trial": 8, "model_request_timeout_s": 600, "tool_timeout_s": 300},
+  "limits": {
+    "max_model_requests_per_trial": 8,
+    "model_request_timeout_s": 600,
+    "tool_timeout_s": 300
+  },
   "per_trial_procedure": [
     "one fixed cache-flush model request (messages=[{role:user, content:'Reply with the single word: ready'}], no tools, same options); not counted in the trial",
     "repository reset check: the workspace repo fingerprint (HEAD + porcelain status including untracked files) must equal the baseline captured at experiment start. NO destructive clean is performed, because the checkov reconstruction's pre-call edits are untracked files; any drift is recorded and stops the run.",
@@ -136,7 +326,13 @@
   },
   "analysis": {
     "primary": "paired within-block differences D - C and D-miss - C of total_latency_s; median over the 10 blocks; number of blocks favouring each condition; individual trials reported",
-    "secondary": ["hit and miss counts per condition", "wait time on hits", "model tokens/s in C vs D vs D-miss (contention check)", "per-tool durations C vs D vs D-miss (contention check)", "correctness of every trial"],
+    "secondary": [
+      "hit and miss counts per condition",
+      "wait time on hits",
+      "model tokens/s in C vs D vs D-miss (contention check)",
+      "per-tool durations C vs D vs D-miss (contention check)",
+      "correctness of every trial"
+    ],
     "no_tail_claims": true,
     "condition_medians": "also reported, but the paired statistic is the one quoted"
   },
@@ -153,5 +349,17 @@
     "both tasks prescribe the two suites in the user request, so nothing has to be discovered",
     "adapted environments (macOS arm64) rather than the original containers",
     "the two miss calls bracket the cost of a wrong guess (0.29 s and 64.5 s) rather than sampling a typical one"
+  ],
+  "amendments": [
+    {
+      "id": 1,
+      "date": "2026-11-28",
+      "applies_from": "the measured blocks; the 6 smoke trials were run before it and are kept unchanged",
+      "reason": "Carry-over observed in the smoke trials: on aws-cli the D-miss wrong call ran 83.3 s, longer than the trial itself (47.9 s), and was still consuming CPU 35.5 s after the final answer. Randomized block order would let it contaminate whichever condition ran next, unevenly.",
+      "change": "Speculative calls are started in their own process group. At the end of every trial, after total_latency_s has been taken, any speculative process still running is terminated (SIGTERM, then SIGKILL after 5 s). Before any trial starts, the runner verifies that no process of the task's venv python is alive, waiting up to 30 s and stopping the run if one remains.",
+      "logged": "killed_processes per trial: key, call_tag, kind, ran_s (how long it had run when killed), signal, requested_by_model, trial_total_latency_s; plus leftover_processes_after_cleanup and pre_trial_strays.",
+      "does_not_change": "the speculative commands, the two D-miss wrong calls, the matching rule, the state-validity rule, the prompts, the model settings, the schedules or the latency definition. The kill happens strictly after the trial's latency is measured, so no measured quantity is affected; the wrong call still contends for the whole trial exactly as before.",
+      "side_effect": "a killed pytest leaves no complete junit file, so the speculative record of a killed call reports junit_available=false and null counts. That is expected for the aws-cli wrong call and is reported."
+    }
   ]
 }

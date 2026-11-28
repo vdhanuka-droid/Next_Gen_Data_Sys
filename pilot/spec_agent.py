@@ -6,6 +6,12 @@ Protocol: config/execution_plans/speculation_D.json (must be committed unchanged
 Reuses pilot.e2e_agent for the model client, the tool runner, the answer check and the trial record;
 condition C runs the same code path as the A/B/C experiment. The only additions are the speculative
 cache and its hit/miss accounting. Nothing is forced, split or retried; every trial is preserved.
+
+Amendment 1 (2026-11-28, see the plan's `amendments`): speculative processes are started in their own
+process group and any that is still running when the trial's final answer arrives is terminated; no
+trial starts while a process of the task's venv python is still alive. Kills are logged with how long
+the process had run. This is a validity fix for carry-over between trials; it changes no command,
+no wrong call and no matching rule, and it happens strictly after total_latency_s is taken.
 """
 
 from __future__ import annotations
@@ -13,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -25,6 +32,7 @@ from pilot.exec_bench import junit_summary, plan_meta
 from pilot.normalize import SUSPEND_THRESHOLD_S, _suspended_s
 
 CONDITIONS = ("C", "D", "D-miss")
+STRAY_WAIT_S = 30.0
 
 
 def norm_args(args) -> str:
@@ -47,35 +55,94 @@ def fingerprint(repo: Path) -> dict:
     return {"head": head, "status": sorted(st)}
 
 
-def make_miss_runner(bench: dict, exp: Path, trial_dir: Path, t0: float, argv_tmpl: list[str], key: str) -> Callable[[], dict]:
-    """Runs the wrong-but-plausible call. Same environment, flags and accounting as a real tool call."""
+def task_python(bench: dict, exp: Path) -> str:
+    return str(exp / bench["commands"]["python"])
+
+
+def stray_pids(py: str) -> list[str]:
+    """Processes still running the task's venv python (a speculative or tool run that outlived its trial)."""
+    r = subprocess.run(["pgrep", "-f", py], capture_output=True, text=True)
+    return [p for p in r.stdout.split() if p and p != str(os.getpid())]
+
+
+def kill_group(p: subprocess.Popen) -> str:
+    """SIGTERM the process group, SIGKILL if it does not exit within 5 s."""
+    try:
+        os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        return "already_exited"
+    try:
+        p.wait(timeout=5)
+        return "SIGTERM"
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        p.wait(timeout=5)
+        return "SIGKILL"
+
+
+def safe_junit(path: Path) -> dict:
+    try:
+        return junit_summary(path)
+    except Exception as e:                      # a killed pytest leaves no / a partial junit file
+        return {"available": False, "parse_error": repr(e)}
+
+
+class Handle:
+    """Lets the main thread terminate a speculative process started inside a worker thread."""
+
+    def __init__(self) -> None:
+        self.proc: Optional[subprocess.Popen] = None
+        self.start: Optional[float] = None
+        self.killed_after_s: Optional[float] = None
+        self.kill_signal: Optional[str] = None
+
+
+def make_spec_runner(bench: dict, exp: Path, trial_dir: Path, t0: float, tag: str, handle: Handle,
+                     tool: Optional[str] = None, label: Optional[str] = None,
+                     argv_tmpl: Optional[list[str]] = None) -> Callable[[], dict]:
+    """Speculative run. Same argv construction, cwd, env, flags and accounting as e2e_agent.make_tool_runner;
+    the only differences are Popen in a new process group (so it can be terminated) and a defensive junit read."""
     repo = PROJECT_ROOT / bench["repository"]["workspace"]
-    py = str(exp / bench["commands"]["python"])
+    py = task_python(bench, exp)
     env = dict(os.environ)
     if bench.get("path_prepend"):
         env["PATH"] = str(exp / bench["path_prepend"]) + os.pathsep + env["PATH"]
+    if argv_tmpl is None:
+        suite, key = e2e_agent.SUITE[tool]
+        tmpl = bench["commands"][key]
+    else:
+        suite, tmpl = label, argv_tmpl
 
     def run() -> dict:
-        junit = trial_dir / "miss.junit.xml"
-        argv = [py if x == "python" else x.replace("{junit}", str(junit)) for x in argv_tmpl]
+        junit = trial_dir / f"{tag}_{suite}.junit.xml"
+        argv = [py if x == "python" else x.replace("{junit}", str(junit)) for x in tmpl]
         start = time.perf_counter()
-        with open(trial_dir / "miss.log", "wb") as log:
+        handle.start = start
+        with open(trial_dir / f"{tag}_{suite}.log", "wb") as log:
+            p = subprocess.Popen(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT, env=env,
+                                 start_new_session=True)
+            handle.proc = p
             try:
-                rc = subprocess.run(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT, timeout=300, env=env).returncode
+                rc = p.wait(timeout=300)
             except subprocess.TimeoutExpired:
+                kill_group(p)
                 rc = "timeout"
         end = time.perf_counter()
-        js = junit_summary(junit)
-        return {"tool": key, "call_tag": "miss", "start_s": start - t0, "end_s": end - t0,
-                "result": {"suite": key, "exit_code": rc, "tests_collected": js.get("tests"), "passed": js.get("passed"),
-                           "failed": js.get("failures"), "errors": js.get("errors"), "skipped": js.get("skipped"),
-                           "duration_s": round(end - start, 3)},
-                "case_outcomes_sha256": js.get("case_outcomes_sha256")}
+        js = safe_junit(junit)
+        return {"tool": tool or label, "call_tag": tag, "start_s": start - t0, "end_s": end - t0,
+                "result": {"suite": suite, "exit_code": rc, "tests_collected": js.get("tests"),
+                           "passed": js.get("passed"), "failed": js.get("failures"), "errors": js.get("errors"),
+                           "skipped": js.get("skipped"), "duration_s": round(end - start, 3)},
+                "junit_available": js.get("available"), "case_outcomes_sha256": js.get("case_outcomes_sha256")}
     return run
 
 
 def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_root: Path,
-              trial_id: str, cond: str, measured: bool, client: e2e_agent.Ollama) -> dict:
+              trial_id: str, cond: str, measured: bool, client: e2e_agent.Ollama,
+              pre_trial_strays: list) -> dict:
     trial_dir = runs_root / trial_id
     trial_dir.mkdir(parents=True, exist_ok=False)
     sp = base["system_prompts"]
@@ -88,26 +155,27 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
 
     t0 = time.perf_counter()
     run_tool = e2e_agent.make_tool_runner(bench, exp, trial_dir, t0)
-    # --- speculative launch (at t0, before the first model request) ---
     cache: dict[tuple[str, str], dict] = {}
     pool: Optional[ThreadPoolExecutor] = None
     fp_launch = fingerprint(repo)            # state the speculative calls run on
+    # --- speculative launch (at t0, before the first model request) ---
     if cond == "D":
         calls = task["speculative_calls"]
         pool = ThreadPoolExecutor(max_workers=len(calls))
         for i, c in enumerate(calls):
-            tag = f"spec{i}"
-            fut: Future = pool.submit(run_tool, c["tool"], tag)
+            tag, h = f"spec{i}", Handle()
+            fut: Future = pool.submit(make_spec_runner(bench, exp, trial_dir, t0, tag, h, tool=c["tool"]))
             cache[(c["tool"], norm_args(c["arguments"]))] = {
-                "call_tag": tag, "future": fut, "launch_s": time.perf_counter() - t0,
+                "call_tag": tag, "future": fut, "handle": h, "launch_s": time.perf_counter() - t0,
                 "fingerprint": fp_launch, "requested_by_model": False, "kind": "correct"}
     elif cond == "D-miss":
         m = task["miss_call"]
-        key = m["key"].split(" ")[0]
+        key, h = m["key"].split(" ")[0], Handle()
         pool = ThreadPoolExecutor(max_workers=1)
-        fut = pool.submit(make_miss_runner(bench, exp, trial_dir, t0, m["argv"], key))
-        cache[(key, "{}")] = {"call_tag": "miss", "future": fut, "launch_s": time.perf_counter() - t0,
-                              "fingerprint": fp_launch, "requested_by_model": False, "kind": "wrong_guess"}
+        fut = pool.submit(make_spec_runner(bench, exp, trial_dir, t0, "miss", h, label=key, argv_tmpl=m["argv"]))
+        cache[(key, "{}")] = {"call_tag": "miss", "future": fut, "handle": h,
+                              "launch_s": time.perf_counter() - t0, "fingerprint": fp_launch,
+                              "requested_by_model": False, "kind": "wrong_guess"}
     spec_launch = [{"key": f"{k[0]}|{k[1]}", "call_tag": v["call_tag"], "launch_s": v["launch_s"], "kind": v["kind"]}
                    for k, v in cache.items()]
 
@@ -177,18 +245,36 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
         status = "max_model_requests_reached"
 
     total = time.perf_counter() - t0
-    # drain: speculative calls the model never asked for are awaited after the answer, outside total_latency_s
-    d0 = time.perf_counter()
+    # --- amendment 1: terminate speculation that outlived the trial, then verify nothing is left ---
+    c0 = time.perf_counter()
+    killed = []
+    for (nm, na), v in cache.items():
+        h, p = v["handle"], v["handle"].proc
+        if p is not None and p.poll() is None:
+            ran = time.perf_counter() - (h.start if h.start is not None else t0)
+            sig = kill_group(p)
+            h.killed_after_s, h.kill_signal = ran, sig
+            killed.append({"key": f"{nm}|{na}", "call_tag": v["call_tag"], "kind": v["kind"],
+                           "ran_s": round(ran, 3), "signal": sig,
+                           "requested_by_model": v["requested_by_model"],
+                           "trial_total_latency_s": round(total, 3)})
     spec_done = []
     for (nm, na), v in cache.items():
         rec = v["future"].result()
         spec_done.append({"key": f"{nm}|{na}", "call_tag": v["call_tag"], "kind": v["kind"],
                           "launch_s": v["launch_s"], "start_s": rec["start_s"], "end_s": rec["end_s"],
                           "duration_s": rec["end_s"] - rec["start_s"], "requested_by_model": v["requested_by_model"],
-                          "finished_before_answer": rec["end_s"] <= total, "result": rec["result"]})
+                          "finished_before_answer": rec["end_s"] <= total,
+                          "killed_after_s": v["handle"].killed_after_s, "kill_signal": v["handle"].kill_signal,
+                          "junit_available": rec.get("junit_available"), "result": rec["result"]})
     if pool:
         pool.shutdown(wait=True)
-    drain = time.perf_counter() - d0
+    py = task_python(bench, exp)
+    leftover, t_wait = stray_pids(py), time.perf_counter()
+    while leftover and time.perf_counter() - t_wait < STRAY_WAIT_S:
+        time.sleep(0.2)
+        leftover = stray_pids(py)
+    cleanup = time.perf_counter() - c0
 
     acc = e2e_agent.check_answer(final, tool_recs, base.get("answer_keywords"))
     executed = {t["tool"] for t in tool_recs if t["result"].get("exit_code") == 0 and t["result"].get("tests_collected")}
@@ -209,15 +295,16 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
         "tokens_per_s_per_request": [r["tokens_per_s"] for r in requests],
         "tool_calls_per_response": [r["n_tool_calls"] for r in requests],
         "batched_both_in_one_response": any(set(r["tool_names"]) >= set(e2e_agent.SUITE) for r in requests),
-        "speculative_launch": spec_launch, "speculative_calls": spec_done,
-        "lookups": lookups,
+        "speculative_launch": spec_launch, "speculative_calls": spec_done, "lookups": lookups,
         "hits": sum(l["decision"].startswith("hit") for l in lookups),
         "hits_finished": sum(l["decision"] == "hit_finished" for l in lookups),
         "hits_running": sum(l["decision"] == "hit_running" for l in lookups),
         "misses": sum(l["decision"] == "miss" for l in lookups),
         "state_mismatches": sum(l["decision"] == "state_mismatch" for l in lookups),
         "hit_wait_s": [l["wait_s"] for l in lookups if l["decision"].startswith("hit")],
-        "n_tool_processes": n_exec, "spec_drain_s": drain,
+        "n_tool_processes": n_exec, "spec_drain_s": cleanup,
+        "killed_processes": killed, "leftover_processes_after_cleanup": leftover,
+        "pre_trial_strays": pre_trial_strays,
         "tools": tool_recs, "tool_wall_s_sum": sum(t["end_s"] - t["start_s"] for t in tool_recs),
         "tool_overlap_s": e2e_agent.overlap_s(tool_recs),
         "both_suites_ran": both, "duplicate_tool_calls": len(tool_recs) - len({t["tool"] for t in tool_recs}),
@@ -255,6 +342,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         raise SystemExit(f"{out} exists; the protocol runs once (no reruns)")
     runs_root.mkdir(parents=True, exist_ok=True)
     repo = PROJECT_ROOT / bench["repository"]["workspace"]
+    py = task_python(bench, exp)
     baseline = fingerprint(repo)
     (runs_root / "environment.json").write_text(json.dumps(
         {"plan": meta, "task": a.task, "smoke": a.smoke, "pid": os.getpid(),
@@ -270,8 +358,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     for tid, cond, measured in sched:
         if fingerprint(repo) != baseline:                 # reset check; no destructive clean (untracked pre-call edits)
             raise SystemExit(f"repository drifted from baseline before {tid}; stopping (nothing is cleaned automatically)")
+        strays, t_wait = stray_pids(py), time.perf_counter()        # amendment 1: no carry-over into the next trial
+        seen = list(strays)
+        while strays and time.perf_counter() - t_wait < STRAY_WAIT_S:
+            time.sleep(0.2)
+            strays = stray_pids(py)
+        if strays:
+            raise SystemExit(f"processes of {py} still running before {tid}: {strays}; stopping")
         try:
-            rec = run_trial(spec, task, base, bench, exp, runs_root, tid, cond, measured, client)
+            rec = run_trial(spec, task, base, bench, exp, runs_root, tid, cond, measured, client, seen)
             slim = {k: v for k, v in rec.items() if k not in ("requests", "messages")}
         except Exception as e:                            # preserved, not retried
             slim = {"trial_id": tid, "condition": cond, "measured": measured, "status": "exception", "exception": repr(e)}
@@ -280,7 +375,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"{tid}: {slim.get('status')} total={slim.get('total_latency_s', float('nan')):.2f}s "
               f"req={slim.get('n_model_requests')} calls/resp={slim.get('tool_calls_per_response')} "
               f"hits={slim.get('hits')} miss={slim.get('misses')} procs={slim.get('n_tool_processes')} "
-              f"tok/s={slim.get('tokens_per_s_trial')} ok={slim.get('success_auto')}", flush=True)
+              f"killed={len(slim.get('killed_processes') or [])} ok={slim.get('success_auto')}", flush=True)
     return 0
 
 
