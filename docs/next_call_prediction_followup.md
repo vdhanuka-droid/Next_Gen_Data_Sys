@@ -168,6 +168,11 @@ Break-even per launch, from the speculation phase's own paired medians
 |---|---|---|---|
 | checkov (tools ≈ 0.6 s) | 0.43 s | 0.03 s | **6.5 %** |
 | aws-cli (tools ≈ 28 s) | 4.34 s | 2.79 s | **39.1 %** |
+| aws-cli, wrong call **cancelled on mismatch** | 4.34 s | ≈ 0 s (median; bootstrap ≤ 0.50 s) | **≈ 0 – 10 %** |
+
+The last row was measured afterwards — `docs/speculation_D_cancel_results.md`. Killing the wrong
+call at the agent's first request drops the miss cost from 2.79 s to indistinguishable from zero,
+which moves break-even below the 0.132 hit rate instead of far above it.
 
 Read against those lines:
 
