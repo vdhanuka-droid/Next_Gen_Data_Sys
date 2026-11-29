@@ -1,0 +1,101 @@
+{
+ "schema": "pilot.next_call_prediction_followup_rules.v1",
+ "name": "next_call_prediction_followup",
+ "recorded": "2026-11-28",
+ "label": "FOLLOW-UP. These predictors were designed after the first results (docs/next_call_prediction.md) were seen. They are labelled follow-up in every output and are not part of the pre-registered first round.",
+ "developed_on": "The TRAIN split only (64 traces, 3638 decision points). No test point was scored, and no test statistic was read, before this file was committed.",
+ "committed_before_scoring": "Committed before the test split was scored; the LLM sample was committed before any LLM call was made.",
+ "not_a_speedup": "A prediction-accuracy study. No live agent, no execution, no agent latency. The LLM timings below are the cost of producing a prediction, never a saving.",
+ "inherits": {
+  "from": "config/audit/prediction_rules.json",
+  "unchanged": [
+   "population and trace selection",
+   "decision points",
+   "the train/test split",
+   "argument_normalization (nothing is ignored)",
+   "usable_flag",
+   "cost_tag",
+   "the metric definitions (coverage, tool-type, exact-call, usable accuracy, p)"
+  ]
+ },
+ "predictors": {
+  "c_repeat_last_command": {
+   "label": "follow-up predictor 1",
+   "fires_when": "the tool result immediately preceding the decision point is a completed write/edit, i.e. its tool type is in {str_replace_editor:create, str_replace_editor:str_replace, str_replace_editor:insert, str_replace_editor:undo_edit}",
+   "rule": "predict execute_bash with the arguments of the most recent execute_bash call issued strictly earlier in the same trace, verbatim and unnormalized",
+   "abstains_when": "the previous tool result is not a write/edit, or no execute_bash call has been issued earlier in the trace",
+   "known_consequence_of_the_usable_rule": "Repeated commands are test/build commands, which the committed read_only allowlist excludes. Its usable accuracy and p are therefore 0 by construction; its exact-call accuracy is the informative number and is reported alongside."
+  },
+  "d_llm_qwen3_8b": {
+   "label": "follow-up predictor 2",
+   "model": {
+    "server": "http://127.0.0.1:11434",
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f",
+    "settings": {
+     "think": false,
+     "keep_alive": "30m",
+     "options": {
+      "temperature": 0.0,
+      "seed": 300,
+      "num_ctx": 24576,
+      "num_predict": 512
+     }
+    }
+   },
+   "input": "the original task text, then the history up to and including the latest completed tool result, rendered as alternating 'assistant:' / 'call:' / 'result:' lines. The assistant message that accompanies the next call is never included, because the rendered history stops at that tool result.",
+   "truncation": {
+    "reason": "visible histories run to a median of 89k and a maximum of 268k characters, beyond the model's context window",
+    "budget_chars": {
+     "task": 3000,
+     "assistant_text": 600,
+     "call_arguments": 600,
+     "tool_result": 1200,
+     "last_tool_result_head": 2000,
+     "last_tool_result_tail": 500,
+     "total_prompt": 40000
+    },
+    "rule": "each piece is cut to its budget with an explicit '[... N chars cut ...]' marker; the most recent tool result keeps a larger head and its tail; whole steps are then dropped from the OLDEST end until the prompt fits the total budget, and the number dropped is stated in the prompt"
+   },
+   "system_prompt": "You predict the next tool call of an autonomous software-engineering agent.\nAvailable tools:\n  execute_bash(command)\n  str_replace_editor(command=view|create|str_replace|insert|undo_edit, path, view_range, file_text, old_str, new_str, insert_line)\n  think(thought)\n  task_tracker(command, ...)\n  finish(message)\nYou are given the task and the history up to the most recent completed tool result. The agent's next message has NOT happened yet.\nAnswer with ONE JSON object and nothing else:\n  {\"tool\": \"<name>\", \"arguments\": {<exact arguments>}, \"confidence\": <0.0-1.0>}\nor, if you cannot predict the next call, exactly:  {\"abstain\": true}\nArguments must be the exact arguments you expect, not a description.",
+   "output_contract": "one JSON object: {\"tool\", \"arguments\", \"confidence\"} or {\"abstain\": true}",
+   "parse_rule": "the first balanced JSON object in the reply, fences stripped; 'abstain' true or tool == 'ABSTAIN' is an abstention; anything unparseable is also an abstention and is counted separately as a parse failure. The predicted tool type is formed with the same rule as for actual calls (tool name, plus ':' + arguments['command'] for str_replace_editor).",
+   "sample": {
+    "rule": "all expensive test points plus 100 cheap test points drawn with random.Random(derive(20261128,'coding','followup-llm-sample')).sample over the cheap test points sorted by (trace_id, event)",
+    "committed_to": "config/audit/followup_llm_sample.json, written and committed before any LLM call",
+    "denominators": "every LLM number is over this sample, not over the whole test split, and is reported as such"
+   },
+   "timing": "wall-clock seconds per prediction, measured around the single /api/chat call, sequential, model resident (keep_alive 30m). Median and p90 reported, overall and by cost tag.",
+   "retries": "none; a failed or unparseable reply is kept as an abstention and is not re-run",
+   "observed_cost_on_train": "a full-budget prompt is about 39k characters / 11k prompt tokens and takes roughly 70 s on this machine; short early-trace prompts take about 7 s"
+  }
+ },
+ "exploratory_post_hoc": {
+  "label": "exploratory, post-hoc, cheap targets only; reported separately and never as headline accuracy",
+  "e1_grep_view_range": {
+   "rule": "find the first grep-style match 'path:line:' in the last tool result with (?<![\\w/.+-])((?:/)?(?:[\\w.+-]+/)*[\\w.+-]+\\.[\\w+-]+):(\\d+): ; resolve a relative path against the workspace root; predict str_replace_editor view of that path with view_range [max(1, line - lo), line + hi]",
+   "offsets": "lo and hi are fitted on TRAIN: the (line - start, end - line) pair that yields the most exact matches among train cheap points whose actual call views the matched file, ties broken by the smallest pair. Fitted value recorded in the report.",
+   "fit_support": "the fit rests on 13 train points (the cheap train points whose previous output holds a grep-style match and whose actual call views that same file with a line range); every candidate pair occurred exactly once, so the fitted offsets are a tie broken by the smallest pair and carry no real support",
+   "fitted_value_on_train": [
+    4,
+    16
+   ]
+  },
+  "e2_semantic_reuse": {
+   "rule": "at a cheap decision point where the (b) output-copy predictor predicts a whole-file view of path P, count a hit when the actual next call views the same normalized path P, with any view_range or none, and the file is unchanged between the speculative read and the call",
+   "unchanged_check": "verified rather than assumed: the speculative read is launched at the decision point and the target is the first call of the next assistant response, so no call executes in between; the flag is recorded per hit",
+   "reported": "hit count and rate over cheap test points, split into those that were already an exact match (no view_range asked for) and those where a range was asked for and a whole-file read would have contained it",
+   "forward_window": "additionally, a conservative forward variant: a whole-file read of P launched at one decision point is allowed to serve a later view of P, until the first write to P or the first execute_bash call of any kind, whichever comes first",
+   "caveat": "this is a containment count under an assumed read-through cache, not an exact-call accuracy and not a measured saving"
+  }
+ },
+ "metrics": "as in the first round, on the test split: coverage, tool-type accuracy, exact-call accuracy, usable accuracy and p, split by the actual call's cost tag, with every denominator printed. For the LLM also median and p90 prediction time.",
+ "order_of_operations": [
+  "1. develop on train only (python -m pilot.predict_followup dev)",
+  "2. commit these rules and the code",
+  "3. commit the LLM sample (python -m pilot.predict_followup sample) - before any LLM call",
+  "4. run the LLM over the sample, then score the test split once (run)",
+  "5. report; push"
+ ],
+ "status": "Machine-generated and unvalidated. No human has checked any prediction."
+}
