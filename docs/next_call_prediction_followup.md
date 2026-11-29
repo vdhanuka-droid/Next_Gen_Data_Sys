@@ -138,6 +138,51 @@ the `view_range` problem restated, and it is a containment count, not a measured
 - An 8B model with the full task and history is **no better than string-copying the last tool
   output** on cheap targets, is worse on tool type, and costs ~66 s per prediction.
 
+## Sensitivity: per-launch rates against break-even
+
+*Sensitivity only. The committed metric stays the headline everywhere above:
+`p = (exact ∧ usable) / all decision points = coverage × per-launch accuracy`, as frozen in
+`config/audit/prediction_rules.json`. Nothing below changes a committed rule or any number above.*
+
+`p` spreads a predictor's hits over every decision point, including the ones where it abstained.
+For a break-even argument the relevant quantity is the **per-launch** rate: of the speculations you
+actually fired, how many were right. For transition and output-copy the two are nearly the same,
+because they almost always guess. For repeat-last-command they differ by a factor of 24: it is
+right on **2 of the 10** expensive calls it fires on (0.200), not on 2 of 244 (0.008).
+
+| predictor | scope | launches / points | coverage | **exact per launch** (95 % Wilson) | usable per launch | p over all points |
+|---|---|---|---|---|---|---|
+| (a) transition | cheap | 520 / 520 | 1.000 | 0.039 [0.025, 0.059] | 0.039 | 0.039 |
+| (a) transition | expensive | 244 / 244 | 1.000 | 0.000 [0.000, 0.016] | 0.000 | 0.000 |
+| (b) output-copy | cheap | 454 / 520 | 0.873 | 0.055 [0.038, 0.080] | 0.055 | 0.048 |
+| (b) output-copy | expensive | 225 / 244 | 0.922 | 0.000 [0.000, 0.017] | 0.000 | 0.000 |
+| (c) repeat-last-command | all | 290 / 1771 | 0.164 | 0.128 [0.094, 0.171] | 0.000 | 0.000 |
+| (c) repeat-last-command | expensive | 10 / 244 | 0.041 | **0.200 [0.057, 0.510]** | 0.000 | 0.000 |
+| (d) qwen3:8b | cheap | 90 / 100 | 0.900 | 0.056 [0.024, 0.124] | 0.056 | 0.050 |
+| (d) qwen3:8b | expensive | 241 / 244 | 0.988 | 0.033 [0.017, 0.064] | 0.000 | 0.000 |
+
+Break-even per launch, from the speculation phase's own paired medians
+(`docs/speculation_D_results.md`), with `r* = cost_wrong / (saving_right + cost_wrong)`:
+
+| task | saving when right | cost when wrong | **break-even hit rate** |
+|---|---|---|---|
+| checkov (tools ≈ 0.6 s) | 0.43 s | 0.03 s | **6.5 %** |
+| aws-cli (tools ≈ 28 s) | 4.34 s | 2.79 s | **39.1 %** |
+
+Read against those lines:
+
+- **Under the committed usable rule, nothing clears either threshold on expensive calls**, because
+  no predictor has a non-zero usable per-launch rate there at all.
+- **If the read-only requirement were dropped** — i.e. test runs may be speculated — the comparison
+  is the exact-per-launch column on expensive targets: repeat-last-command 0.200 and qwen3:8b
+  0.033, against the 39.1 % the aws-cli task needs. The LLM is clearly short. Repeat-last-command's
+  interval, [0.057, 0.510] on ten launches, straddles the threshold, so ten launches cannot settle
+  it either way; it is the only arm that is not already excluded, and sizing it properly would need
+  far more firings than this sample contains.
+- The cheap-target rates (0.055, 0.056) sit just under the checkov figure of 6.5 %, but that
+  threshold was measured for a ~0.6 s test suite, not for a file read. The saving and cost of the
+  calls predicted here were never measured, so this row is a reference line, not a verdict.
+
 ## Limitations
 
 - The LLM sample is deliberately expensive-heavy; only its by-cost columns compare to round one.
