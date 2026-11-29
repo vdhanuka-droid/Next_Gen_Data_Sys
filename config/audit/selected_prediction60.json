@@ -65,5 +65,56 @@
     61974,
     25695
   ],
-  "replacements": []
+  "replacements": [
+    {
+      "replaces": 30091,
+      "index": 40493,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 39407,
+      "index": 44151,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 33629,
+      "index": 50115,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 65252,
+      "index": 16304,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 65189,
+      "index": 50057,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 21020,
+      "index": 49652,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 61647,
+      "index": 29593,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 4866,
+      "index": 3180,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 66302,
+      "index": 10818,
+      "reason": "missing tool result(s)"
+    },
+    {
+      "replaces": 44151,
+      "index": 23151,
+      "reason": "missing tool result(s)"
+    }
+  ]
 }

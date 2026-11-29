@@ -2,6 +2,7 @@
 
   python -m pilot.predict_next_call select     # -> config/audit/selected_prediction60.json (before any fetch)
   python -m pilot.predict_next_call fetch      # rows -> external/audit/prediction/raw/ (pinned-revision check)
+  python -m pilot.predict_next_call fetch-parquet --parquet <file>   # same rows from the parquet export
   python -m pilot.predict_next_call normalize  # -> external/audit/prediction/normalized/ (+ replacement rule)
   python -m pilot.predict_next_call split      # -> config/audit/prediction_split.json (before fitting anything)
   python -m pilot.predict_next_call run        # -> reports/prediction/report.json
@@ -106,6 +107,52 @@ def cmd_fetch(args) -> int:
     return 0
 
 
+CONTROL_OFFSETS = {8695: "external/audit/coding/raw", 20894: "external/audit/coding/raw",
+                   64500: "external/audit/expansion1/raw"}
+
+
+def cmd_fetch_parquet(args) -> int:
+    """Amendment 1: the datasets-server rows endpoint now refuses this dataset (HTTP 422, parquet scan
+    limit), for offsets it served before as well as new ones. The same rows are read from the dataset's
+    own parquet export instead. Selection is untouched; row offset N is verified to be the same row the
+    rows endpoint returned, on three controls already fetched through the old path."""
+    import duckdb
+    sel = json.loads(SEL.read_text())
+    pq = str(Path(args.parquet).resolve())
+    con = duckdb.connect()
+    n_rows = con.execute(f"select count(*) from read_parquet('{pq}')").fetchone()[0]
+    if n_rows != CODING_N:
+        raise SystemExit(f"parquet has {n_rows} rows, expected {CODING_N}; stop")
+    want = sel["offsets"] + [r["index"] for r in sel["replacements"]]
+    raw = EXT / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    ids = ",".join(str(x) for x in sorted(set(want) | set(CONTROL_OFFSETS)))
+    cur = con.execute(f"select *, file_row_number as _fr from read_parquet('{pq}', file_row_number=true) "
+                      f"where file_row_number in ({ids})")
+    cols = [d[0] for d in cur.description]
+    controls = {}
+    for rec in cur.fetchall():
+        d = dict(zip(cols, rec))
+        off = d.pop("_fr")
+        blob = json.dumps({"rows": [{"row_idx": off, "row": d}]}, default=str, ensure_ascii=False)
+        if off in CONTROL_OFFSETS:
+            api = PROJECT_ROOT / CONTROL_OFFSETS[off] / f"offset{off}.json"
+            a = json.dumps(normalize_coding(json.loads(api.read_text()), off), sort_keys=True)
+            b = json.dumps(normalize_coding(json.loads(blob), off), sort_keys=True)
+            controls[off] = (a == b)
+        if off in want:
+            (raw / f"offset{off}.json").write_text(blob)
+    if not controls or not all(controls.values()):
+        raise SystemExit(f"offset mapping NOT verified: {controls}")
+    (EXT / "fetch_log.json").write_text(json.dumps(
+        {"fetched": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "source": "parquet export (amendment 1)",
+         "parquet": pq, "parquet_rows": n_rows,
+         "rows_endpoint_status": "HTTP 422 Parquet scan size limit exceeded, for old and new offsets alike",
+         "offset_mapping_controls": {str(k): v for k, v in controls.items()}}, indent=2))
+    print(f"{len(list(raw.glob('*.json')))} rows written; offset mapping verified on {sorted(controls)}")
+    return 0
+
+
 def cmd_normalize(args) -> int:
     sel = json.loads(SEL.read_text())
     (EXT / "normalized").mkdir(parents=True, exist_ok=True)
@@ -122,8 +169,9 @@ def cmd_normalize(args) -> int:
             continue
         report[off] = usable(n) or "ok"
         (EXT / "normalized" / f"{n['trace_id']}.json").write_text(json.dumps(n, indent=1, ensure_ascii=False))
-    replaced = {r["replaces"] for r in sel["replacements"]}
-    bad = [o for o in sel["offsets"] if report.get(o) != "ok" and o not in replaced]
+    # the committed rule replaces any unusable trace, including a replacement that is itself unusable,
+    # so the check runs over the CURRENT effective selection, not only the original draws
+    bad = [o for o in effective_offsets(sel) if report.get(o) != "ok"]
     if bad:
         used = used_offsets() | set(sel["offsets"]) | {r["index"] for r in sel["replacements"]}
         pool = [x for x in draws(SEL_SEED, CODING_N, 400)[40:] if x not in used]
@@ -413,6 +461,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     for name, fn in (("select", cmd_select), ("fetch", cmd_fetch), ("normalize", cmd_normalize),
                      ("split", cmd_split), ("run", cmd_run)):
         sub.add_parser(name).set_defaults(fn=fn)
+    fp = sub.add_parser("fetch-parquet")
+    fp.add_argument("--parquet", required=True)
+    fp.set_defaults(fn=cmd_fetch_parquet)
     a = ap.parse_args(argv)
     return a.fn(a)
 
