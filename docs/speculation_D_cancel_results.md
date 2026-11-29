@@ -75,6 +75,30 @@ block 5's D-miss trial took 85.84 s with the wrong call running 85.8 s, at 6.84 
 and 105 s of tool wall time — a machine-wide slowdown, kept, which is why the paired median is the
 quoted statistic.
 
+### Gitignored state after a killed process
+
+The fingerprint above is `git status --porcelain --untracked-files=all`, which does not see
+gitignored paths, so a suite killed mid-run could in principle leave a damaged cache there
+without the check noticing. Verified post-hoc over all 108 trials of this experiment and of
+`spec_D` on both tasks, 35 of which terminated a pytest process, by attributing every gitignored
+file in each workspace to the recorded wall-clock window its mtime falls in. **Zero gitignored
+files were written during any trial in which a process was killed.** One was written during
+`smoke_C`, an unmeasured baseline trial with no kill; the other 802 predate the experiments
+(latest ignored write 2026-11-28 15:09:26, first trial 15:18:34), so the caches were already warm
+before measurement. Neither workspace holds a `.pytest_cache`, coverage data, junit output, or any
+zero-byte, `.tmp`, `.part` or lock file: every command in every condition runs
+`-p no:cacheprovider` and writes junit to the trial directory outside the repository. All 793
+`.pyc` files, re-read under the interpreter that wrote them (3.9.21 for aws-cli, 3.8.20 for
+checkov), have a complete 16-byte header and a body `marshal` loads; 0 malformed. CPython writes a
+`.pyc` to a temporary name and renames it, so a signal mid-import cannot leave a partial one.
+
+This is a post-hoc reconstruction, not the paired before/after snapshot it should have been: it
+would miss a file written during a killed trial and overwritten afterwards. Given that 802 of the
+803 gitignored files predate the experiments and none of the suspect file classes exist at all,
+the remaining exposure is small, but it is weaker evidence than snapshotting around each trial.
+
+Rerun with `python3 pilot/check_ignored_state.py` (read-only; it reruns no trial).
+
 ## Limitations
 
 - One task, one wrong call, one machine, 10 blocks.
@@ -84,4 +108,7 @@ quoted statistic.
   before its first call would leave a wrong guess running longer and pay more.
 - S comes from this harness and the hit rate from offline traces, so the break-even comparison
   remains an estimate joining two different measurements.
+- `fingerprint()` does not pass `--ignored`, so gitignored state was reconstructed after the
+  fact rather than checked prospectively. The harness is frozen; adding `--ignored` to the
+  state check is future work.
 - Machine-generated and unvalidated; no human checked any trial.
