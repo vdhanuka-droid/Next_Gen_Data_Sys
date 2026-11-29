@@ -176,12 +176,56 @@ Read against those lines:
 - **If the read-only requirement were dropped** — i.e. test runs may be speculated — the comparison
   is the exact-per-launch column on expensive targets: repeat-last-command 0.200 and qwen3:8b
   0.033, against the 39.1 % the aws-cli task needs. The LLM is clearly short. Repeat-last-command's
-  interval, [0.057, 0.510] on ten launches, straddles the threshold, so ten launches cannot settle
-  it either way; it is the only arm that is not already excluded, and sizing it properly would need
-  far more firings than this sample contains.
+  interval, [0.057, 0.510] on ten launches, straddles the threshold here. That arm was settled
+  afterwards on 300 held-out traces and 151 launches: 0.132 [0.087, 0.196], **below break-even**.
+  See the section below.
 - The cheap-target rates (0.055, 0.056) sit just under the checkov figure of 6.5 %, but that
   threshold was measured for a ~0.6 s test suite, not for a file read. The saving and cost of the
   calls predicted here were never measured, so this row is a reference line, not a verdict.
+
+## The open arm, settled: repeat-last-command on 300 held-out traces
+
+The follow-up round left exactly one question open — repeat-last-command was right on 2 of the 10
+expensive calls it fired on, against a 39.1 % break-even, which ten launches cannot call either
+way. The rule has no fitted parameter and needs no model, so fresh traces are a clean held-out
+test. Rules, the pre-registered decision rule and the 300 drawn offsets were committed before any
+row was read (`1590ad9`); the set was scored once.
+
+Held-out set: the next **300 unused draws** of the frozen generator, no overlap with the 92-trace
+population (asserted), fetched through amendment 1's parquet path with the same three
+offset-mapping controls. 37 replacements, all "missing tool result(s)" — trajectories truncated at
+the OpenHands 100-iteration cap, the unchanged rule. **18 136 decision points** (4 710 cheap,
+2 420 expensive, 11 006 other), five times the original study.
+
+| | held-out (300 traces) | follow-up test split (28 traces) |
+|---|---|---|
+| coverage, all points | 0.163 | 0.164 |
+| tool-type accuracy | 0.795 | 0.721 |
+| exact-call per launch, all | 0.133 (392 / 2955) | 0.128 (37 / 290) |
+| **expensive: launches** | **151** | 10 |
+| **expensive: exact per launch** | **0.132 [0.087, 0.196]** | 0.200 [0.057, 0.510] |
+| expensive: tool-type accuracy | 1.000 | 1.000 |
+| expensive: usable per launch | 0.000 | 0.000 |
+
+**Verdict, by the committed rule: below break-even.** The 95 % Wilson upper bound is 0.196, well
+under the 0.391 the aws-cli task needs. The decision rule was fixed in advance — below if the upper
+bound clears the threshold, above if the lower bound does, otherwise still unsettled — and scored
+once with no interim look. The follow-up round's 0.200 sat inside this interval; it was the small
+sample, not a different population.
+
+At 0.132 per launch, the expected value of a launch on the aws-cli cost structure is
+`0.132 × 4.34 s − 0.868 × 2.79 s = −1.85 s`. Each speculation loses time on average.
+
+Two caveats survive the test and belong in any summary of it:
+
+- The rule fires on only **6.2 %** of expensive points (151 of 2 420), so even above break-even its
+  effect on a whole task would be small.
+- The saving and cost behind the threshold were measured on the two controlled tasks, not on these
+  traces, so the expected-value figure stays an estimate.
+
+And the tool-type result is worth stating plainly, because it is the whole finding in miniature:
+when this rule fires on an expensive point it names the tool correctly **151 times out of 151**,
+and the exact command 20 times. Knowing that a test run is coming has never been the hard part.
 
 ## Limitations
 
