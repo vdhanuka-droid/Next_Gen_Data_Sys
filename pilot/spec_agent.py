@@ -32,6 +32,7 @@ from pilot.exec_bench import junit_summary, plan_meta
 from pilot.normalize import SUSPEND_THRESHOLD_S, _suspended_s
 
 CONDITIONS = ("C", "D", "D-miss")
+MISS_CONDITIONS = ("D-miss", "D-miss-cancel")
 STRAY_WAIT_S = 30.0
 
 
@@ -168,7 +169,7 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
             cache[(c["tool"], norm_args(c["arguments"]))] = {
                 "call_tag": tag, "future": fut, "handle": h, "launch_s": time.perf_counter() - t0,
                 "fingerprint": fp_launch, "requested_by_model": False, "kind": "correct"}
-    elif cond == "D-miss":
+    elif cond in MISS_CONDITIONS:
         m = task["miss_call"]
         key, h = m["key"].split(" ")[0], Handle()
         pool = ThreadPoolExecutor(max_workers=1)
@@ -181,6 +182,7 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
 
     messages = [{"role": "system", "content": system}, {"role": "user", "content": base["task"]["user_request"]}]
     requests, tool_recs, lookups, final, status = [], [], [], None, "ok"
+    cancellation: Optional[dict] = None
     n_exec = len(cache)                                             # pytest processes started in this trial
 
     for n in range(spec["limits"]["max_model_requests_per_trial"]):
@@ -204,6 +206,24 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
         tags = [f"r{n}c{i}" for i in range(len(calls))]
         names = [c["function"]["name"] for c in calls]
         argv = [norm_args(c["function"].get("arguments", {})) for c in calls]
+        # --- D-miss-cancel: the model has asked for something; terminate a speculative call that
+        # does not match it, BEFORE dispatching, so the wrong work stops competing for the machine.
+        if cond == "D-miss-cancel" and cancellation is None:
+            requested = {(nm, na) for nm, na in zip(names, argv)}
+            for (knm, kna), v in cache.items():
+                if (knm, kna) in requested:
+                    continue
+                h, pr = v["handle"], v["handle"].proc
+                t_c = time.perf_counter()
+                alive = pr is not None and pr.poll() is None
+                sig = kill_group(pr) if alive else ("already_finished" if pr is not None else "never_started")
+                ran = (t_c - h.start) if h.start is not None else None
+                h.killed_after_s, h.kill_signal = ran, sig
+                cancellation = {"triggered": True, "response_index": n, "at_s": t_c - t0,
+                                "requested_by_model": sorted(f"{a}|{b}" for a, b in requested),
+                                "cancelled_key": f"{knm}|{kna}", "call_tag": v["call_tag"],
+                                "was_running": alive, "ran_s": round(ran, 3) if ran is not None else None,
+                                "signal": sig, "cancel_cost_s": time.perf_counter() - t_c}
         plan_run, hits = [], []
         for i, (nm, tg, na) in enumerate(zip(names, tags, argv)):
             ent = cache.get((nm, na))
@@ -304,6 +324,7 @@ def run_trial(spec: dict, task: dict, base: dict, bench: dict, exp: Path, runs_r
         "hit_wait_s": [l["wait_s"] for l in lookups if l["decision"].startswith("hit")],
         "n_tool_processes": n_exec, "spec_drain_s": cleanup,
         "killed_processes": killed, "leftover_processes_after_cleanup": leftover,
+        "cancellation": cancellation or {"triggered": False},
         "pre_trial_strays": pre_trial_strays,
         "tools": tool_recs, "tool_wall_s_sum": sum(t["end_s"] - t["start_s"] for t in tool_recs),
         "tool_overlap_s": e2e_agent.overlap_s(tool_recs),
@@ -332,6 +353,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     if f"(pid {os.getpid()})" not in subprocess.run(["pmset", "-g", "assertions"], capture_output=True, text=True).stdout:
         raise SystemExit("run under `caffeinate -i`")
     task = spec["tasks"][a.task]
+    if spec.get("inherits_tasks_from"):          # reuse the frozen task verbatim; override only run bookkeeping
+        frozen = json.loads((PROJECT_ROOT / spec["inherits_tasks_from"]).read_text())["tasks"][a.task]
+        task = {**frozen, **task}
     base = json.loads((PROJECT_ROOT / task["base_plan"].split(" ")[0]).read_text())
     bench = json.loads((PROJECT_ROOT / task["bench_plan"]).read_text())
     e2e_agent.configure(base)
@@ -351,7 +375,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                                           capture_output=True, text=True).stdout.strip()}, indent=2))
     client = e2e_agent.Ollama(base)
     if a.smoke:
-        sched = [(f"smoke_{c}", c, False) for c in CONDITIONS]
+        sched = [(f"smoke_{c}", c, False) for c in spec.get("smoke_conditions", CONDITIONS)]
     else:
         sched = [(f"w{i + 1}_{c}", c, False) for i, c in enumerate(task["schedule"]["warmups"])]
         sched += [(f"b{b + 1}_{c}", c, True) for b, blk in enumerate(task["schedule"]["blocks"]) for c in blk]

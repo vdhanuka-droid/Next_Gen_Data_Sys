@@ -1,0 +1,173 @@
+{
+ "name": "speculation_D_cancel",
+ "created": "2026-11-29",
+ "stage": "speculation phase, follow-up condition",
+ "kind": "controlled execution experiment; one additional condition in the harness that produced speculation_D.json",
+ "question": "The speculation phase measured the cost of a wrong guess as M = +2.79 s on the long aws-cli task, with the wrong call left running to the end of the trial. A real speculative executor would cancel a wrong guess as soon as the agent asks for something else. Does cancelling on mismatch make M small enough to matter?",
+ "why_it_matters": "repeat-last-command is right on 0.132 of its launches (95% CI [0.087, 0.196], 151 launches, 300 held-out traces; docs/next_call_prediction_followup.md). With S = 4.34 s it breaks even only if M is below about 0.4-0.7 s. M is therefore the only remaining lever, and the measured M is the pessimistic case.",
+ "inherits_tasks_from": "config/execution_plans/speculation_D.json",
+ "inherited_unchanged": [
+  "the task, its text, base plan, bench plan and experiment directory",
+  "the speculative commands and the wrong call (miss_call), byte-identical: the task entry is read from the frozen plan at run time, not copied",
+  "model, settings, system prompts, tool schemas and the concurrent executor (limit 2)",
+  "the argument normalization rule, the state-validity rule and the correctness check",
+  "amendment 1: process groups, termination after total_latency_s is taken, pre-trial stray verification"
+ ],
+ "harness_change": {
+  "file": "pilot/spec_agent.py",
+  "change": "one branch added for the new condition. C, D and D-miss execute exactly the code they executed before; the cancel block is guarded by `cond == 'D-miss-cancel'`.",
+  "committed_before_measurement": true
+ },
+ "conditions": {
+  "C": {
+   "definition": "unchanged. Re-run inside these blocks; the earlier C trials are not reused.",
+   "executor": "concurrent, limit 2"
+  },
+  "D-miss": {
+   "definition": "unchanged from the frozen plan: the wrong call is launched at task start and left to run; it is terminated only after the trial's final answer, i.e. after total_latency_s is taken.",
+   "executor": "concurrent, limit 2"
+  },
+  "D-miss-cancel": {
+   "definition": "identical to D-miss except for the cancellation rule below. Same wrong call, same launch point, same everything else.",
+   "executor": "concurrent, limit 2"
+  }
+ },
+ "cancellation_rule": {
+  "trigger": "the first model response that requests at least one tool call. Every requested call is normalized with the frozen rule and compared with the speculative cache key.",
+  "action": "any speculative call whose (tool, normalized arguments) is not among the calls just requested is terminated immediately: SIGTERM to its process group, SIGKILL after 5 s.",
+  "ordering": "the termination happens BEFORE the model's own calls are dispatched, so the wrong work stops competing for the machine from that moment.",
+  "once": "the rule fires at most once per trial and is recorded whether or not the process was still alive.",
+  "note": "in this task the wrong call can never match a model request: its key is a label that is not in the model's tool list. The comparison is still performed rather than assumed.",
+  "logged": [
+   "triggered",
+   "response_index",
+   "at_s (from t0)",
+   "the calls the model requested",
+   "the cancelled key",
+   "was_running",
+   "ran_s",
+   "signal",
+   "cancel_cost_s"
+  ]
+ },
+ "tasks": {
+  "aws-cli-long": {
+   "runs_subdir": "spec_D_cancel/aws-cli-long",
+   "schedule": {
+    "warmups": [
+     "C",
+     "D-miss",
+     "D-miss-cancel"
+    ],
+    "seed": 20261130,
+    "blocks_rule": "one shared random.Random(20261130); for each of 10 blocks, shuffle ['C','D-miss','D-miss-cancel']",
+    "blocks": [
+     [
+      "D-miss",
+      "D-miss-cancel",
+      "C"
+     ],
+     [
+      "C",
+      "D-miss-cancel",
+      "D-miss"
+     ],
+     [
+      "D-miss-cancel",
+      "C",
+      "D-miss"
+     ],
+     [
+      "D-miss",
+      "C",
+      "D-miss-cancel"
+     ],
+     [
+      "D-miss-cancel",
+      "C",
+      "D-miss"
+     ],
+     [
+      "D-miss",
+      "C",
+      "D-miss-cancel"
+     ],
+     [
+      "D-miss",
+      "D-miss-cancel",
+      "C"
+     ],
+     [
+      "C",
+      "D-miss-cancel",
+      "D-miss"
+     ],
+     [
+      "D-miss-cancel",
+      "C",
+      "D-miss"
+     ],
+     [
+      "D-miss",
+      "C",
+      "D-miss-cancel"
+     ]
+    ]
+   },
+   "task_selection": "the long task only. The checkov wrong call costs 0.29 s and finishes before the model's first request, so there is nothing to cancel; stated before measurement."
+  }
+ },
+ "smoke_conditions": [
+  "C",
+  "D-miss",
+  "D-miss-cancel"
+ ],
+ "limits": {
+  "max_model_requests_per_trial": 8,
+  "model_request_timeout_s": 600,
+  "tool_timeout_s": 300
+ },
+ "per_trial_procedure": [
+  "one fixed cache-flush model request (messages=[{role:user, content:'Reply with the single word: ready'}], no tools, same options); not counted in the trial",
+  "repository reset check: the workspace repo fingerprint (HEAD + porcelain status including untracked files) must equal the baseline captured at experiment start. NO destructive clean is performed, because the checkov reconstruction's pre-call edits are untracked files; any drift is recorded and stops the run.",
+  "speculative launch (D, D-miss) and state fingerprint",
+  "trial",
+  "repository fingerprint checked again after the trial",
+  "drain of any unused speculative call before the next trial"
+ ],
+ "sleep_and_power": "every trial runs under `caffeinate -i`; the runner refuses to start without a no-idle-sleep assertion for its own pid. Each trial records monotonic and wall-clock start/end; a positive wall-minus-monotonic gap means the system was suspended and marks the trial latency-ineligible (reported, not dropped).",
+ "correctness": {
+  "both_suites_ran": "each required tool's result (whether served from the cache or executed) has exit code 0 and junit results",
+  "results_match_tool_outputs": "the final answer reports, for each suite, the passed count of the result the model actually received; automatic check plus manual review of every final answer",
+  "no_hidden_duplicate_work": "in D, each required suite is executed exactly once per trial unless a miss or state_mismatch is recorded; the count of pytest executions per trial is logged",
+  "success": "both_suites_ran AND accurate final answer AND the trial ended with a final answer within limits",
+  "failures_reported_separately": true
+ },
+ "analysis": {
+  "primary": "paired within-block difference D-miss-cancel - C, median over the 10 blocks, with the number of blocks favouring each. This is M_cancel.",
+  "secondary": [
+   "paired D-miss - C in the same blocks, i.e. M re-measured alongside it",
+   "paired D-miss-cancel - D-miss, the effect of cancelling",
+   "how long the wrong call actually ran before being cancelled, per trial"
+  ],
+  "break_even_use": "M_cancel feeds r* = M / (S + M) with S = 4.34 s from the frozen plan's D result. The hit rate to compare against stays 0.132 [0.087, 0.196].",
+  "condition_medians": "reported for reference only; the paired statistic is the result",
+  "outliers": "nothing is excluded; machine-wide slowdowns are the reason the paired median is the statistic"
+ },
+ "preregistration": {
+  "stated_before_any_trial": [
+   "M_cancel is expected to be smaller than M = 2.79 s, because the wrong call stops at the first model request instead of running the whole trial",
+   "it cannot reach zero: the wrong call still competes with the first model turn, which is 15-19 s on this task, and the cancel itself costs a signal and a wait",
+   "if M_cancel lands below about 0.57 s, repeat-last-command's point estimate of 0.132 clears break-even; below about 0.41 s its lower bound of 0.087 does too",
+   "a single condition on a single task does not establish that any real system can cancel this cheaply"
+  ],
+  "no_changes_after_results": "no prompt, command, wrong call, matching rule or cancellation rule is changed after any result is seen; failed trials are preserved; no trial is retried on its outcome"
+ },
+ "limitations_known_in_advance": [
+  "one task, one wrong call, one machine, 10 blocks",
+  "the wrong call here is large (64.5 s standalone); cancelling a large wrong call recovers more than cancelling a small one, so M_cancel is not a general constant",
+  "S and the hit rate come from different sources: S from this harness, the hit rate from offline traces. The break-even comparison stays an estimate",
+  "machine-generated and unvalidated"
+ ],
+ "status": "Machine-generated and unvalidated."
+}
