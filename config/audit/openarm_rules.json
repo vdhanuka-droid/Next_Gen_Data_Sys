@@ -1,0 +1,36 @@
+{
+ "schema": "pilot.open_arm_rules.v1",
+ "name": "open_arm_repeat_last_command",
+ "recorded": "2026-11-29",
+ "question": "repeat-last-command was right on 2 of the 10 expensive calls it fired on in the follow-up round (0.200, 95% Wilson [0.057, 0.510]). The aws-cli break-even is 0.391, so ten launches settled nothing. This is a held-out test of that one arm on traces the rule has never seen.",
+ "why_this_is_legitimate": "The rule was committed before the follow-up round was scored, has no fitted parameter and needs no model, so scoring it on fresh traces refits nothing. The selection generator, the normalizer, the decision-point definition, the argument normalization, the usable flag and the cost tags are all taken unchanged from config/audit/prediction_rules.json and config/audit/followup_rules.json.",
+ "not_a_speedup": "Prediction accuracy only. No live agent, no execution, no latency. The break-even threshold comes from the controlled speculation tasks, not from these traces.",
+ "selection": {
+  "rule": "the next 300 unused draws of the frozen generator random.Random(20261102).sample(range(67074), k) on CPython 3.12.0, prefix-consistent, skipping every offset drawn in any earlier stage (original 10, expansion-1 30, prediction 60, and all their replacements)",
+  "committed_before_fetch": "config/audit/selected_openarm300.json is written and committed before any row is read",
+  "replacement": "unchanged: an offset that cannot be retrieved, cannot be parsed or fails pilot.audit.usable is replaced by the next unused draw, and a replacement that is itself unusable is replaced in turn",
+  "no_overlap": "asserted against the 92-trace population of the first round before scoring",
+  "source": "the parquet export and the three offset-mapping controls of amendment 1, unchanged"
+ },
+ "target_power": {
+  "expected_launches": "the follow-up round fired on expensive targets 0.36 times per trace, so about 100-110 launches are expected from 300 traces",
+  "what_this_can_and_cannot_do": "about 100 launches can exclude a true rate at or above 0.391 if the observed rate stays near 0.2, but cannot establish a rate above it with any precision. A result that again straddles the threshold is reported as still unsettled."
+ },
+ "decision_rule": {
+  "committed_before_scoring": true,
+  "statistic": "exact-call accuracy per launch on expensive targets: exact matches divided by the launches the rule actually fires on expensive points, on the held-out traces only",
+  "interval": "95% Wilson score interval",
+  "below_break_even": "upper bound < 0.3913",
+  "above_break_even": "lower bound > 0.3913",
+  "otherwise": "still unsettled",
+  "break_even_source": "r* = cost_wrong / (saving_right + cost_wrong) = 2.79 / (4.34 + 2.79) = 0.3913, from the aws-cli paired medians in docs/speculation_D_results.md",
+  "single_test": "scored once, on all held-out traces at once; no interim look, no stopping rule, no reporting of a subset",
+  "usable_caveat": "the usable rate stays 0 by construction, because a repeated test command is not read-only under the committed allowlist. The exact-per-launch comparison therefore presupposes that speculating a test run is acceptable at all, which is a side-effects question this study does not answer."
+ },
+ "caveats_carried_forward": [
+  "the saving and cost behind the threshold were measured on the two controlled tasks, not on these traces, so the expected-value comparison stays an estimate either way",
+  "even above break-even the rule fires on about 4% of expensive points, so the saving across a whole task would still be small",
+  "the replacement rule drops trajectories truncated at the OpenHands 100-iteration cap, so the sample stays biased towards runs that finished"
+ ],
+ "status": "Machine-computed, unvalidated. No human has checked any prediction."
+}
