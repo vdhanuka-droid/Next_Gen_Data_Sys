@@ -1,0 +1,103 @@
+{
+  "schema": "pilot.next_call_prediction_rules.v1",
+  "name": "next_call_prediction",
+  "recorded": "2026-11-28",
+  "recorded_before_fetch": "Written and committed, with the drawn offsets, before any new trace was fetched or inspected, and before any predictor was fitted or tested.",
+  "purpose": "Offline study: at every point where the agent acts after a tool result, predict the next tool call from the preceding history only, with two rule-based predictors. Measures how often a guess is exactly right and usable.",
+  "not_a_speedup": "This is a prediction-accuracy study. It involves no live agent, no model and no execution, measures no latency, and must not be presented as a measured speed-up. Nothing here is validated by a human.",
+  "no_model": "Both predictors are deterministic rules. No LLM is called at any stage.",
+
+  "population": {
+    "existing": "The 32 coding traces already used in the audit: the 8 original 'main' traces (config/audit/annotation_sample_manifest.json) and the 24 'evaluated' expansion-1 traces (config/audit/manifest_expansion1.json).",
+    "new": "60 further coding traces drawn here.",
+    "excluded": "The 8 reserved calibration traces (2 original: coding-o49437, coding-o26601; 6 expansion: coding-o26117, coding-o47099, coding-o35572, coding-o42239, coding-o15643, coding-o62751) stay reserved and are NOT used.",
+    "total_target": 92
+  },
+
+  "trace_selection": {
+    "rule": "The committed coding rule continued, prefix-consistent: draws = random.Random(20261102).sample(range(67074), k) on CPython 3.12.0. draws[0:10] are the original 10, draws[10:40] the expansion-1 30, and draws[40] = 64500 was already consumed as expansion-1's replacement for offset 497. The 60 new traces are therefore the next 60 unused draws, draws[41:101], in draw order.",
+    "dataset_revision_check": "Fetch only if the live revision of nebius/SWE-rebench-openhands-trajectories equals the pinned 35455389ab51bf5e2306bfd436ef72d0f98bf882.",
+    "eligibility_and_replacement": "Unchanged replacement rule: replace a trace only if it cannot be retrieved, cannot be parsed, or fails pilot.audit.usable (missing task context, missing tool result, unparseable arguments). Replacements are the next unused draws of the same generator, in order. Failed, unresolved and short traces are kept.",
+    "no_overlap": "Asserted against every offset drawn so far, replacements included."
+  },
+
+  "decision_points": {
+    "definition": "One decision point per assistant event that follows at least one tool result, i.e. every point at which the agent acts after seeing a tool result. The first assistant response (which follows the user task, not a tool result) is excluded.",
+    "target": "The FIRST tool call of that assistant response, as (tool type, arguments). If the response contains no tool call, the target is the sentinel NO_CALL; such points are kept, not dropped.",
+    "visible_history": "Everything strictly before the decision point: the task text, all earlier assistant texts and tool calls, and all earlier tool results. Nothing at or after the decision point is visible to a predictor.",
+    "in_progress_check": "At each decision point it is asserted that every tool call issued earlier already has its result event earlier too, so no step is still in progress."
+  },
+
+  "split": {
+    "rule": "By trace, seeded: shuffle the 92 trace ids in selection order with random.Random(derive(20261128, 'coding', 'prediction-split')) (derive as in pilot.audit_stage.derive); the first 70% rounded down (64) are train, the remaining 28 are test.",
+    "committed_before_use": "The resolved split is written to config/audit/prediction_split.json and committed before any predictor is fitted or evaluated.",
+    "train_use": "Predictor (a)'s transition table is counted on train decision points only. Predictor (b) learns nothing. No statistic is read off the test split before the split is committed."
+  },
+
+  "tool_type": {
+    "rule": "tool_type = tool_name, plus ':' + arguments['command'] when tool_name == 'str_replace_editor'. Observed types: execute_bash, str_replace_editor:view, str_replace_editor:create, str_replace_editor:str_replace, think, finish, task_tracker. The target sentinel NO_CALL is its own type."
+  },
+
+  "predictors": {
+    "a_transition": {
+      "rule": "Let prev_type be the tool type of the call whose result is the last tool result before the decision point. Predict the (tool_type, arguments) pair most frequently observed in TRAIN as the target of a decision point with that prev_type; ties broken by the lexicographically smallest (tool_type, normalized arguments).",
+      "abstains_when": "prev_type was never seen in train.",
+      "note": "This predictor is a tool-type model. It is required to emit complete arguments so that exact-call accuracy is defined for it; those arguments come from the train majority and are expected to match almost never. Its tool-type accuracy is the informative number."
+    },
+    "b_output_copy": {
+      "rule": "Scan the text of the last tool result before the decision point for file paths, in text order, with the regex (?<![\\w/.+-])((?:/)?(?:[\\w.+-]+/)+[\\w.+-]+) ; discard a match whose basename has no '.' extension, and any match containing '://' or starting with 'http'. Strip a trailing ':<digits>' (grep line numbers) and trailing .,:;) characters. Take the FIRST surviving match. If it does not start with '/', prefix the workspace root. Predict str_replace_editor with arguments {command: 'view', path: <that path>}.",
+      "workspace_root": "The first substring matching /workspace/[\\w.+-]+ anywhere in the visible history; abstain if there is none and the path is relative.",
+      "abstains_when": "no surviving path match in the last tool result, or the last tool result has no text."
+    }
+  },
+
+  "argument_normalization": {
+    "committed_before_testing": true,
+    "rule": "Applied identically to predicted and actual calls. Drop keys whose value is null or the empty string. Strip leading/trailing whitespace from string values. For a 'path' value: collapse repeated '/' and remove a trailing '/'. For an execute_bash 'command' value: collapse runs of whitespace to a single space and strip. Every other value is compared as-is. Keys are sorted; the comparison is on json.dumps(args, sort_keys=True, separators=(',',':')).",
+    "nothing_is_ignored": "No argument key is excluded from the comparison. In particular a predicted view without view_range does NOT match an actual view with view_range. A supplementary path-only agreement count is reported separately as a diagnostic and is never the headline number."
+  },
+
+  "correct": {
+    "tool_type_correct": "predicted tool_type == actual tool_type",
+    "exact_correct": "tool_type_correct AND normalized arguments equal"
+  },
+
+  "usable_flag": {
+    "definition": "A prediction is usable only if all three hold.",
+    "read_only": "Either tool_type == str_replace_editor:view, or tool_type == execute_bash and the normalized command is a single simple command (no ';', '&&', '||', '|', '>', '<', '`', '$(' ) whose first token is in {ls, cat, head, tail, grep, rg, egrep, fgrep, find, wc, which, pwd, echo, file, stat, tree}. Everything else, including every write, every other bash command and NO_CALL, is not read-only. This is deliberately conservative and will undercount.",
+    "arguments_available": "Every string value of the normalized arguments appears as a substring of the concatenated visible history (task text, assistant texts, tool results) strictly before the decision point; a path built as <workspace root>/<relative> counts as available if both parts appear.",
+    "no_in_progress_dependency": "Satisfied by construction at these decision points (see decision_points.in_progress_check) and asserted per point rather than assumed."
+  },
+
+  "cost_tag": {
+    "committed_before_testing": true,
+    "applies_to": "the ACTUAL next call at each decision point",
+    "cheap": "tool_type == str_replace_editor:view, or execute_bash whose normalized command's first token is in {ls, cat, head, tail, grep, rg, egrep, fgrep, find, wc, which, pwd, echo, file, stat, tree} and which contains none of the expensive markers below.",
+    "expensive": "execute_bash whose normalized command contains any of: 'pytest', 'unittest', 'tox', 'nox', 'make ', 'pip install', 'npm ', 'yarn ', 'setup.py', 'cmake', 'cargo ', 'go test', 'mvn ', 'gradle', './configure'.",
+    "other": "everything else: writes (create, str_replace), think, finish, task_tracker, NO_CALL, and any bash command matching neither list. Reported, but the headline split is cheap vs expensive."
+  },
+
+  "metrics": {
+    "computed_on": "the TEST split only",
+    "per_predictor": [
+      "coverage = points with a prediction / all points",
+      "tool-type accuracy = tool_type_correct / points with a prediction",
+      "exact-call accuracy = exact_correct / points with a prediction",
+      "usable accuracy = (exact_correct AND usable) / points with a prediction",
+      "p = (exact_correct AND usable) / all points, i.e. coverage x usable accuracy, the fraction of decision points at which a usable guess would have been exactly right"
+    ],
+    "split_by": "the actual call's cost tag (cheap / expensive / other), with every denominator printed",
+    "also_reported": ["the target tool-type distribution", "the always-predict-the-majority-type baseline", "NO_CALL frequency", "the supplementary path-only agreement for predictor b"],
+    "no_curves": "No accuracy-vs-coverage curve and no threshold tuning: each predictor has one fixed abstention rule."
+  },
+
+  "order_of_operations": [
+    "1. commit these rules together with the drawn offsets (config/audit/selected_prediction60.json) - before any fetch",
+    "2. fetch and normalize the 60 new traces; apply the replacement rule if any is unusable",
+    "3. commit the resolved 92-trace set and the train/test split - before fitting anything",
+    "4. fit predictor (a) on train, evaluate both predictors on test, once",
+    "5. report"
+  ],
+  "retries": "network retries only; no outcome-based reruns, no predictor or rule changed after any test number is seen",
+  "status": "Machine-computed, unvalidated. No human has checked the predictions."
+}
