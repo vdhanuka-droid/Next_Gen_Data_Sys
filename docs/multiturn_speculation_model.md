@@ -1,0 +1,101 @@
+# Modeled multi-turn speculation over 392 offline traces
+
+**Every number in this document is MODELED, not measured.** No tool was executed, no agent was
+run and no latency was measured. Each second here is an arithmetic product of a trace's text and
+the duration table in `config/audit/multiturn_model_rules.json`, committed before any trace was
+scored (`8e7265e`). The traces carry no timing of their own — every normalized trace records
+`timing.available: false`, "source records no timestamps or durations" — which is why this is a
+model and not a measurement. Machine-generated and unvalidated.
+
+## What was modeled
+
+392 traces: the 92-trace prediction population plus the 300 held-out open-arm traces, no overlap.
+23 936 tool calls, 23 544 decision-point windows.
+
+At every decision point of the frozen rule, the thinking window before a call is that assistant
+turn's output tokens divided by the generation rate, and the call's tool time is its duration
+class. A speculative launch starts at the beginning of that window, so it saves
+`min(thinking, tool)`.
+
+**Inputs, measured not assumed:** generation rate 10.73 tokens/s (median of 90 measured
+speculation trials; min 6.65, max 11.42); 3.7541 chars per token (exact qwen3:8b counts on 300
+seeded turns drawn from all 23 937 turns); duration classes from this project's own runs, with
+`other` carrying a stated default and no measurement.
+
+## Result at the headline grid point (middle table, 10.73 tokens/s)
+
+| | seconds | share of baseline |
+|---|---|---|
+| **Modeled baseline** | **506 376 s** (140.7 h) | 100 % |
+|  — generation | 495 257 s | **97.80 %** |
+|  — tool execution | 11 119 s | **2.20 %** |
+| Committed oracle (a) | 6 s | 0.00 % |
+| Unconstrained oracle (amendment 1) | 8 752 s | **1.73 %** |
+| Unconstrained oracle, read-only only | 3 s | 0.00 % |
+| Predictors (b), repeat-last + output-copy | **0.11 s** | **0.000 %** |
+
+Predictor detail: repeat-last-command **0 hits, 0 s**; output-copy **283 hits, 0.11 s** across all
+392 traces. 151 of 392 traces have no predictor saving at all.
+
+## The ceiling, and why it is low
+
+**Tool execution is 2.20 % of modeled task time.** Overlapping tools with thinking cannot save
+more than that, whatever predicts them. The unconstrained oracle captures 78.7 % of all tool time
+— it hides nearly everything there is to hide — and that still comes to 1.73 % of the task.
+
+The committed oracle is lower still, and degenerately so. It may launch a call only if every
+string value of its arguments already appeared in the visible history. Measured on the data, that
+test passes for **98.9 % of editor views and 0.0–1.3 % of every bash class**: a shell command is
+composed fresh each time, so its exact text has never been seen before. The committed oracle can
+therefore only launch file views, which the measured table prices at 0.4 ms. That is why
+amendment 1 adds the unconstrained bound — recorded in the rules after the fact, with the
+committed figure kept as the headline rather than replaced.
+
+**Safe speculation saves nothing, for a structural reason.** Restricted to the frozen read-only
+allowlist the oracle saves 3 s of 506 376 s. Read-only calls are precisely the cheap ones; the
+expensive calls are test runs, which the usable rule forbids. This is the project's central
+finding restated in time units rather than hit rates.
+
+## Sensitivity grid
+
+Saving as a share of modeled baseline. Committed oracle first, unconstrained in brackets.
+
+| duration level | 6.65 tok/s | 10.73 tok/s | 11.42 tok/s |
+|---|---|---|---|
+| low | 0.00 % (0.14 %) | 0.00 % (0.22 %) | 0.00 % (0.24 %) |
+| **middle** | 0.00 % (1.27 %) | **0.00 % (1.73 %)** | 0.00 % (1.78 %) |
+| high | 0.01 % (5.05 %) | 0.01 % (5.43 %) | 0.01 % (5.44 %) |
+
+The predictor saving is 0.11 s at every one of the nine grid points: its only hits are editor
+views, and the view duration is a single measured value, so no grid axis moves it.
+
+Per-trace unconstrained-oracle share at the headline point: median 1.75 %, range 0.27 %–7.25 %.
+
+## How much rests on the `other` default
+
+`other` is **5 747 of 23 936 calls (24.0 %)** — `python <script>.py` reproduction scripts, `git`
+commands, `pip install`, `rm`, interrupts — and it has no measurement behind it.
+
+| duration level | `other` share of modeled tool time | `other` share of unconstrained oracle saving |
+|---|---|---|
+| low | 4.3 % | 4.3 % |
+| middle | 6.2 % | 7.9 % |
+| high | 31.4 % | **66.3 %** |
+
+At the middle table the result barely depends on the guess. **The high row is two-thirds guess**
+and should not be quoted on its own.
+
+## Limitations
+
+- Modeled, not measured. Do not present any figure here as a speed-up.
+- The generation rate is qwen3:8b on one Mac. The traces' own agent was a different model on
+  different hardware at an unknown rate, almost certainly faster. A faster generator shrinks both
+  the baseline and the thinking windows, so the share does not simply rescale; the grid spans only
+  the measured range and does not answer this.
+- The chars-per-token ratio is qwen3:8b's tokenizer applied to text another model generated. Turn
+  level ratios vary (p10 3.04, p90 4.20); a single pooled ratio of 3.7541 is used.
+- The duration table has 7 classes with 1–7 measurements each, from two repositories.
+- 24 % of calls carry a stated default, quantified above.
+- The trace population is biased towards runs that finished: the frozen replacement rule drops
+  trajectories truncated at the 100-iteration cap.
+- No human has checked any of this.

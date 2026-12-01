@@ -141,8 +141,10 @@ def model_trace(n: dict, rules: dict, level: str, rate: float) -> dict:
 
     pts = enrich(n)
     windows = oracle = oracle_ro = pred_rep = pred_copy = 0.0
+    oracle_unc = oracle_unc_ro = 0.0
     n_windows = n_oracle = n_oracle_ro = n_rep = n_copy = 0
-    other_tool_s = other_oracle = 0.0
+    n_unc_ro = 0
+    other_tool_s = other_oracle = other_unc = 0.0
     for p in pts:
         if p["target_type"] == NO_CALL:
             continue
@@ -152,6 +154,14 @@ def model_trace(n: dict, rules: dict, level: str, rate: float) -> dict:
         windows += W
         if cl == "other":
             other_tool_s += T
+        # amendment 1: the unconstrained upper bound - every call overlapped with its own
+        # thinking window, with no availability test. Supplementary, never the headline.
+        oracle_unc += min(W, T)
+        if cl == "other":
+            other_unc += min(W, T)
+        if read_only(p["target_type"], p["target_args"]):
+            oracle_unc_ro += min(W, T)
+            n_unc_ro += 1
         if available(p["target_args"], p["chunks"], p["ws_root"]):
             oracle += min(W, T)
             n_oracle += 1
@@ -181,10 +191,14 @@ def model_trace(n: dict, rules: dict, level: str, rate: float) -> dict:
             "calls_by_class": by_class, "n_windows": n_windows, "window_s_total": windows,
             "oracle_saving_s": oracle, "n_oracle_launches": n_oracle,
             "oracle_readonly_saving_s": oracle_ro, "n_oracle_readonly_launches": n_oracle_ro,
+            "oracle_unconstrained_saving_s": oracle_unc,
+            "oracle_unconstrained_readonly_saving_s": oracle_unc_ro,
+            "n_oracle_unconstrained_readonly_launches": n_unc_ro,
             "predictor_repeat_last_s": pred_rep, "n_hits_repeat_last": n_rep,
             "predictor_output_copy_s": pred_copy, "n_hits_output_copy": n_copy,
             "predictor_saving_s": pred_rep + pred_copy, "n_hits_total": n_rep + n_copy,
             "other_class_tool_s": other_tool_s, "other_class_oracle_s": other_oracle,
+            "other_class_unconstrained_oracle_s": other_unc,
             "other_shapes": other_shapes}
 
 
@@ -210,6 +224,11 @@ def run(rules: dict, out_dir: Path) -> dict:
                 "oracle_readonly_saving_s_total": sum(r["oracle_readonly_saving_s"] for r in rows),
                 "oracle_readonly_share": sum(r["oracle_readonly_saving_s"] for r in rows) / tot_b if tot_b else None,
                 "n_oracle_readonly_launches_total": sum(r["n_oracle_readonly_launches"] for r in rows),
+                "oracle_unconstrained_saving_s_total": sum(r["oracle_unconstrained_saving_s"] for r in rows),
+                "oracle_unconstrained_share": sum(r["oracle_unconstrained_saving_s"] for r in rows) / tot_b if tot_b else None,
+                "oracle_unconstrained_readonly_saving_s_total": sum(r["oracle_unconstrained_readonly_saving_s"] for r in rows),
+                "oracle_unconstrained_readonly_share": sum(r["oracle_unconstrained_readonly_saving_s"] for r in rows) / tot_b if tot_b else None,
+                "n_oracle_unconstrained_readonly_launches_total": sum(r["n_oracle_unconstrained_readonly_launches"] for r in rows),
                 "predictor_saving_s_total": tot_p, "predictor_share": tot_p / tot_b if tot_b else None,
                 "predictor_repeat_last_s_total": sum(r["predictor_repeat_last_s"] for r in rows),
                 "predictor_output_copy_s_total": sum(r["predictor_output_copy_s"] for r in rows),
@@ -223,6 +242,7 @@ def run(rules: dict, out_dir: Path) -> dict:
                     [r["predictor_saving_s"] / r["modeled_baseline_s"] for r in rows if r["modeled_baseline_s"]]),
                 "other_class_tool_s_total": sum(r["other_class_tool_s"] for r in rows),
                 "other_class_oracle_s_total": sum(r["other_class_oracle_s"] for r in rows),
+                "other_class_unconstrained_oracle_s_total": sum(r["other_class_unconstrained_oracle_s"] for r in rows),
             })
     calls_by_class, other_shapes = {}, {}
     for r in per_trace_mid:
@@ -249,15 +269,20 @@ def main(argv=None) -> int:
     h = res["headline"]
     print(f"MODELED estimate over {res['n_traces']} traces. No tool executed.")
     print(f"calls by duration class: {res['calls_by_class']}")
-    print(f"\n{'level':8s} {'tok/s':>6s} {'baseline_s':>12s} {'oracle_s':>11s} {'oracle%':>8s} "
-          f"{'pred_s':>9s} {'pred%':>7s} {'hits':>6s}")
+    print(f"\n{'level':8s} {'tok/s':>6s} {'baseline_s':>12s} {'committed':>11s} {'cmtd%':>7s} "
+          f"{'uncons':>10s} {'unc%':>7s} {'unc_RO':>9s} {'uncRO%':>7s} {'pred_s':>8s} {'pred%':>7s}")
     for g in res["grid"]:
         mark = " <-" if (g["duration_level"] == h["duration_level"]
                          and g["tokens_per_s"] == h["tokens_per_s"]) else ""
         print(f"{g['duration_level']:8s} {g['tokens_per_s']:6.2f} {g['modeled_baseline_s_total']:12.0f} "
-              f"{g['oracle_saving_s_total']:11.0f} {100*g['oracle_share']:7.2f}% "
-              f"{g['predictor_saving_s_total']:9.1f} {100*g['predictor_share']:6.3f}% "
-              f"{g['n_hits_repeat_last_total']+g['n_hits_output_copy_total']:6d}{mark}")
+              f"{g['oracle_saving_s_total']:11.0f} {100*g['oracle_share']:6.2f}% "
+              f"{g['oracle_unconstrained_saving_s_total']:10.0f} {100*g['oracle_unconstrained_share']:6.2f}% "
+              f"{g['oracle_unconstrained_readonly_saving_s_total']:9.0f} "
+              f"{100*g['oracle_unconstrained_readonly_share']:6.2f}% "
+              f"{g['predictor_saving_s_total']:8.2f} {100*g['predictor_share']:6.3f}%{mark}")
+    print("\ncommitted oracle = the pre-registered rule (arguments-available test).")
+    print("uncons / unc_RO  = amendment 1, supplementary upper bounds, added after the committed")
+    print("                   oracle proved degenerate. Not the headline.")
     return 0
 
 

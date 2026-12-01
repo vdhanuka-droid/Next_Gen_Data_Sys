@@ -147,5 +147,16 @@
   "3. run the model once over all 392 traces at all 9 grid points",
   "4. report, labelling every number modeled"
  ],
- "retries": "none; the table is not changed after any result is seen"
+ "retries": "none; the table is not changed after any result is seen",
+ "amendments": [
+  {
+   "id": 1,
+   "date": "2026-11-30",
+   "applies_from": "the first scoring run; nothing else is changed",
+   "reason": "The committed oracle (a_oracle) requires every string value of a call's arguments to have already appeared in the visible history. Measured on the data, that test passes for 98.9% of editor views and for 0.0-1.3% of every bash class, because a shell command is composed fresh each time and its exact text has never been seen before. The committed oracle can therefore only ever launch file views, which the measured table prices at 0.4 ms, so it is degenerate: it reports ~0.00% of baseline by construction rather than as a finding about speculation.",
+   "change": "Two supplementary figures are reported alongside: oracle_unconstrained (every call overlapped with its own thinking window, no availability test) and oracle_unconstrained_readonly (the same, restricted to the frozen read-only allowlist). These bound what perfect prediction could win.",
+   "does_not_change": "The committed oracle stays the headline and its number is reported unchanged. The duration table, the token calibration, the generation rate, the predictors, the grid and the decision-point rule are all untouched.",
+   "honesty_note": "This amendment was written AFTER seeing that the committed oracle returned ~0.00%. It is recorded here rather than folded silently into the rule."
+  }
+ ]
 }
