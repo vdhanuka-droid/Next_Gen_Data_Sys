@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import ssl
 import threading
 import time
 import urllib.parse
@@ -31,6 +32,16 @@ SEARCH_LIMIT = 10
 EXTRACT_CHARS = 6000          # committed truncation of a page body handed to the model
 
 
+def ssl_context() -> ssl.SSLContext:
+    """Verified TLS. This Python framework build ships no root store, so certifi's bundle is used
+    when present; verification is never disabled."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def user_agent() -> str:
     contact = os.environ.get("WIKI_UA_CONTACT", "").strip()
     base = "wiki-prefetch-research/0.1"
@@ -41,14 +52,19 @@ def user_agent() -> str:
 class Client:
     """Shared across the agent and any prefetcher, so the concurrency cap is global."""
 
-    def __init__(self, cache: Optional[Path] = None, use_cache: bool = True):
+    def __init__(self, cache: Optional[Path] = None, read_cache: bool = False,
+                 write_cache: bool = True):
         self.sem = threading.Semaphore(MAX_CONCURRENT)
         self.lock = threading.Lock()
         self.last_start = 0.0
         self.cache = cache or CACHE
-        self.use_cache = use_cache
+        # Timed runs must never be served from the cache, or a repeated fetch would be
+        # recorded as free. Reads are opt-in; writes make the bodies available for the later
+        # byte-identity check at no extra request.
+        self.read_cache, self.write_cache = read_cache, write_cache
         self.cache.mkdir(parents=True, exist_ok=True)
         self.ua = user_agent()
+        self.ssl = ssl_context()
         self.n_requests = 0
         self.n_cache_hits = 0
 
@@ -63,7 +79,7 @@ class Client:
         params = {**params, "format": "json", "formatversion": "2"}
         key = self._key(params)
         cached = self.cache / f"{key}.json"
-        if self.use_cache and cached.exists():
+        if self.read_cache and cached.exists():
             rec = json.loads(cached.read_text())
             rec["from_cache"] = True
             rec["wall_s"] = 0.0
@@ -86,7 +102,7 @@ class Client:
                     "User-Agent": self.ua, "Accept": "application/json",
                     "Accept-Encoding": "gzip, deflate"})
                 try:
-                    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+                    with urllib.request.urlopen(req, timeout=TIMEOUT_S, context=self.ssl) as r:
                         raw = r.read()
                         if r.headers.get("Content-Encoding") == "gzip":
                             import gzip
@@ -111,7 +127,7 @@ class Client:
 
         rec = {"body": raw.decode("utf-8", "replace"), "status": status, "bytes": len(raw),
                "sha256": hashlib.sha256(raw).hexdigest(), "from_cache": False, "wall_s": wall}
-        if self.use_cache and status == 200:
+        if self.write_cache and status == 200:
             cached.write_text(json.dumps({k: rec[k] for k in
                                           ("body", "status", "bytes", "sha256")}))
         return rec
