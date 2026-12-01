@@ -1,0 +1,45 @@
+{
+ "schema": "pilot.multiturn_speed_sweep_rules.v1",
+ "name": "multiturn_speed_sweep",
+ "recorded": "2026-11-30",
+ "extends": "config/audit/multiturn_model_rules.json (commit 8e7265e, amendment 1 in cedca34)",
+ "status": "MODELED, NOT MEASURED. No tool is executed, no agent is run, no latency is measured. Machine-generated and unvalidated.",
+ "purpose": "The modeled estimate found tool execution to be 2.20 % of task time at the one generation speed this project has measured, 10.73 tokens/s on a local qwen3:8b. That share is a function of generation speed: a faster generator shrinks the thinking time without changing the tool time. This sweep asks how the ceiling moves as the generator gets faster.",
+ "unchanged": {
+  "duration_table": "config/audit/multiturn_model_rules.json, byte-identical, not re-derived",
+  "token_calibration": "3.7541 chars per token, unchanged",
+  "decision_points": "the frozen rule, unchanged",
+  "predictors": "repeat-last-command and output-copy, unchanged",
+  "duration_level": "middle only; the low and high rows are not re-run",
+  "population": "the same 392 traces"
+ },
+ "sweep": {
+  "tokens_per_s": [10.73, 25, 50, 100, 200],
+  "measured_range": [6.65, 11.42],
+  "measured_point": 10.73,
+  "labelling_rule": "Every speed above 11.42 tokens/s is EXTRAPOLATION OUTSIDE THE MEASURED RANGE and must be labelled as such wherever it appears: in the report table, in the plot and in the summary JSON, which carries an `extrapolated` flag per row.",
+  "what_varies": "Only the generation rate. Thinking time is tokens/rate, so it scales as 1/rate; tool time is fixed by the duration table and does not move. Nothing else in the model changes.",
+  "no_new_measurement": "No new timing is taken. The speeds above the measured range are arithmetic, not observations, and the project has no evidence that qwen3:8b or the traces' own agent runs at them."
+ },
+ "metrics_per_speed": [
+  "modeled baseline total, seconds",
+  "tool share of modeled baseline",
+  "unconstrained-oracle saving, seconds and share of baseline",
+  "read-only-oracle saving, seconds and share of baseline",
+  "predictor saving (repeat-last + output-copy), seconds and share of baseline"
+ ],
+ "oracle_definitions": "Unchanged from the parent rules. The committed oracle (arguments-available test) is reported too, but amendment 1 established that it is degenerate: it can only launch editor views. The unconstrained oracle is the upper bound and stays labelled a supplement.",
+ "plot": {
+  "content": "tool share of modeled baseline, and unconstrained-oracle saving as a share of baseline, both against tokens per second",
+  "format": "hand-written SVG, standard library only",
+  "no_new_dependency": "matplotlib is not installed and is not added; the project rule is to avoid unnecessary dependencies",
+  "must_mark": "the measured range and the measured point, with the extrapolated region visually distinct"
+ },
+ "order_of_operations": [
+  "1. commit this plan - before the sweep is run",
+  "2. run the sweep once over all 392 traces at the five speeds",
+  "3. draw the plot from the produced numbers",
+  "4. report, labelling every number modeled and every speed above 11.42 extrapolated"
+ ],
+ "retries": "none; no value is changed after any result is seen"
+}
