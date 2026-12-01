@@ -11,3 +11,6 @@ reports/
 *.gguf
 external/
 .claude/settings.local.json
+
+# wiki prefetch experiment (new domain, branch wiki-prefetch)
+external/wiki/
