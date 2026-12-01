@@ -85,6 +85,40 @@ commands, `pip install`, `rm`, interrupts — and it has no measurement behind i
 At the middle table the result barely depends on the guess. **The high row is two-thirds guess**
 and should not be quoted on its own.
 
+## Generation-speed sweep
+
+Plan committed before running: `config/audit/multiturn_speed_sweep.json` (`0d80a58`). The duration
+table, token calibration, decision-point rule and predictors are unchanged; only the generation
+rate varies, on the middle duration row. **Every speed above 11.42 tokens/s is extrapolation
+outside the measured range** — arithmetic, not observation. This project has measured no generator
+faster than 11.42 tokens/s.
+
+![Modeled tool share and oracle saving against generation speed](multiturn_speed_sweep.svg)
+
+| tokens/s | | baseline | tool share | oracle | oracle share | read-only oracle | predictors |
+|---|---|---|---|---|---|---|---|
+| **10.73** | measured | 506 376 s | **2.20 %** | 8 752 s | **1.73 %** | 3.2 s (0.001 %) | 0.11 s |
+| 25 | *extrapolated* | 223 684 s | 4.97 % | 5 636 s | 2.52 % | 3.2 s (0.001 %) | 0.11 s |
+| 50 | *extrapolated* | 117 401 s | 9.47 % | 4 035 s | 3.44 % | 3.2 s (0.003 %) | 0.11 s |
+| 100 | *extrapolated* | 64 260 s | 17.30 % | 2 665 s | 4.15 % | 3.2 s (0.005 %) | 0.11 s |
+| 200 | *extrapolated* | 37 690 s | **29.50 %** | 1 798 s | **4.77 %** | 3.2 s (0.008 %) | 0.11 s |
+
+**A faster generator makes tool time matter more and speculation help less.** Tool execution rises
+from 2.20 % of task time to 29.50 %, a thirteenfold increase. The oracle's saving does not follow
+it: in seconds it *falls*, from 8 752 s to 1 798 s, and as a share it climbs only from 1.73 % to
+4.77 %.
+
+The reason is the quantity being maximised. A speculative launch saves `min(thinking, tool)`, and
+the thinking window is exactly what speed shrinks. At 10.73 tokens/s the windows are long enough
+to hide 78.7 % of all tool time; at 200 tokens/s they are short, so most of each tool call sticks
+out past the end of the window no matter how perfectly it was predicted. Speculating during
+thinking time is bounded by how long the model thinks, and the faster models get, the less room
+there is to hide work inside that gap.
+
+The read-only oracle (3.2 s) and the predictors (0.11 s) are flat across the whole sweep. Their
+calls are editor views priced at 0.4 ms, so `min(thinking, tool)` is the tool term at every speed
+and the generation rate never enters.
+
 ## Limitations
 
 - Modeled, not measured. Do not present any figure here as a speed-up.
