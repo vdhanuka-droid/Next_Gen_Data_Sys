@@ -1,0 +1,142 @@
+{
+ "name": "speculation_qwen17",
+ "created": "2026-11-30",
+ "stage": "speculation phase, model-size follow-up",
+ "kind": "controlled execution experiment; conditions C and D only, same harness, smaller model",
+ "question": "The modeled sweep predicted that a faster generator leaves LESS room for speculation, because a launch saves min(thinking, tool) and speed shrinks the thinking window. That prediction is arithmetic on untimed traces. This runs it: the same two tasks on the same machine with qwen3:1.7b instead of qwen3:8b, which should generate faster and think for less time. If the modeled mechanism is right, D - C should shrink relative to the 8B result and the tool share of task time should rise.",
+ "prediction_before_running": "Stated before any trial: 1.7B generates faster, so the first-turn duration falls, the tool share of task time rises, and the D - C saving shrinks in seconds. The direction is what is being tested; no threshold is pre-set, and nothing is retried on the outcome.",
+ "inherits_tasks_from": "config/execution_plans/speculation_D.json",
+ "inherited_unchanged": [
+  "the tasks, their text, bench plans and experiment directories",
+  "the speculative commands, byte-identical: the task entry is read from the frozen plan at run time",
+  "system prompts, tool schemas and the concurrent executor (limit 2)",
+  "the argument normalization rule, the state-validity rule and the correctness check",
+  "amendment 1: process groups, termination after total_latency_s is taken, pre-trial stray checks"
+ ],
+ "the_only_change": {
+  "what": "the model, qwen3:8b -> qwen3:1.7b (digest 8f68893c685c, pulled 2026-11-30)",
+  "settings_identical": "think off, temperature 0, seed 300, num_ctx 24576, num_predict 2048, keep_alive 30m - byte-identical to the 8B base plans",
+  "base_plans": {
+   "checkov": "config/execution_plans/e2e_o54347_p054_qwen17.json",
+   "aws-cli-long": "config/execution_plans/e2e_aws-cli-unit-vs-functional-docs_qwen17.json"
+  },
+  "harness": "pilot/spec_agent.py unchanged; no code is modified for this run"
+ },
+ "conditions": {
+  "C": {
+   "definition": "unchanged: batching system prompt, concurrent executor (limit 2), nothing speculated. Re-run inside these blocks; the qwen3:8b C trials are NOT reused - different model, different day.",
+   "executor": "concurrent, limit 2"
+  },
+  "D": {
+   "definition": "unchanged: both of the task's speculative calls launched concurrently at task start, before the first model request.",
+   "executor": "concurrent, limit 2"
+  },
+  "not_run": "D-miss and D-miss-cancel are out of scope here."
+ },
+ "smoke_conditions": [
+  "C",
+  "D"
+ ],
+ "smoke_gate": {
+  "rule": "One smoke trial per condition per task (4 trials) BEFORE any block is run. The gate passes for a task only if, in BOTH of its smoke trials, the model calls both required tools and the automatic answer check reports the correct counts (both_suites_ran and success_auto true).",
+  "on_failure": "STOP for that task. Do not run its blocks, do not adjust the prompt, the settings or the model, and do not retry. Report the failure as the result.",
+  "rationale": "A 1.7B model may be too small to drive this tool protocol at all. That is a legitimate finding and must not be papered over by tuning."
+ },
+ "schedule_rule": "one shared random.Random(20261130); for each of 5 blocks per task, shuffle ['C','D']. checkov's blocks are drawn first, then aws-cli-long's.",
+ "tasks": {
+  "checkov": {
+   "runs_subdir": "spec_qwen17/checkov",
+   "base_plan": "config/execution_plans/e2e_o54347_p054_qwen17.json",
+   "schedule": {
+    "warmups": [
+     "C",
+     "D"
+    ],
+    "seed": 20261130,
+    "blocks_rule": "see schedule_rule",
+    "blocks": [
+     [
+      "D",
+      "C"
+     ],
+     [
+      "D",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "C",
+      "D"
+     ]
+    ]
+   }
+  },
+  "aws-cli-long": {
+   "runs_subdir": "spec_qwen17/aws-cli-long",
+   "base_plan": "config/execution_plans/e2e_aws-cli-unit-vs-functional-docs_qwen17.json",
+   "schedule": {
+    "warmups": [
+     "C",
+     "D"
+    ],
+    "seed": 20261130,
+    "blocks_rule": "see schedule_rule",
+    "blocks": [
+     [
+      "D",
+      "C"
+     ],
+     [
+      "D",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "C"
+     ],
+     [
+      "D",
+      "C"
+     ]
+    ]
+   }
+  }
+ },
+ "limits": {
+  "max_model_requests_per_trial": 8,
+  "model_request_timeout_s": 600,
+  "tool_timeout_s": 300
+ },
+ "metrics": {
+  "headline": "paired within-block D - C, median over the 5 blocks, per task",
+  "also": [
+   "tokens per second (tokens_per_s_trial, per condition)",
+   "first-turn duration (requests[0].wall_s, per condition)",
+   "tool share of task time (tool_wall_s_sum and the union tool span over total_latency_s)",
+   "reported next to the qwen3:8b figures from docs/speculation_D_results.md"
+  ],
+  "n_caveat": "5 blocks per task, one machine, one model pair. Smaller than the 10-block runs it is compared with; the comparison is directional, not a significance test."
+ },
+ "integrity": {
+  "runs_once": "spec_agent refuses to write into an existing trials.jsonl; no condition-dependent reruns, failed trials preserved",
+  "no_tuning": "no prompt, setting, command or rule is changed after any result is seen",
+  "not_measured_elsewhere": "this measures this machine and these two tasks only"
+ },
+ "order_of_operations": [
+  "1. commit this plan and the two derived base plans - before any trial",
+  "2. smoke: one C and one D per task; apply the gate",
+  "3. if the gate passes, 5 blocks per task",
+  "4. report against the qwen3:8b results"
+ ]
+}
