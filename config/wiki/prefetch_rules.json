@@ -5,7 +5,6 @@
  "separate_from": "the coding experiments. New domain, own branch (wiki-prefetch), own directories (config/wiki, docs/wiki, pilot/wiki, external/wiki). Nothing in the frozen coding work is read, written or re-run by this experiment.",
  "question": "A research agent searches Wikipedia, then opens a page. The search result is visible before the agent decides. Does prefetching the top search hits during the agent's thinking time save wall-clock time, and how often is the page the agent opens one of the hits that were prefetched?",
  "why_this_domain": "The coding experiments found speculation bounded by two things: the usable (read-only) calls were the cheap ones, and the exact-argument matching rule was brittle. Page fetches are read-only by nature and are keyed by a title that appears verbatim in the preceding search result, so this domain removes both obstacles by construction. If speculation does not pay here it is unlikely to pay anywhere in this family.",
-
  "tasks": {
   "dataset": "HotpotQA dev, distractor setting (hotpot_dev_distractor_v1.json). Chosen over fullwiki because the dev distractor file is the standard release and carries the gold supporting titles, which are used only for reporting, never by the agent.",
   "n": 40,
@@ -14,7 +13,6 @@
   "step1_subset": "the FIRST TEN of the 40, in draw order. The remaining 30 are not touched in step 1.",
   "integrity": "The file's sha256 and record count are recorded on download. No question is swapped, skipped or replaced for any reason other than a retrieval failure, which would be logged and left in place."
  },
-
  "agent": {
   "model": "qwen3:8b, local Ollama, think off, temperature 0, seed 300, num_ctx 24576, num_predict 2048, keep_alive 30m - the same settings as the coding experiments so the generation profile is comparable",
   "tools": {
@@ -24,7 +22,6 @@
   "episode_cap": "15 tool calls; the episode ends at the cap and is recorded as capped",
   "answer": "the agent is asked for a short answer string, scored offline against the HotpotQA gold answer"
  },
-
  "api_etiquette": {
   "user_agent": "A descriptive User-Agent is sent on every request, as the Wikimedia User-Agent policy requires. The contact string is supplied by the operator at run time via the WIKI_UA_CONTACT environment variable and is NOT stored in this repository. No personal detail is hard-coded or committed.",
   "concurrency": "At most 2 concurrent requests to Wikimedia at any time, across both the agent's own calls and any prefetch, enforced by a single shared semaphore.",
@@ -33,12 +30,15 @@
   "caching": "every response is written to external/wiki/cache keyed by request, so a rerun of the analysis never re-requests anything",
   "no_write_operations": "read-only API calls only"
  },
-
  "step1": {
   "what": "BASELINE ONLY. 10 questions, no prefetching, nothing speculated.",
-  "logged_per_call": ["wall-clock start and end", "tool name and arguments",
-                      "the thinking window before the call: the generation time of the assistant turn that issued it",
-                      "fetch duration", "HTTP status, bytes, and the response sha256"],
+  "logged_per_call": [
+   "wall-clock start and end",
+   "tool name and arguments",
+   "the thinking window before the call: the generation time of the assistant turn that issued it",
+   "fetch duration",
+   "HTTP status, bytes, and the response sha256"
+  ],
   "computed_offline": [
    "the fraction of wiki_open calls whose title is the TOP 1 result of the immediately preceding wiki_search",
    "the same for the TOP 3",
@@ -48,29 +48,45 @@
   "opens_without_a_preceding_search": "counted and reported separately; they are not eligible for top-1 or top-3 and are excluded from those denominators, which are printed.",
   "stop": "Step 1 stops here and reports. Speculation is NOT run until the operator approves."
  },
-
  "step2_not_yet_authorized": {
   "status": "DESIGNED, NOT RUN. Nothing in this section executes until the operator approves step 1's numbers.",
-  "conditions": ["none: no prefetching",
-                 "prefetch: when a search returns, the top 3 titles are fetched in the background; a matching wiki_open is served from that cache, or waits if the fetch is still in flight; prefetches that do not match are cancelled when the agent issues its next call"],
+  "conditions": [
+   "none: no prefetching",
+   "prefetch: when a search returns, the top 3 titles are fetched in the background; a matching wiki_open is served from that cache, or waits if the fetch is still in flight; prefetches that do not match are cancelled when the agent issues its next call"
+  ],
   "order": "two conditions per question, order randomized per question with a committed seed, and position (first or second) recorded so the position effect can be reported",
   "byte_identity": "a prefetched body must be byte-identical to a direct fetch of the same title. The sha256 of every served body is compared against a direct fetch; any mismatch fails the trial loudly rather than being served.",
-  "reported": ["hit rate per open", "median paired time saved per task",
-               "share of task time spent fetching", "HotpotQA exact match and F1 per condition, which should agree",
-               "extra requests made by prefetching", "whether second-position runs were faster"]
+  "reported": [
+   "hit rate per open",
+   "median paired time saved per task",
+   "share of task time spent fetching",
+   "HotpotQA exact match and F1 per condition, which should agree",
+   "extra requests made by prefetching",
+   "whether second-position runs were faster"
+  ]
  },
-
  "integrity": {
   "status": "Machine-generated and unvalidated. No human has checked any answer or any trial.",
   "no_tuning": "no prompt, setting, tool, matching rule or threshold is changed after any result is seen",
   "preserve_failures": "failed, capped and wrong-answer episodes are kept and reported, never retried for a better outcome",
   "one_machine": "all timings are from one Mac and one local model; network timings depend on the operator's connection and on Wikimedia's load at the time, and are not reproducible elsewhere"
  },
-
  "order_of_operations": [
   "1. commit these rules - before the dataset is downloaded",
   "2. download the dev file, record its sha256 and record count, draw the 40 indices, commit the resolved sample",
   "3. run step 1 on the first 10, log everything",
   "4. report the step-1 numbers and STOP for approval"
- ]
+ ],
+ "addendum_before_running": {
+  "date": "2026-12-01",
+  "why": "Details the plan did not fix, written down before the first episode was run rather than chosen while looking at results.",
+  "search_limit": 10,
+  "extract_chars": "A page body handed to the model is truncated to the first 6000 characters of the plain-text extract, with the full length and a truncated flag recorded. num_ctx is 24576 tokens, so an untruncated article would overflow the context and the truncation point must be fixed in advance rather than tuned.",
+  "tool_result_cap": "A serialized tool result handed to the model is capped at 12000 characters.",
+  "system_prompt": "Committed in pilot/wiki/agent.py: the agent is told to search, then open by the exact title as it appeared in the search results, work in as few steps as it can, and finish with a single 'ANSWER: <short answer>' line and no tool call. It is never shown the gold answer or the gold supporting titles.",
+  "thinking_window_definition": "The window before a call is the WALL time of the model request that produced it, prompt evaluation included, because a prefetcher could start the instant the previous tool result was handed back. The pure generation time is recorded separately as thinking_gen_s, and both are reported.",
+  "user_agent_decision": "The operator chose a generic User-Agent with no personal contact: 'wiki-prefetch-research/0.1 (local research prototype; read-only; low volume)'. This is weaker than the Wikimedia policy prefers and is recorded as such. No personal detail is sent or stored.",
+  "cache": "Responses are cached under external/wiki/cache, which is gitignored. The cache is keyed by the exact request parameters. Step 1 runs against a cold cache; the cache exists so the offline analysis and any later byte-identity check cost no new requests.",
+  "dataset_host": "The official curtis.ml.cmu.edu host no longer resolves; the HuggingFace parquet export of the same split was used, with its sha256 recorded in the sample file."
+ }
 }
