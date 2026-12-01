@@ -1,0 +1,49 @@
+{
+ "schema": "pilot.multiturn_speed_sweep_rules.v2",
+ "name": "multiturn_speed_sweep_v2",
+ "recorded": "2026-11-30",
+ "extends": "config/audit/multiturn_model_rules.json (8e7265e, amendment 1 in cedca34) and config/audit/multiturn_speed_sweep.json (0d80a58)",
+ "status": "MODELED, NOT MEASURED. No tool is executed, no agent is run, no latency is measured. Machine-generated and unvalidated.",
+ "supersedes": "The v1 sweep covered 10.73, 25, 50, 100 and 200 tokens/s. This widens the range downwards, separates the four reported quantities, and adds the peak question. v1's numbers are not recomputed or changed; the same code produces them.",
+ "unchanged": {
+  "duration_table": "config/audit/multiturn_model_rules.json, byte-identical, not re-derived",
+  "token_calibration": "3.7541 chars per token, unchanged",
+  "decision_points": "the frozen rule, unchanged",
+  "predictors": "repeat-last-command and output-copy, unchanged",
+  "duration_level": "middle only",
+  "population": "the same 392 traces"
+ },
+ "sweep": {
+  "tokens_per_s": [2, 5, 10.73, 25, 50, 100, 200],
+  "measured_range": [6.65, 11.42],
+  "measured_point": 10.73,
+  "labelling_rule": "EXTRAPOLATION is any speed OUTSIDE 6.65-11.42 tokens/s, in either direction. 2 and 5 are below the measured range and 25, 50, 100 and 200 are above it; all six are extrapolation and are flagged as such in the report table, in the plot and per row in the summary JSON. Only 10.73 lies inside the measured range.",
+  "what_varies": "Only the generation rate. Thinking time is tokens/rate, so it scales as 1/rate; tool time is fixed by the duration table and does not move.",
+  "no_new_measurement": "No new timing is taken. Every speed but 10.73 is arithmetic, not an observation."
+ },
+ "reported_per_speed": {
+  "1_tool_share": "modeled tool execution time, in seconds and as a share of modeled baseline",
+  "2_overlap_ceiling": "the unconstrained oracle: sum over decision-point calls of min(thinking window before the call, tool time), in seconds and as a share of modeled baseline. No availability test and no read-only restriction.",
+  "3_overlap_ceiling_readonly": "the same sum restricted to calls on the frozen read-only allowlist, in seconds and as a share",
+  "4_predictor_saving": "repeat-last-command plus output-copy, exact and usable hits only, in seconds and as a share",
+  "also": "the committed oracle is carried along for continuity; amendment 1 established it is degenerate and it is not a headline."
+ },
+ "peak_question": {
+  "ask": "the generation speed at which quantity (2), as a share of baseline, is largest",
+  "expected_shape": "Stated before running: the share must fall to zero at both ends. As speed goes to zero the thinking windows dominate the baseline, so the share goes to zero; as speed goes to infinity the windows vanish, the saving min(thinking, tool) goes to zero with them, and the baseline tends to the fixed tool time, so the share goes to zero again. There is therefore an interior maximum.",
+  "procedure": "Report the maximum over the seven requested speeds. If the maximum sits at an endpoint of that grid, the interior maximum is located with a denser log-spaced scan of 60 points from 0.5 to 5000 tokens/s, reported separately and flagged extrapolation throughout. The dense scan is declared here, before running, so it is not a reaction to the result.",
+  "honesty": "A peak located outside the measured range is a property of this arithmetic, not a fact about any real agent."
+ },
+ "plot": {
+  "content": "quantity (2) in seconds and as a share of baseline, both against tokens per second, as two stacked panels sharing a log x-axis",
+  "format": "hand-written SVG, standard library only; matplotlib is not installed and is not added",
+  "must_mark": "the measured band 6.65-11.42 shaded and labelled, the measured point 10.73 marked, and the peak of the share panel marked"
+ },
+ "order_of_operations": [
+  "1. commit this plan - before the sweep is run",
+  "2. run the seven speeds over all 392 traces",
+  "3. if the share maximum is at a grid endpoint, run the declared dense scan",
+  "4. draw the plot, report, labelling every number modeled and every speed outside 6.65-11.42 extrapolated"
+ ],
+ "retries": "none; no value is changed after any result is seen"
+}
