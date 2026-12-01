@@ -1,0 +1,576 @@
+{
+ "schema": "pilot.wiki_question_sample.v1",
+ "recorded": "2026-12-01",
+ "rule": "random.Random(20261201).sample(range(7405), 40) on CPython 3.12, committed in config/wiki/prefetch_rules.json (82a1ef0) before this file was downloaded. Row order is the parquet's own order.",
+ "source": {
+  "dataset": "hotpotqa/hotpot_qa, distractor, validation",
+  "url": "https://huggingface.co/api/datasets/hotpotqa/hotpot_qa/parquet/distractor/validation/0.parquet",
+  "downloaded": "2026-12-01",
+  "records": 7405,
+  "sha256": "c20b638ca82b21d04fe12e14ff417ad05153d4d215a65de54497fca4e972f7c6"
+ },
+ "step1_subset": "draw_rank 0-9",
+ "gold_use": "gold_supporting_titles and answer are for offline reporting only; the agent never sees them",
+ "questions": [
+  {
+   "draw_rank": 0,
+   "row_index": 1161,
+   "id": "5a87ee7b55429938390d3eb6",
+   "question": "What is the former name of the team that Tom Shearn was supposed to start for?",
+   "answer": "Louisville RiverBats",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Louisville Bats",
+    "Tom Shearn"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 1,
+   "row_index": 7395,
+   "id": "5a7e040f5542990b8f503b13",
+   "question": "Who was born first, Bruce Conner or Nils Gaup?",
+   "answer": "Bruce Conner",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Bruce Conner",
+    "Nils Gaup"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 2,
+   "row_index": 2041,
+   "id": "5a8af05d55429950cd6afc1a",
+   "question": "Joe Ford played for which football club based out of Old Trafford?",
+   "answer": "Manchester United",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Joe Ford (footballer)",
+    "Manchester United F.C."
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 3,
+   "row_index": 1219,
+   "id": "5adc69ef554299438c868daf",
+   "question": "Are Kalenderhane Mosque and Galata Bridge both located in Istanbul?",
+   "answer": "yes",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Galata Bridge",
+    "Kalenderhane Mosque"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 4,
+   "row_index": 1913,
+   "id": "5ae3fec55542995dadf242a4",
+   "question": "Roxie Hart starred the entertainer and comedic actor who had what nickname?",
+   "answer": "The King of Chutzpah",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Phil Silvers",
+    "Roxie Hart (film)"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 5,
+   "row_index": 1582,
+   "id": "5ac46bb05542991943173983",
+   "question": "Are both Schweizerischer Niederlaufhund and Portuguese Podengo dog breeds from Portugal?",
+   "answer": "no",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Portuguese Podengo",
+    "Schweizerischer Niederlaufhund"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 6,
+   "row_index": 1352,
+   "id": "5ac11201554299294b21908c",
+   "question": "What county is Ron Teachworth from?",
+   "answer": "Oakland County",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Rochester Hills, Michigan",
+    "Ron Teachworth"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 7,
+   "row_index": 553,
+   "id": "5ae09ce855429924de1b7113",
+   "question": "What was the highest ranking in the United States for a single written by an English multi-instrumentalist?",
+   "answer": "25",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Magic Bus (song)",
+    "Pete Townshend"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 8,
+   "row_index": 7300,
+   "id": "5add292b5542990d50227e0a",
+   "question": "In what city is the mortgage lending company, founded by Dan Gilbert, headquartered?",
+   "answer": "Detroit, Michigan",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Dan Gilbert",
+    "Quicken Loans"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 9,
+   "row_index": 698,
+   "id": "5a8b81bc55429949d91db5b8",
+   "question": "What type of publication does St. Anthony Messenger and Revolver have in common?",
+   "answer": "magazine",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Revolver (magazine)",
+    "St. Anthony Messenger"
+   ],
+   "step1": true
+  },
+  {
+   "draw_rank": 10,
+   "row_index": 1880,
+   "id": "5ab3d2b7554299233954ffb8",
+   "question": "The king deposed in the Glorious Revolution of 1688 was supported by the grandson of what Viscount Barnewall?",
+   "answer": "Nicholas Barnewall",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "James II of England",
+    "Viscount Barnewall"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 11,
+   "row_index": 1149,
+   "id": "5a8c06bb5542995e66a47530",
+   "question": "Darl Hall and John Oats fifth studio album was released in 1976, which song was the first of their six #1 singles?",
+   "answer": "\"Rich Girl\"",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Bigger Than Both of Us",
+    "Hall &amp; Oates"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 12,
+   "row_index": 2640,
+   "id": "5a8dcbc0554299068b959df4",
+   "question": "Many right wing WNP were  connected to a clandestine operation ran by a \"stay-behind\"  operation ran by what organization?",
+   "answer": "NATO",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Operation Gladio",
+    "Years of Lead"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 13,
+   "row_index": 7263,
+   "id": "5ab875bd55429916710eb062",
+   "question": "Mark Lawrence played for the Dallas Stars and which other NHL team?",
+   "answer": "New York Islanders",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Dallas Stars",
+    "Mark Lawrence (ice hockey)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 14,
+   "row_index": 313,
+   "id": "5a76387d554299109176e6ba",
+   "question": "Who was born first Am Rong or Ava DuVernay ?",
+   "answer": "Am Rong",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Am Rong",
+    "Ava DuVernay"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 15,
+   "row_index": 6780,
+   "id": "5ac2ca84554299218029db55",
+   "question": "Choi Jun-hong  is best known as a member of a group formed in which year ?",
+   "answer": "2012",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "B.A.P (South Korean band)",
+    "Zelo"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 16,
+   "row_index": 3720,
+   "id": "5ae7c2dc5542994a481bbdd3",
+   "question": "Father Jean-Pierre Aulneau de le Touche was killed before he could go on an expedition to Mandan, which is located in which state? ",
+   "answer": "North Dakota",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Jean-Pierre Aulneau",
+    "Mandan"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 17,
+   "row_index": 6893,
+   "id": "5ac261265542992f1f2b3896",
+   "question": "Who described the person who started the current American Independent Institute in 2014 as \"one of the most influential operatives in the Democratic Party\"? ",
+   "answer": "\"Time\"",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "American Independent Institute",
+    "David Brock"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 18,
+   "row_index": 1433,
+   "id": "5a8a756555429970aeb702f2",
+   "question": "Stray Arrows: A Collection of Favorites is the first compilation album released by an American alternative metal band that formed in what Chicago suburb?",
+   "answer": "Wildwood",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Chevelle (band)",
+    "Stray Arrows: A Collection of Favorites"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 19,
+   "row_index": 5118,
+   "id": "5ae0e183554299422ee9953f",
+   "question": "Did Qionghai or Suining  have a population of 658,798 in 2002? ",
+   "answer": "In 2002, Suining had a population of 658,798.",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Qionghai",
+    "Suining"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 20,
+   "row_index": 5416,
+   "id": "5ae4ca6355429913cc204507",
+   "question": "What are the two categories of the non-electric version of the neighbourhood electric vehicle?",
+   "answer": "light quadricycles (L6e), and heavy quadricycles (L7e)",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Motorised quadricycle",
+    "Neighborhood Electric Vehicle"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 21,
+   "row_index": 792,
+   "id": "5adbd70c55429947ff173843",
+   "question": " What is the title of the memoir written by the honoree of the Black and White Ball?",
+   "answer": "Personal History",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Black and White Ball",
+    "Katharine Graham"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 22,
+   "row_index": 2495,
+   "id": "5a7e3c6e5542994959419937",
+   "question": "What big-budget epic film was released the same year as the film that focuses on a series of sudden, unexplained violent bird attacks?",
+   "answer": "Cleopatra",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "1963 in film",
+    "The Birds (film)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 23,
+   "row_index": 6406,
+   "id": "5ae1fc24554299492dc91bbd",
+   "question": "John Paesano wrote which film for DreamWorks Dragons?",
+   "answer": "Dragons: Riders of Berk",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "DreamWorks Dragons",
+    "John Paesano"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 24,
+   "row_index": 1346,
+   "id": "5abf2e605542993fe9a41de4",
+   "question": "In between Atsushi Ogata and Ralph Smart who graduated from Harvard College?",
+   "answer": "Atsushi Ogata",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Atsushi Ogata",
+    "Ralph Smart"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 25,
+   "row_index": 7047,
+   "id": "5ae1a7c8554299234fd042b0",
+   "question": "Which American anthology horror series created and produced by Ryan Murphy and Brad Falchuk did  Denis O'Hare filmography performance in the first season of ",
+   "answer": "American Horror Story",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "American Horror Story",
+    "Denis O'Hare filmography"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 26,
+   "row_index": 4415,
+   "id": "5a721a7655429971e9dc9271",
+   "question": "What actor from the show Murphy Brown also had a role in a show with fellow actor Steve Howey? ",
+   "answer": "Christopher Rich",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Christopher Rich (actor)",
+    "Reba (season 1)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 27,
+   "row_index": 4960,
+   "id": "5ae3cd685542990afbd1e1de",
+   "question": "What ethnicity are french people referring to when they use the term banlieues?",
+   "answer": "African ancestry or Afro-Caribbean",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Blacks in France",
+    "Social situation in the French suburbs"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 28,
+   "row_index": 4560,
+   "id": "5a90a9a45542990a9849367e",
+   "question": "Which species is the most numerous, Podocarpus or Osmunda? ",
+   "answer": "Podocarpus",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Osmunda",
+    "Podocarpus"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 29,
+   "row_index": 5309,
+   "id": "5adc02445542994650320c4e",
+   "question": "Ethel Winter worked with which avant-garde theater director?",
+   "answer": "Jean Erdman",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Ethel Winter",
+    "Jean Erdman"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 30,
+   "row_index": 2698,
+   "id": "5a7c6ed3554299683c1c6306",
+   "question": "What region has the indigenous language that includes the word Catuaba?",
+   "answer": "South America",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Catuaba",
+    "Guarani language"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 31,
+   "row_index": 4896,
+   "id": "5a7326cd5542991f29ee2d11",
+   "question": "In the television series Green Hornet, which actor played the role of Kato?",
+   "answer": "Bruce Lee",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Kato (The Green Hornet)",
+    "The Green Hornet (TV series)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 32,
+   "row_index": 4529,
+   "id": "5ac3bd0c554299204fd21e21",
+   "question": "Sam Mendes and Ruby Yang share what profession?",
+   "answer": "filmmaker.",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Ruby Yang",
+    "Sam Mendes"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 33,
+   "row_index": 6890,
+   "id": "5a8f979255429918e830d288",
+   "question": "What park is just south of the location where the New York Jets played prior to moving to Shea Stadium? ",
+   "answer": "Central Park",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "1964 New York Jets season",
+    "Polo Grounds"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 34,
+   "row_index": 6901,
+   "id": "5a7cb2ed5542990527d55505",
+   "question": "When was the stadium that held the 2015 Magyar Kupa demolished?",
+   "answer": "2017",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "2014\u201315 Magyar Kupa",
+    "Ferenc Pusk\u00e1s Stadium (1953)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 35,
+   "row_index": 5888,
+   "id": "5ae2120c5542997283cd23ac",
+   "question": "What is the name of the record label owned by one of the three artists responsible for creating the 1993 album Honky Tonk Angels?",
+   "answer": "Dolly Records",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Dolly Parton",
+    "Honky Tonk Angels"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 36,
+   "row_index": 2064,
+   "id": "5a78fe8155429970f5fffe11",
+   "question": "Who was born first, Steve Hogarth or Donnie Munro?",
+   "answer": "Donnie Munro",
+   "type": "comparison",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Donnie Munro",
+    "Steve Hogarth"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 37,
+   "row_index": 3238,
+   "id": "5ab56f7a554299637185c59a",
+   "question": "Not Richard, But Dick was an album by the band formed in what city?",
+   "answer": "Philadelphia",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Not Richard, But Dick",
+    "The Dead Milkmen"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 38,
+   "row_index": 3826,
+   "id": "5abafb6d5542992ccd8e7e92",
+   "question": "White love was what number of single created by a record label est in 2008 by Kim Shi Dao?",
+   "answer": "the second",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Starship Entertainment",
+    "White Love (Starship Planet song)"
+   ],
+   "step1": false
+  },
+  {
+   "draw_rank": 39,
+   "row_index": 5023,
+   "id": "5ae760415542997b22f6a708",
+   "question": "Which of the people that helped Max Hoffmann do defeat the Russia army was born on 9 April 1865?",
+   "answer": "Erich Friedrich Wilhelm Ludendorff",
+   "type": "bridge",
+   "level": "hard",
+   "gold_supporting_titles": [
+    "Erich Ludendorff",
+    "Max Hoffmann"
+   ],
+   "step1": false
+  }
+ ]
+}
