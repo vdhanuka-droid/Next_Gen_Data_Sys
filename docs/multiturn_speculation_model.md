@@ -119,6 +119,46 @@ The read-only oracle (3.2 s) and the predictors (0.11 s) are flat across the who
 calls are editor views priced at 0.4 ms, so `min(thinking, tool)` is the tool term at every speed
 and the generation rate never enters.
 
+## Widened speed sweep, and where the ceiling peaks
+
+Plan committed before running: `config/audit/multiturn_speed_sweep2.json` (`232421d`). Duration
+table, calibration, decision-point rule and predictors unchanged; only the generation rate varies.
+**Extrapolation here is any speed outside the measured 6.65–11.42 tokens/s in either direction**,
+so 2 and 5 are extrapolation exactly as 25 and above are. Only 10.73 sits inside the measured
+range.
+
+![Modeled overlap ceiling in seconds and as a share, against generation speed](multiturn_speed_sweep2.svg)
+
+| tokens/s | | baseline | **(1)** tool | **(2)** overlap ceiling | **(3)** read-only only | **(4)** predictors |
+|---|---|---|---|---|---|---|
+| 2 | *extrap. below* | 2 668 173 s | 11 119 s / 0.42 % | **11 119 s / 0.42 %** | 3.2 s / 0.000 % | 0.11 s / 0.0000 % |
+| 5 | *extrap. below* | 1 073 941 s | 11 119 s / 1.04 % | 10 784 s / 1.00 % | 3.2 s / 0.000 % | 0.11 s / 0.0000 % |
+| **10.73** | **measured** | 506 376 s | 11 119 s / **2.20 %** | 8 752 s / **1.73 %** | 3.2 s / 0.001 % | 0.11 s / 0.0000 % |
+| 25 | *extrapolated* | 223 684 s | 11 119 s / 4.97 % | 5 636 s / 2.52 % | 3.2 s / 0.001 % | 0.11 s / 0.0001 % |
+| 50 | *extrapolated* | 117 401 s | 11 119 s / 9.47 % | 4 035 s / 3.44 % | 3.2 s / 0.003 % | 0.11 s / 0.0001 % |
+| 100 | *extrapolated* | 64 260 s | 11 119 s / 17.30 % | 2 665 s / 4.15 % | 3.2 s / 0.005 % | 0.11 s / 0.0002 % |
+| 200 | *extrapolated* | 37 690 s | 11 119 s / **29.50 %** | 1 798 s / **4.77 %** | 3.2 s / 0.008 % | 0.11 s / 0.0003 % |
+
+**The ceiling peaks at 257.5 tokens/s, at 4.86 % of task time** (1 543 s of 31 754 s). That is the
+maximum of quantity (2) as a share over any speed, located by the dense log scan declared in the
+plan; the requested grid's maximum sat on its top endpoint at 200 tok/s / 4.77 %. Past the peak
+the share falls away again — 4.85 % at 301, 4.59 % at 481, 3.51 % at 1 050, 2.33 % at 2 291.
+
+**The two optima point in opposite directions.** In *seconds*, the ceiling is largest at the
+slowest speeds: at 2 tokens/s it equals the entire tool time, 11 119 s, because every thinking
+window is long enough to hide its call completely. As a *share* it is largest at 257 tokens/s. A
+slow agent has enormous absolute room to hide tool work and that work is a rounding error in its
+task time; a fast agent has very little room and it matters more. Neither end gives a large
+number: **the share never exceeds 4.86 % anywhere on the curve.**
+
+**Quantities (3) and (4) are flat at 3.2 s and 0.11 s at every speed.** Their calls are editor
+views priced at 0.4 ms, so `min(thinking, tool)` is always the tool term and the rate cannot enter.
+Their shares move only because the denominator shrinks, from 0.000 % to 0.008 % and from 0.0000 %
+to 0.0003 %. **No generation speed makes safe speculation, or the predictors we evaluated, matter.**
+
+The peak sits more than twenty times faster than anything measured here. It is a property of this
+arithmetic, not a fact about any real agent.
+
 ## Limitations
 
 - Modeled, not measured. Do not present any figure here as a speed-up.

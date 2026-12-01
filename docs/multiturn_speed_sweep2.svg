@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="560" viewBox="0 0 780 560" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="780" height="560" fill="#ffffff"/>
+<text x="18" y="26" font-size="14" font-weight="600" fill="#1a1a1a">MODELED: speculative overlap ceiling vs generation speed</text>
+<text x="18" y="44" font-size="10.5" fill="#6b6b6b">392 traces, middle duration table. Sum of min(thinking window, tool time). No tool executed, no latency measured.</text>
+<rect x="254.4" y="58" width="79.4" height="210" fill="#dfeadd"/>
+<text x="294.1" y="53" font-size="9.5" fill="#4a7a52" text-anchor="middle">measured</text>
+<text x="82" y="72" font-size="11.5" font-weight="600" fill="#333">overlap ceiling (seconds)</text>
+<text x="72" y="62" font-size="9.5" fill="#9a8f78" text-anchor="end">EXTRAP</text>
+<line x1="78" y1="268.0" x2="754" y2="268.0" stroke="#ececec"/>
+<text x="70" y="272.0" font-size="10" fill="#555" text-anchor="end">0</text>
+<line x1="78" y1="215.5" x2="754" y2="215.5" stroke="#ececec"/>
+<text x="70" y="219.5" font-size="10" fill="#555" text-anchor="end">3k</text>
+<line x1="78" y1="163.0" x2="754" y2="163.0" stroke="#ececec"/>
+<text x="70" y="167.0" font-size="10" fill="#555" text-anchor="end">7k</text>
+<line x1="78" y1="110.5" x2="754" y2="110.5" stroke="#ececec"/>
+<text x="70" y="114.5" font-size="10" fill="#555" text-anchor="end">10k</text>
+<line x1="78" y1="58.0" x2="754" y2="58.0" stroke="#ececec"/>
+<text x="70" y="62.0" font-size="10" fill="#555" text-anchor="end">13k</text>
+<line x1="78" y1="268" x2="754" y2="268" stroke="#333"/>
+<line x1="78" y1="58" x2="78" y2="268" stroke="#333"/>
+<polyline points="78.0,93.0 212.5,98.3 324.6,130.3 448.8,179.3 550.5,204.5 652.3,226.1 754.0,239.7" fill="none" stroke="#b5572f" stroke-width="2.5"/>
+<circle cx="78.0" cy="93.0" r="4" fill="#b5572f"/>
+<text x="78.0" y="83.0" font-size="9.5" fill="#b5572f" text-anchor="middle">11119</text>
+<line x1="78.0" y1="268" x2="78.0" y2="272" stroke="#333"/>
+<text x="78.0" y="284" font-size="10" fill="#555" text-anchor="middle">2</text>
+<circle cx="212.5" cy="98.3" r="4" fill="#b5572f"/>
+<text x="212.5" y="88.3" font-size="9.5" fill="#b5572f" text-anchor="middle">10784</text>
+<line x1="212.5" y1="268" x2="212.5" y2="272" stroke="#333"/>
+<text x="212.5" y="284" font-size="10" fill="#555" text-anchor="middle">5</text>
+<circle cx="324.6" cy="130.3" r="4" fill="#b5572f"/>
+<text x="324.6" y="120.3" font-size="9.5" fill="#b5572f" text-anchor="middle">8752</text>
+<line x1="324.6" y1="268" x2="324.6" y2="272" stroke="#333"/>
+<text x="324.6" y="284" font-size="10" fill="#555" text-anchor="middle">10.73</text>
+<circle cx="448.8" cy="179.3" r="4" fill="#b5572f"/>
+<text x="448.8" y="169.3" font-size="9.5" fill="#b5572f" text-anchor="middle">5636</text>
+<line x1="448.8" y1="268" x2="448.8" y2="272" stroke="#333"/>
+<text x="448.8" y="284" font-size="10" fill="#555" text-anchor="middle">25</text>
+<circle cx="550.5" cy="204.5" r="4" fill="#b5572f"/>
+<text x="550.5" y="194.5" font-size="9.5" fill="#b5572f" text-anchor="middle">4035</text>
+<line x1="550.5" y1="268" x2="550.5" y2="272" stroke="#333"/>
+<text x="550.5" y="284" font-size="10" fill="#555" text-anchor="middle">50</text>
+<circle cx="652.3" cy="226.1" r="4" fill="#b5572f"/>
+<text x="652.3" y="216.1" font-size="9.5" fill="#b5572f" text-anchor="middle">2665</text>
+<line x1="652.3" y1="268" x2="652.3" y2="272" stroke="#333"/>
+<text x="652.3" y="284" font-size="10" fill="#555" text-anchor="middle">100</text>
+<circle cx="754.0" cy="239.7" r="4" fill="#b5572f"/>
+<text x="754.0" y="229.7" font-size="9.5" fill="#b5572f" text-anchor="middle">1798</text>
+<line x1="754.0" y1="268" x2="754.0" y2="272" stroke="#333"/>
+<text x="754.0" y="284" font-size="10" fill="#555" text-anchor="middle">200</text>
+<rect x="254.4" y="322" width="79.4" height="178" fill="#dfeadd"/>
+<text x="294.1" y="317" font-size="9.5" fill="#4a7a52" text-anchor="middle">measured</text>
+<text x="82" y="336" font-size="11.5" font-weight="600" fill="#333">overlap ceiling (share of task time)</text>
+<text x="72" y="326" font-size="9.5" fill="#9a8f78" text-anchor="end">EXTRAP</text>
+<line x1="78" y1="500.0" x2="754" y2="500.0" stroke="#ececec"/>
+<text x="70" y="504.0" font-size="10" fill="#555" text-anchor="end">0.0%</text>
+<line x1="78" y1="455.5" x2="754" y2="455.5" stroke="#ececec"/>
+<text x="70" y="459.5" font-size="10" fill="#555" text-anchor="end">1.5%</text>
+<line x1="78" y1="411.0" x2="754" y2="411.0" stroke="#ececec"/>
+<text x="70" y="415.0" font-size="10" fill="#555" text-anchor="end">3.0%</text>
+<line x1="78" y1="366.5" x2="754" y2="366.5" stroke="#ececec"/>
+<text x="70" y="370.5" font-size="10" fill="#555" text-anchor="end">4.5%</text>
+<line x1="78" y1="322.0" x2="754" y2="322.0" stroke="#ececec"/>
+<text x="70" y="326.0" font-size="10" fill="#555" text-anchor="end">6.0%</text>
+<line x1="78" y1="500" x2="754" y2="500" stroke="#333"/>
+<line x1="78" y1="322" x2="78" y2="500" stroke="#333"/>
+<polyline points="78.0,487.6 212.5,470.0 324.6,448.4 448.8,424.8 550.5,397.4 652.3,376.2 754.0,357.6" fill="none" stroke="#2f6fb5" stroke-width="2.5"/>
+<circle cx="78.0" cy="487.6" r="4" fill="#2f6fb5"/>
+<text x="78.0" y="477.6" font-size="9.5" fill="#2f6fb5" text-anchor="middle">0.42%</text>
+<line x1="78.0" y1="500" x2="78.0" y2="504" stroke="#333"/>
+<text x="78.0" y="516" font-size="10" fill="#555" text-anchor="middle">2</text>
+<circle cx="212.5" cy="470.0" r="4" fill="#2f6fb5"/>
+<text x="212.5" y="460.0" font-size="9.5" fill="#2f6fb5" text-anchor="middle">1.00%</text>
+<line x1="212.5" y1="500" x2="212.5" y2="504" stroke="#333"/>
+<text x="212.5" y="516" font-size="10" fill="#555" text-anchor="middle">5</text>
+<circle cx="324.6" cy="448.4" r="4" fill="#2f6fb5"/>
+<text x="324.6" y="438.4" font-size="9.5" fill="#2f6fb5" text-anchor="middle">1.73%</text>
+<line x1="324.6" y1="500" x2="324.6" y2="504" stroke="#333"/>
+<text x="324.6" y="516" font-size="10" fill="#555" text-anchor="middle">10.73</text>
+<circle cx="448.8" cy="424.8" r="4" fill="#2f6fb5"/>
+<text x="448.8" y="414.8" font-size="9.5" fill="#2f6fb5" text-anchor="middle">2.52%</text>
+<line x1="448.8" y1="500" x2="448.8" y2="504" stroke="#333"/>
+<text x="448.8" y="516" font-size="10" fill="#555" text-anchor="middle">25</text>
+<circle cx="550.5" cy="397.4" r="4" fill="#2f6fb5"/>
+<text x="550.5" y="387.4" font-size="9.5" fill="#2f6fb5" text-anchor="middle">3.44%</text>
+<line x1="550.5" y1="500" x2="550.5" y2="504" stroke="#333"/>
+<text x="550.5" y="516" font-size="10" fill="#555" text-anchor="middle">50</text>
+<circle cx="652.3" cy="376.2" r="4" fill="#2f6fb5"/>
+<text x="652.3" y="366.2" font-size="9.5" fill="#2f6fb5" text-anchor="middle">4.15%</text>
+<line x1="652.3" y1="500" x2="652.3" y2="504" stroke="#333"/>
+<text x="652.3" y="516" font-size="10" fill="#555" text-anchor="middle">100</text>
+<circle cx="754.0" cy="357.6" r="4" fill="#2f6fb5"/>
+<text x="754.0" y="347.6" font-size="9.5" fill="#2f6fb5" text-anchor="middle">4.77%</text>
+<line x1="754.0" y1="500" x2="754.0" y2="504" stroke="#333"/>
+<text x="754.0" y="516" font-size="10" fill="#555" text-anchor="middle">200</text>
+<text x="750" y="352" font-size="10" fill="#7a3fa0" text-anchor="end">share still rising at 200 tok/s; peak 257.534 tok/s (off scale)</text>
+<text x="416" y="546" font-size="11" fill="#333" text-anchor="middle">generation speed (tokens per second, log scale) - everything outside the shaded band is extrapolation</text>
+</svg>
