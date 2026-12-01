@@ -88,5 +88,24 @@
   "user_agent_decision": "The operator chose a generic User-Agent with no personal contact: 'wiki-prefetch-research/0.1 (local research prototype; read-only; low volume)'. This is weaker than the Wikimedia policy prefers and is recorded as such. No personal detail is sent or stored.",
   "cache": "Responses are cached under external/wiki/cache, which is gitignored. The cache is keyed by the exact request parameters. Step 1 runs against a cold cache; the cache exists so the offline analysis and any later byte-identity check cost no new requests.",
   "dataset_host": "The official curtis.ml.cmu.edu host no longer resolves; the HuggingFace parquet export of the same split was used, with its sha256 recorded in the sample file."
+ },
+ "step2_authorized": {
+  "date": "2026-12-01",
+  "authorized_by": "the operator, after seeing the step-1 numbers",
+  "scope": "all 40 questions, not the 10. The `none` arm IS a baseline run, so running step 2 on the full sample subsumes extending the baseline instead of duplicating 30 episodes of it, and tightens the top-3 rate with the same requests.",
+  "order_seed": 20261202,
+  "order_rule": "for each question in draw order, random.Random(20261202).sample(['none','prefetch'], 2); position 1 or 2 is recorded on every episode",
+  "prefetch_top": 3,
+  "cancellation_semantics": "Stated before running, because the plan's wording was stronger than what is achievable. A queued prefetch that has not started is cancelled outright. One already in flight cannot be killed through urllib without tearing down its socket, so it is ABANDONED: its result is discarded and never served, but the request completes and occupies a slot of the shared concurrency cap while it does. Both counts are recorded per episode and reported separately. The experiment does not claim true cancellation.",
+  "byte_identity_procedure": "Every body served from a prefetch is re-fetched directly after the episode clock has stopped, with identical request parameters, and the sha256 values are compared. The plan said a mismatch 'fails the trial rather than being served'; that is not achievable without a blocking fetch that would defeat the experiment, so verification is post-hoc and every mismatch is reported loudly rather than explained away. A genuine page edit between the two fetches is indistinguishable from a harness fault and is reported as a mismatch either way. Verification requests are counted separately and excluded from the per-episode request counts.",
+  "step1_numbers_carried_forward": {
+   "opens": 7,
+   "top1": "2/7",
+   "top3": "6/7",
+   "median_fetch_s": 0.394,
+   "median_thinking_window_s": 5.352,
+   "fetch_share_of_task_time": 0.065,
+   "modeled_ceiling_pooled": 0.021
+  }
  }
 }
