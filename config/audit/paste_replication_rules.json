@@ -1,0 +1,190 @@
+{
+  "title": "PASTE prediction-method replication: definitions, predictor design, data and metrics",
+  "status": "PLAN. Committed 2026-12-01 BEFORE any replication code was written and before any number was computed.",
+  "relationship_to_earlier_work": "This is a new, follow-up experiment. It does not replace docs/next_call_prediction.md, docs/next_call_prediction_followup.md, docs/speculation_D_results.md, docs/speculation_D_cancel_results.md, docs/multiturn_speculation_model.md or docs/wiki/prefetch_step2_results.md. Those results stand unchanged.",
+  "not_a_speedup": "Nothing produced under this plan is a latency measurement. Every number is a prediction-quality number computed offline from logged traces. No model is run, no tool is executed, no speculation is launched. Do not present any of it as a speedup.",
+
+  "paper": {
+    "arxiv_id": "2603.18897",
+    "version_used": "v3",
+    "title_v3": "Parallelizing Tool Execution and LLM Generation for Low-Latency Agent Serving",
+    "title_v1": "Act While Thinking: Accelerating LLM Agents via Pattern-Aware Speculative Tool Execution",
+    "system_name": "PASTE",
+    "submitted_v1": "2026-03-19",
+    "last_revised_v3": "2026-06-16",
+    "retrieved": "2026-12-01, https://arxiv.org/html/2603.18897v3, HTTP 200, 223286 bytes; text extracted locally and quoted from that extraction",
+    "citation_version_resolution": {
+      "question": "Which headline number do we cite, 48.5% or 43.5%?",
+      "answer": "Both are real; they are different versions of the same paper. v1 abstract: 'PASTE reduces average task completion time by 48.5%.' v3 abstract: 'PASTE reduces average task completion time by 43.5% and lowers observed tool latency by 1.8x.' v1 said 'improves tool execution throughput by 1.8x'; v3 says 'lowers observed tool latency by 1.8x'. v1 has 7 authors, v3 has 9.",
+      "decision": "Cite v3 (43.5%), the current version, and give the arXiv id with the version suffix so the number is checkable. Do not cite 48.5% without saying it is v1.",
+      "note": "v3 body section 6.2 says 'PASTE reduces average latency by up to 43.5%' -- 'up to', i.e. a maximum across agents, not a pooled mean."
+    },
+    "workloads_and_setup_6_1": "Three agents (VirtualLab, Qwen Deep Research, gemini-cli), three benchmark families (DeepResearchBench, SWE-bench, ScholarQA), 4 nodes x 8 A100, vLLM, Qwen-DeepResearch-30B and Qwen3-30B-A3B. 'For pattern prediction, we mine tool-call patterns from a corpus of historical tasks and evaluate on a disjoint set of new tasks (no train/test overlap).' The number of tasks is not stated."
+  },
+
+  "paste_metric_definitions_verbatim": {
+    "source_section": "Section 6.7, 'Pattern Prediction Accuracy'",
+    "top_1_accuracy": "Top-1 accuracy (the highest-probability predicted tool matches the next tool actually invoked).",
+    "top_3_recall": "Top-3 recall (the next tool appears among the three most likely predictions).",
+    "why_top_3": "Top-3 recall is particularly relevant because PASTE may speculatively execute multiple candidates within a bounded budget.",
+    "overall_hit_rate": "We also report overall hit rate, defined per tool call as the probability that any speculatively executed prediction matches the next tool actually invoked.",
+    "why_hit_rate_can_exceed_accuracy": "Because PASTE can issue multiple predictions (and increase the number of candidates when the system is lightly loaded and spare resources are available), overall hit rate can be high even when Top-1 accuracy is low.",
+    "reported_numbers": "Figure 18 reports prediction quality by benchmark family. Overall, the predictor achieves up to 27.8% Top-1 accuracy, 43.9% Top-3 recall, and 93.8% overall hit rate.",
+    "qualitative": "Accuracy is higher for structured tool sequences (e.g., compilation/test loops) and lower for open-ended exploration patterns typical of broad research tasks.",
+    "overhead_6_9": "The pattern predictor and scheduling policy add less than 100 ms of latency overhead."
+  },
+
+  "what_the_paper_does_not_state": [
+    {"gap": "The unit of Top-1 accuracy (prediction / tool call / turn / agent step).", "our_choice": "The decision point, as already defined in this project: one per assistant response that follows at least one tool result. Every decision point is scored. This is the same unit as docs/next_call_prediction.md, so the new numbers sit beside the old ones."},
+    {"gap": "Whether abstentions count against Top-1 accuracy.", "our_choice": "Report BOTH. 'over all points' counts an abstention as a miss (denominator = all decision points). 'over covered points' conditions on the predictor having emitted something (denominator = points with >=1 candidate). Coverage is reported so the two can be converted into each other."},
+    {"gap": "Whether the 3 top-3 candidates are executed or only ranked when Top-3 recall is scored.", "our_choice": "Only ranked. We never execute anything."},
+    {"gap": "Whether overall hit rate's denominator includes calls where the predictor abstained.", "our_choice": "Report both denominators, as above."},
+    {"gap": "The speculation budget that overall hit rate is measured at, and how many candidates were executed.", "our_choice": "Unreplicable. PASTE's hit rate uses an elastic budget that grows under light load, so its candidate count is unbounded in principle and is not reported. We therefore report our hit rate at a FIXED budget of 3 and say so. We do not claim to replicate 93.8%."},
+    {"gap": "The context window length for mining ('recurring short contexts', 'a bounded recent event window').", "our_choice": "Lengths 1, 2 and 3 events, as the brief specifies. Longest matching suffix wins."},
+    {"gap": "The support / frequency threshold ('keeps only patterns whose empirical probability is high enough for speculation').", "our_choice": "Chosen by us and committed below: min_context_support = 5, min_tool_confidence = 0.10."},
+    {"gap": "The argument-mapper confidence threshold.", "our_choice": "Chosen by us and committed below: min_mapper_support = 5, min_mapper_accuracy = 0.10."},
+    {"gap": "Sample sizes and denominators behind 27.8 / 43.9 / 93.8.", "our_choice": "Unknown. Record as unknown next to our own n."}
+  ],
+
+  "a_tension_in_the_paper_recorded_before_we_have_our_numbers": {
+    "observation": "The Section 6.7 metrics are defined over TOOLS, not over arguments: 'the highest-probability predicted tool matches the next tool actually invoked'. But the system's own runtime hit test, Section 4.2, is over arguments too: 'PASTE compares the canonicalized tool name and arguments against speculative jobs' and 'A completed match is reused directly.' Section 4.1 is explicit that the design predicts more than a type: 'PASTE does not only predict the next tool type; it predicts a concrete future invocation.' Section 5: 'Only fully instantiated predictions are forwarded; incomplete predictions remain preparation hints.'",
+    "consequence": "27.8% / 43.9% / 93.8% are tool-identity numbers and are an upper bound on the rate at which PASTE's own scheduler can reuse a speculative result, because reuse additionally requires the arguments to match. The paper reports no argument-level prediction accuracy.",
+    "what_we_do_about_it": "Report BOTH levels on our data, side by side, from the same predictor and the same points: tool-level (PASTE-comparable) and exact-call (argument-level, our earlier metric). The comparability caveat for the course report is then a measured gap, not an assertion.",
+    "stated_before_results": true
+  },
+
+  "comparability_caveats": [
+    "PASTE's 27.8 / 43.9 / 93.8 are 'up to' values -- maxima across benchmark families -- not pooled means. We will therefore also report our own maximum across subgroups, clearly labelled as a maximum, so the like-for-like comparison is visible alongside the pooled number.",
+    "Different agents, different scaffolds, different models, different tool inventories. PASTE: VirtualLab / Qwen Deep Research / gemini-cli on DeepResearchBench, SWE-bench and ScholarQA. Us: OpenHands v0.54.0 CodeActAgent with Qwen3-Coder-480B (logged traces, coding) and a 2-tool local qwen3:8b agent (Wikipedia). Any difference in numbers may be a difference in workload rather than in method.",
+    "PASTE's predictor is trained on 'a corpus of historical tasks' of unstated size. Ours is trained on 64 coding traces and on 28 Wikipedia questions. Small-sample noise is on our side, not theirs.",
+    "PASTE's <100 ms overhead is a deployed-system figure that includes scheduling. Our mean prediction time is single-threaded CPython on one laptop, offline, measuring only pattern matching plus mapper application. The two numbers are not comparable and will not be compared."
+  ],
+
+  "our_metric_definitions": {
+    "decision_point": "One per assistant response that follows at least one tool result. Target = the first tool call of that response, or the sentinel NO_CALL if the response makes none. Unchanged from config/audit/prediction_rules.json.",
+    "tool_type": "tool_name, except str_replace_editor which is split by its command (str_replace_editor:view, :create, :str_replace, ...). Unchanged.",
+    "argument_normalization": "norm_args() from pilot/predict_next_call.py, unchanged: drop null and empty values, strip strings, collapse duplicate slashes and strip trailing slash on 'path', collapse whitespace in 'command', then JSON with sorted keys. No argument is ignored: a predicted view without view_range does not match an actual view with one.",
+    "top1_tool_accuracy": "Share of decision points whose rank-1 candidate's tool type equals the target tool type. PASTE-comparable.",
+    "top3_tool_recall": "Share of decision points whose target tool type appears among the tool types of the top 3 candidates. PASTE-comparable. Budget fixed at 3.",
+    "overall_hit_rate": "Share of decision points at which ANY of the (at most 3) emitted candidates matches the target. Reported at two match levels: hit_rate_tool (tool type only -- equals top3_tool_recall by construction at budget 3) and hit_rate_exact (tool type AND normalized arguments). PASTE's figure corresponds to the tool-level one, at an unknown and larger budget.",
+    "exact_call_accuracy_top1": "Share of decision points whose rank-1 candidate matches tool type AND normalized arguments.",
+    "exact_call_accuracy_top3": "Share of decision points where at least one of the top 3 matches tool type AND normalized arguments.",
+    "usable_rate": "Share of emitted rank-1 candidates that pass the frozen usable rule. Reported over emitted candidates, and the count given so it can be re-based on all points.",
+    "usable_rule_coding": "UNCHANGED from the frozen rule: read-only allowlist {ls, cat, head, tail, grep, rg, egrep, fgrep, find, wc, which, pwd, echo, file, stat, tree} or str_replace_editor:view; no shell metacharacters (; && || | > < ` $( ); every string argument value present as a substring of the visible history (with the workspace-root rewrite); and no tool call still in progress at that point.",
+    "usable_rule_wikipedia": "Adapted and stated here before use: (1) read-only -- both wiki_search and wiki_open are HTTP GETs against the MediaWiki action API and are read-only by nature, so this test passes for both tools by construction, which is exactly why this domain was chosen; (2) arguments available -- the query or title string must appear in the visible history (search result titles, question text, or an earlier call); (3) no in-progress dependency. Because (1) is free here, the Wikipedia usable rate will be higher than the coding one for a reason that has nothing to do with prediction quality, and will be labelled as such.",
+    "coverage": "Share of decision points at which the predictor emitted at least one fully instantiated candidate.",
+    "mean_prediction_time": "Wall-clock seconds per decision point for the ONLINE step only -- suffix matching against the pattern pool plus mapper application -- measured with time.perf_counter on this laptop, single-threaded CPython. Mining time excluded and reported separately. Not comparable to PASTE's <100 ms."
+  },
+
+  "cost_tiers": {
+    "coding": "cost_tag() from pilot/predict_next_call.py, unchanged: 'cheap' = str_replace_editor:view, or a bash command whose first word is in the read-only allowlist and which contains no expensive marker; 'expensive' (= slow) = a bash command containing any of pytest, unittest, tox, nox, 'make ', 'pip install', 'npm ', 'yarn ', setup.py, cmake, 'cargo ', 'go test', 'mvn ', gradle, ./configure; 'other' = everything else.",
+    "wikipedia": "Both tools are network calls and neither is cheap in the coding sense. Measured on 200-responses already logged in step 1 and step 2, excluding prefetch-served opens: wiki_search median 0.492 s (n=115), wiki_open median 0.334 s (n=33). For reference the coding 'cheap' tier's quick-shell median is 0.0082 s (config/audit/multiturn_model_rules.json). We therefore split the Wikipedia report by TOOL rather than by a cheap/slow threshold, and state that both tools sit in the slow tier on these measurements. The wiki_search mean (1.211 s) is inflated by HTTP 429 backoff and is not used.",
+    "declared_before_scoring": true
+  },
+
+  "predictor": {
+    "follows": "PASTE Section 4.1 'Pattern Analyzer' as closely as the paper allows. Quotes that drive each choice are given.",
+    "event_signature": {
+      "paper": "'It normalizes each event into two parts: an event signature used for control-flow matching, and a payload retained for deriving concrete arguments. Signatures intentionally capture stable control-flow information while excluding volatile natural-language content' and 'The context is matched over stable metadata such as tool type and success/failure status'.",
+      "ours": "signature = (tool_type, status). No natural-language content enters the signature.",
+      "status_rule_coding": "execute_bash: parse the last '[Command finished with exit code N]' marker in the tool output; status = 'ok' if N == 0, 'fail' otherwise, 'unknown' if no marker is present (4 of 769 bash calls in a 25-trace probe). str_replace_editor: 'fail' if the output, left-stripped, starts with 'ERROR', else 'ok'. think, finish, task_tracker: always 'ok'.",
+      "status_rule_wikipedia": "wiki_search: 'ok' if http_status == 200 and at least one title was returned, else 'fail'. wiki_open: 'ok' if http_status == 200 and missing is false and text_full_chars > 0, else 'fail'. This makes the 23 HTTP 429 calls in the step-2 logs 'fail' events rather than silently 'ok'.",
+      "note": "The step-2 Wikipedia logs are contaminated by rate limiting (23 of 191 calls returned 429; see docs/wiki/prefetch_step2_results.md). That contamination affects TIMING. This experiment uses those logs only as a sequence of calls and arguments, which the 429s do not alter, except that 6 opens were served a rate-limit notice as page text and so carry no usable payload for argument mapping. Those 6 will be counted and reported."
+    },
+    "mining": {
+      "paper": "'First, it mines recurring short contexts over event signatures' / 'PASTE maintains a bounded recent event window and matches the suffix of its signature stream against the validated pattern pool.'",
+      "context_lengths": [1, 2, 3],
+      "matching": "Longest matching suffix wins. If the length-3 context is in the pool, use it; else length 2; else length 1; else abstain.",
+      "min_context_support": 5,
+      "min_tool_confidence": 0.10,
+      "confidence": "P(target tool type | context), the empirical frequency over training occurrences of that context.",
+      "train_only": "Counted on the training split only. Nothing is fitted on any test split."
+    },
+    "argument_mappers": {
+      "paper": "'it checks historical occurrences of each context to infer simple argument mappers, such as field lookup in structured tool output, choosing an indexed result with fallback, or lightweight string normalization.' Worked example in 4.1: 'after a successful search, a pattern may predict a web fetch and map its URL argument to the first URL in the current search result. After a failed fetch, a fallback pattern can use the failure status and select the next URL from the same search result.'",
+      "types": [
+        {"id": "copy_last_call", "what": "Reuse the full normalized arguments of the most recent earlier call of the same tool type in this session. Covers the brief's 'copy an earlier command'."},
+        {"id": "indexed_from_output", "what": "Pick the i-th item extracted from the most recent tool output, with fallback to i+1, i+2 when the i-th is unavailable. Coding: the i-th file path, using the frozen first_path() path extractor generalized to all matches. Wikipedia: the i-th title of the most recent search result. This is PASTE's own worked example. i in {0, 1, 2}, fitted."},
+        {"id": "field_from_earlier_call", "what": "Field lookup: take the value of the target argument key from the most recent earlier call that supplied that key. Covers 'field lookup in structured tool output'."},
+        {"id": "constant", "what": "The single most frequent normalized argument string seen for this (context, tool) in training. The degenerate 'lightweight string normalization' case, and the behaviour of our earlier transition predictor, kept so the comparison is fair."}
+      ],
+      "mapper_order_for_ties": ["copy_last_call", "indexed_from_output", "field_from_earlier_call", "constant"],
+      "fitting": "For each (context, target tool type), replay every training occurrence, apply each mapper, and record how often it reproduces the actual normalized arguments exactly. Keep a mapper only if it fires at least min_mapper_support times AND reproduces the arguments at least min_mapper_accuracy of the times it fires.",
+      "min_mapper_support": 5,
+      "min_mapper_accuracy": 0.10,
+      "selection": "Highest fitted accuracy; ties broken by mapper_order_for_ties."
+    },
+    "candidates": {
+      "paper": "'If the required payloads are already available, the analyzer emits a concrete invocation with tool name, canonicalized arguments, confidence, and expected latency benefit. If only the tool identity or coarse parameters are known, the analyzer emits at most a preparation hint, not a fully executable tool call.' Section 5: 'Only fully instantiated predictions are forwarded.'",
+      "score": "P(tool | context) * fitted mapper accuracy. This is the 'validated probability' the brief asks for: both factors are estimated on training data only.",
+      "emitted": "Top 3 by score, after dropping any candidate whose mapper cannot produce arguments from the live session (not fully instantiated -- a preparation hint in PASTE's terms, which PASTE does not forward and we do not count).",
+      "abstain": "If no candidate survives, the predictor abstains. Abstentions reduce coverage and count as misses in the 'over all points' metrics.",
+      "ranking_note": "PASTE's own ranking (Section 4.2) 'combines prediction confidence, tool time likely to be hidden, resource demand, and expected duration'. We deliberately omit the three resource terms: we are not scheduling anything, and including a duration term would smuggle a timing claim into a prediction-accuracy experiment. Recorded as a deviation."
+    },
+    "deviations_from_the_paper": [
+      "No speculative execution, no scheduler, no isolation, no promotion, no budget. Prediction quality only.",
+      "Ranking uses confidence x mapper accuracy only, omitting PASTE's resource and duration terms (see ranking_note).",
+      "Budget fixed at 3 rather than elastic, so our overall hit rate is not comparable to PASTE's 93.8%.",
+      "Operator-supplied / offline-generated patterns (allowed by 4.1) are not used. The pool is mined from training traces only.",
+      "All numeric thresholds are ours; the paper states none."
+    ]
+  },
+
+  "data": {
+    "coding_92": {
+      "traces": 92,
+      "split": "config/audit/prediction_split.json, UNCHANGED: seed 20261128, 64 train / 28 test, split by trace, committed 2026-11-28 before anything was fitted.",
+      "normalized_from": ["external/audit/prediction/normalized", "external/audit/coding/normalized", "external/audit/expansion1/normalized"],
+      "decision_points": "5409 total, 3638 train / 1771 test (as recorded in docs/next_call_prediction.md).",
+      "scoring": "Fit on the 64 train traces. Score the 28 test traces ONCE."
+    },
+    "coding_300_heldout": {
+      "selection": "config/audit/selected_openarm300.json -- 300 offsets plus 37 replacements, drawn by the frozen generator random.Random(20261102).sample(range(67074), k), prefix-consistent, skipping every offset drawn in any earlier stage.",
+      "normalized_from": "external/audit/openarm/normalized (337 files)",
+      "disjointness_verified": "2026-12-01: the 337 openarm trace ids and the 111 trace ids in the three 92-set directories have ZERO intersection. The held-out set is genuinely disjoint from everything the predictor is fitted on.",
+      "prior_use": "These 300 traces were already read once, by pilot/multiturn_model.py, for the modeled multi-turn timing estimate. That used no predictor fitted here and produced no label used here, but it is recorded so the set is not described as untouched.",
+      "scoring": "Score ONCE, with the pattern pool fitted on the 64 coding train traces and the thresholds committed in this file. No refitting, no threshold adjustment after seeing the result."
+    },
+    "wikipedia": {
+      "episodes": 80,
+      "source": "external/wiki/runs/step2 -- 40 questions x 2 conditions (none, prefetch), all 80 status ok, none capped.",
+      "split": "By QUESTION, so both conditions of a question land on the same side. Seed 20261201, train fraction 0.70 -> 28 train questions / 12 test questions. The resolved split will be written to config/wiki/paste_split.json and COMMITTED BEFORE ANY FITTING.",
+      "decision_point": "One per model request that follows at least one tool result, i.e. every call after the first in an episode, plus the final response. Target = the next tool call, or NO_CALL for the final answer.",
+      "prefetch_arm_note": "The prefetch condition's logged call sequence is the agent's own sequence; prefetching changed timing, not which calls the agent made. Both arms are used. The 6 opens that received a 274-byte rate-limit body carry no payload for argument mapping and will be counted separately."
+    }
+  },
+
+  "reporting": {
+    "per_workload": ["coding_92_test", "coding_300_heldout", "wikipedia_test"],
+    "split_by": "cost tier (coding: cheap / expensive / other) and tool (wikipedia: wiki_search / wiki_open / NO_CALL)",
+    "columns": ["coverage", "top1_tool_accuracy", "top3_tool_recall", "overall_hit_rate (tool, budget 3)", "overall_hit_rate (exact, budget 3)", "exact_call_accuracy_top1", "exact_call_accuracy_top3", "usable_rate", "mean_prediction_time_ms", "n"],
+    "alongside": [
+      "PASTE's reported 27.8% Top-1, 43.9% Top-3 recall, 93.8% overall hit rate, each marked 'up to', 'tool-level', and 'denominator not stated'.",
+      "Our earlier predictors from docs/next_call_prediction.md on the same 1771 coding test points: transition (tool-type 0.506, exact-call 0.0169, p 0.011) and output-copy (tool-type 0.271, exact-call 0.0157, p 0.014).",
+      "The majority-class baseline (always predict the train-majority tool type), which scored 0.487 on tool type, so that any improvement is read against it and not against zero."
+    ],
+    "labels": "Every number machine-computed and unvalidated. No human has checked any prediction.",
+    "forbidden": "No latency claim, no speedup claim, no statement that a higher hit rate would have saved time. The modeled ceiling already committed in docs/multiturn_speculation_model.md is the only place a saving is estimated, and it is modeled."
+  },
+
+  "procedure": [
+    "1. Commit this file. (Nothing is built before this.)",
+    "2. Write pilot/paste_replicate.py. Commit it before it is run on any test split.",
+    "3. Generate and commit config/wiki/paste_split.json before fitting anything on Wikipedia.",
+    "4. Fit on coding train (64 traces). Score coding test (28 traces) once.",
+    "5. Score the 300 held-out traces once, with the same pool and thresholds.",
+    "6. Fit on Wikipedia train (28 questions). Score Wikipedia test (12 questions) once.",
+    "7. Write docs/paste_replication.md and commit.",
+    "No threshold, mapper, normalization or matching rule is changed after any test number is seen. If something has to change, it is recorded as a dated amendment that says it was written after seeing results, and the original number stays the headline."
+  ],
+
+  "standing_constraints_restated": [
+    "Do not invent traces or results.",
+    "Do not change prompts, settings, commands or the matching rule after seeing results.",
+    "Preserve failed trials. Do not retry based on outcome.",
+    "Do not infer latency savings from untimed traces.",
+    "Label everything as machine-generated and unvalidated.",
+    "Do not expose benchmark content publicly; decrypted data stays in gitignored external/.",
+    "Commit or push only when asked."
+  ]
+}
